@@ -1,0 +1,2688 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Pick a Flick API",
+    "version": "0.1.0",
+    "description": "Create a Session, share its code, and vote until everyone approves the same movie. Create or join a Session, copy the `token` from the response, and paste it into **Authorize**."
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Member token"
+      }
+    },
+    "schemas": {}
+  },
+  "paths": {
+    "/catalog/regions": {
+      "get": {
+        "summary": "Regions with streaming data",
+        "tags": [
+          "Catalog"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "code",
+                      "name",
+                      "kidsMode"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "kidsMode": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog/kids-ratings": {
+      "get": {
+        "summary": "Kids Mode rating cap per country",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "The highest certification Kids Mode allows in each country, with TMDB's description of it. `maxCertification` is null where Kids Mode is unavailable.",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "region",
+                      "maxCertification",
+                      "meaning",
+                      "options"
+                    ],
+                    "properties": {
+                      "region": {
+                        "type": "string"
+                      },
+                      "maxCertification": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "meaning": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog/languages": {
+      "get": {
+        "summary": "Languages for movies and app labels",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "Every TMDB language plus its regional variants, sorted by English name. `fallbacks` is the order to try when a text is missing in `code`: the base language, a closely related language where there is one, then English. Clients use the same chain for their own labels.",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "code",
+                      "englishName",
+                      "nativeName",
+                      "fallbacks"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "pt-BR"
+                      },
+                      "englishName": {
+                        "type": "string",
+                        "example": "Portuguese"
+                      },
+                      "nativeName": {
+                        "type": "string",
+                        "example": "Português"
+                      },
+                      "fallbacks": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "example": [
+                          "pt",
+                          "en-US"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog/providers": {
+      "get": {
+        "summary": "Streaming services in a region",
+        "tags": [
+          "Catalog"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "example": "NL",
+            "in": "query",
+            "name": "region",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "name",
+                      "logoUrl"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "logoUrl": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions": {
+      "post": {
+        "summary": "Create a Session",
+        "tags": [
+          "Sessions"
+        ],
+        "description": "Creates a Session with you as Host and preloads the first 250 movies from TMDB.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nickname",
+                  "settings"
+                ],
+                "properties": {
+                  "nickname": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24,
+                    "example": "Rudy"
+                  },
+                  "language": {
+                    "type": "string",
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "description": "Language for movie titles and overviews, as ISO 639-1 with an optional region. Missing translations fall back to the base language, then English.",
+                    "example": "nl-NL"
+                  },
+                  "settings": {
+                    "type": "object",
+                    "required": [
+                      "region",
+                      "providers",
+                      "kidsMode",
+                      "shuffle"
+                    ],
+                    "properties": {
+                      "region": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{2}$",
+                        "description": "ISO 3166-1 country code, see GET /catalog/regions",
+                        "example": "NL"
+                      },
+                      "providers": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        },
+                        "minItems": 1,
+                        "description": "TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.",
+                        "example": [
+                          8,
+                          337
+                        ]
+                      },
+                      "kidsMode": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Only movies suitable for children"
+                      },
+                      "shuffle": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Random order instead of most popular first"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "token",
+                    "session"
+                  ],
+                  "properties": {
+                    "token": {
+                      "type": "string",
+                      "description": "Send as `Authorization: Bearer <token>` on every other call"
+                    },
+                    "session": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "status",
+                        "settings",
+                        "you",
+                        "members",
+                        "moviesLeft",
+                        "canLoadMore",
+                        "match"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "lobby"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "voting"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "exhausted"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "matched"
+                              ]
+                            }
+                          ],
+                          "description": "lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done."
+                        },
+                        "settings": {
+                          "type": "object",
+                          "required": [
+                            "region",
+                            "providers",
+                            "kidsMode",
+                            "shuffle"
+                          ],
+                          "properties": {
+                            "region": {
+                              "type": "string",
+                              "pattern": "^[A-Z]{2}$",
+                              "description": "ISO 3166-1 country code, see GET /catalog/regions",
+                              "example": "NL"
+                            },
+                            "providers": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer"
+                              },
+                              "minItems": 1,
+                              "description": "TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.",
+                              "example": [
+                                8,
+                                337
+                              ]
+                            },
+                            "kidsMode": {
+                              "type": "boolean",
+                              "default": false,
+                              "description": "Only movies suitable for children"
+                            },
+                            "shuffle": {
+                              "type": "boolean",
+                              "default": false,
+                              "description": "Random order instead of most popular first"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "you": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "nickname",
+                            "language",
+                            "isHost"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "nickname": {
+                              "type": "string"
+                            },
+                            "language": {
+                              "type": "string"
+                            },
+                            "isHost": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        "members": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "nickname",
+                              "language",
+                              "isHost"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "nickname": {
+                                "type": "string"
+                              },
+                              "language": {
+                                "type": "string"
+                              },
+                              "isHost": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        },
+                        "moviesLeft": {
+                          "type": "integer",
+                          "description": "Movies still open for voting"
+                        },
+                        "canLoadMore": {
+                          "type": "boolean",
+                          "description": "Whether the Host can load the next 250 movies"
+                        },
+                        "match": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "title",
+                            "overview",
+                            "releaseDate",
+                            "posterUrl",
+                            "voteAverage"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "overview": {
+                              "type": "string"
+                            },
+                            "releaseDate": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "posterUrl": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "voteAverage": {
+                              "type": "number"
+                            }
+                          },
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{code}": {
+      "get": {
+        "summary": "Get the Session",
+        "tags": [
+          "Sessions"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{4}$"
+            },
+            "example": "KXBT",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "description": "The 4-letter Session Code (not case sensitive)"
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "status",
+                    "settings",
+                    "you",
+                    "members",
+                    "moviesLeft",
+                    "canLoadMore",
+                    "match"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "lobby"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "voting"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "exhausted"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "matched"
+                          ]
+                        }
+                      ],
+                      "description": "lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done."
+                    },
+                    "settings": {
+                      "type": "object",
+                      "required": [
+                        "region",
+                        "providers",
+                        "kidsMode",
+                        "shuffle"
+                      ],
+                      "properties": {
+                        "region": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{2}$",
+                          "description": "ISO 3166-1 country code, see GET /catalog/regions",
+                          "example": "NL"
+                        },
+                        "providers": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          },
+                          "minItems": 1,
+                          "description": "TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.",
+                          "example": [
+                            8,
+                            337
+                          ]
+                        },
+                        "kidsMode": {
+                          "type": "boolean",
+                          "default": false,
+                          "description": "Only movies suitable for children"
+                        },
+                        "shuffle": {
+                          "type": "boolean",
+                          "default": false,
+                          "description": "Random order instead of most popular first"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "you": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "nickname",
+                        "language",
+                        "isHost"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "nickname": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "isHost": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "nickname",
+                          "language",
+                          "isHost"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nickname": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "isHost": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "moviesLeft": {
+                      "type": "integer",
+                      "description": "Movies still open for voting"
+                    },
+                    "canLoadMore": {
+                      "type": "boolean",
+                      "description": "Whether the Host can load the next 250 movies"
+                    },
+                    "match": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "title",
+                        "overview",
+                        "releaseDate",
+                        "posterUrl",
+                        "voteAverage"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "overview": {
+                          "type": "string"
+                        },
+                        "releaseDate": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "posterUrl": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "voteAverage": {
+                          "type": "number"
+                        }
+                      },
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{code}/members": {
+      "post": {
+        "summary": "Join a Session",
+        "tags": [
+          "Sessions"
+        ],
+        "description": "Only possible while the Session is in the lobby.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nickname"
+                ],
+                "properties": {
+                  "nickname": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24,
+                    "example": "Rudy"
+                  },
+                  "language": {
+                    "type": "string",
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "description": "Language for movie titles and overviews, as ISO 639-1 with an optional region. Missing translations fall back to the base language, then English.",
+                    "example": "nl-NL"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{4}$"
+            },
+            "example": "KXBT",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "description": "The 4-letter Session Code (not case sensitive)"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "token",
+                    "session"
+                  ],
+                  "properties": {
+                    "token": {
+                      "type": "string",
+                      "description": "Send as `Authorization: Bearer <token>` on every other call"
+                    },
+                    "session": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "status",
+                        "settings",
+                        "you",
+                        "members",
+                        "moviesLeft",
+                        "canLoadMore",
+                        "match"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "lobby"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "voting"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "exhausted"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "matched"
+                              ]
+                            }
+                          ],
+                          "description": "lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done."
+                        },
+                        "settings": {
+                          "type": "object",
+                          "required": [
+                            "region",
+                            "providers",
+                            "kidsMode",
+                            "shuffle"
+                          ],
+                          "properties": {
+                            "region": {
+                              "type": "string",
+                              "pattern": "^[A-Z]{2}$",
+                              "description": "ISO 3166-1 country code, see GET /catalog/regions",
+                              "example": "NL"
+                            },
+                            "providers": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer"
+                              },
+                              "minItems": 1,
+                              "description": "TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.",
+                              "example": [
+                                8,
+                                337
+                              ]
+                            },
+                            "kidsMode": {
+                              "type": "boolean",
+                              "default": false,
+                              "description": "Only movies suitable for children"
+                            },
+                            "shuffle": {
+                              "type": "boolean",
+                              "default": false,
+                              "description": "Random order instead of most popular first"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "you": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "nickname",
+                            "language",
+                            "isHost"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "nickname": {
+                              "type": "string"
+                            },
+                            "language": {
+                              "type": "string"
+                            },
+                            "isHost": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        "members": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "nickname",
+                              "language",
+                              "isHost"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "nickname": {
+                                "type": "string"
+                              },
+                              "language": {
+                                "type": "string"
+                              },
+                              "isHost": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        },
+                        "moviesLeft": {
+                          "type": "integer",
+                          "description": "Movies still open for voting"
+                        },
+                        "canLoadMore": {
+                          "type": "boolean",
+                          "description": "Whether the Host can load the next 250 movies"
+                        },
+                        "match": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "title",
+                            "overview",
+                            "releaseDate",
+                            "posterUrl",
+                            "voteAverage"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "overview": {
+                              "type": "string"
+                            },
+                            "releaseDate": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "posterUrl": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "voteAverage": {
+                              "type": "number"
+                            }
+                          },
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{code}/members/me": {
+      "patch": {
+        "summary": "Change your language",
+        "tags": [
+          "Sessions"
+        ],
+        "description": "Movie titles and overviews in your next responses use this language.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "language"
+                ],
+                "properties": {
+                  "language": {
+                    "type": "string",
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "description": "Language for movie titles and overviews, as ISO 639-1 with an optional region. Missing translations fall back to the base language, then English.",
+                    "example": "nl-NL"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{4}$"
+            },
+            "example": "KXBT",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "description": "The 4-letter Session Code (not case sensitive)"
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "status",
+                    "settings",
+                    "you",
+                    "members",
+                    "moviesLeft",
+                    "canLoadMore",
+                    "match"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "lobby"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "voting"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "exhausted"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "matched"
+                          ]
+                        }
+                      ],
+                      "description": "lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done."
+                    },
+                    "settings": {
+                      "type": "object",
+                      "required": [
+                        "region",
+                        "providers",
+                        "kidsMode",
+                        "shuffle"
+                      ],
+                      "properties": {
+                        "region": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{2}$",
+                          "description": "ISO 3166-1 country code, see GET /catalog/regions",
+                          "example": "NL"
+                        },
+                        "providers": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          },
+                          "minItems": 1,
+                          "description": "TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.",
+                          "example": [
+                            8,
+                            337
+                          ]
+                        },
+                        "kidsMode": {
+                          "type": "boolean",
+                          "default": false,
+                          "description": "Only movies suitable for children"
+                        },
+                        "shuffle": {
+                          "type": "boolean",
+                          "default": false,
+                          "description": "Random order instead of most popular first"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "you": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "nickname",
+                        "language",
+                        "isHost"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "nickname": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "isHost": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "nickname",
+                          "language",
+                          "isHost"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nickname": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "isHost": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "moviesLeft": {
+                      "type": "integer",
+                      "description": "Movies still open for voting"
+                    },
+                    "canLoadMore": {
+                      "type": "boolean",
+                      "description": "Whether the Host can load the next 250 movies"
+                    },
+                    "match": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "title",
+                        "overview",
+                        "releaseDate",
+                        "posterUrl",
+                        "voteAverage"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "overview": {
+                          "type": "string"
+                        },
+                        "releaseDate": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "posterUrl": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "voteAverage": {
+                          "type": "number"
+                        }
+                      },
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Leave the Session",
+        "tags": [
+          "Sessions"
+        ],
+        "description": "If you were Host, the longest-present Member takes over. The Session is deleted when the last Member leaves.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{4}$"
+            },
+            "example": "KXBT",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "description": "The 4-letter Session Code (not case sensitive)"
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default Response"
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{code}/start": {
+      "post": {
+        "summary": "Start voting (Host only)",
+        "tags": [
+          "Sessions"
+        ],
+        "description": "Locks the Session: nobody can join after this.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{4}$"
+            },
+            "example": "KXBT",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "description": "The 4-letter Session Code (not case sensitive)"
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "status",
+                    "settings",
+                    "you",
+                    "members",
+                    "moviesLeft",
+                    "canLoadMore",
+                    "match"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "lobby"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "voting"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "exhausted"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "matched"
+                          ]
+                        }
+                      ],
+                      "description": "lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done."
+                    },
+                    "settings": {
+                      "type": "object",
+                      "required": [
+                        "region",
+                        "providers",
+                        "kidsMode",
+                        "shuffle"
+                      ],
+                      "properties": {
+                        "region": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{2}$",
+                          "description": "ISO 3166-1 country code, see GET /catalog/regions",
+                          "example": "NL"
+                        },
+                        "providers": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          },
+                          "minItems": 1,
+                          "description": "TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.",
+                          "example": [
+                            8,
+                            337
+                          ]
+                        },
+                        "kidsMode": {
+                          "type": "boolean",
+                          "default": false,
+                          "description": "Only movies suitable for children"
+                        },
+                        "shuffle": {
+                          "type": "boolean",
+                          "default": false,
+                          "description": "Random order instead of most popular first"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "you": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "nickname",
+                        "language",
+                        "isHost"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "nickname": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "isHost": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "nickname",
+                          "language",
+                          "isHost"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nickname": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "isHost": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "moviesLeft": {
+                      "type": "integer",
+                      "description": "Movies still open for voting"
+                    },
+                    "canLoadMore": {
+                      "type": "boolean",
+                      "description": "Whether the Host can load the next 250 movies"
+                    },
+                    "match": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "title",
+                        "overview",
+                        "releaseDate",
+                        "posterUrl",
+                        "voteAverage"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "overview": {
+                          "type": "string"
+                        },
+                        "releaseDate": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "posterUrl": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "voteAverage": {
+                          "type": "number"
+                        }
+                      },
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{code}/current": {
+      "get": {
+        "summary": "Get the movie to vote on",
+        "tags": [
+          "Sessions"
+        ],
+        "description": "Returns the same movie until you vote on it.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{4}$"
+            },
+            "example": "KXBT",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "description": "The 4-letter Session Code (not case sensitive)"
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "movie"
+                  ],
+                  "properties": {
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "movie"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "waiting"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "exhausted"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "matched"
+                          ]
+                        }
+                      ],
+                      "description": "movie: vote on `movie`. waiting: the others are still voting on what is left, try again after the next event. exhausted / matched: voting is over."
+                    },
+                    "movie": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "title",
+                        "overview",
+                        "releaseDate",
+                        "posterUrl",
+                        "voteAverage"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "overview": {
+                          "type": "string"
+                        },
+                        "releaseDate": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "posterUrl": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "voteAverage": {
+                          "type": "number"
+                        }
+                      },
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{code}/votes": {
+      "post": {
+        "summary": "Vote on your current movie",
+        "tags": [
+          "Sessions"
+        ],
+        "description": "Decline removes the movie for everyone. Approve passes it on to the next Member. Returns your next turn.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "movieId",
+                  "vote"
+                ],
+                "properties": {
+                  "movieId": {
+                    "type": "integer",
+                    "description": "Must be your current movie"
+                  },
+                  "vote": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "approve"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "decline"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{4}$"
+            },
+            "example": "KXBT",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "description": "The 4-letter Session Code (not case sensitive)"
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "movie"
+                  ],
+                  "properties": {
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "movie"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "waiting"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "exhausted"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "matched"
+                          ]
+                        }
+                      ],
+                      "description": "movie: vote on `movie`. waiting: the others are still voting on what is left, try again after the next event. exhausted / matched: voting is over."
+                    },
+                    "movie": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "title",
+                        "overview",
+                        "releaseDate",
+                        "posterUrl",
+                        "voteAverage"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "overview": {
+                          "type": "string"
+                        },
+                        "releaseDate": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "posterUrl": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "voteAverage": {
+                          "type": "number"
+                        }
+                      },
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{code}/load-more": {
+      "post": {
+        "summary": "Load the next 250 movies (Host only)",
+        "tags": [
+          "Sessions"
+        ],
+        "description": "Only when the Movie Pool ran out without a Match.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{4}$"
+            },
+            "example": "KXBT",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "description": "The 4-letter Session Code (not case sensitive)"
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "status",
+                    "settings",
+                    "you",
+                    "members",
+                    "moviesLeft",
+                    "canLoadMore",
+                    "match"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "lobby"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "voting"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "exhausted"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "matched"
+                          ]
+                        }
+                      ],
+                      "description": "lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done."
+                    },
+                    "settings": {
+                      "type": "object",
+                      "required": [
+                        "region",
+                        "providers",
+                        "kidsMode",
+                        "shuffle"
+                      ],
+                      "properties": {
+                        "region": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{2}$",
+                          "description": "ISO 3166-1 country code, see GET /catalog/regions",
+                          "example": "NL"
+                        },
+                        "providers": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          },
+                          "minItems": 1,
+                          "description": "TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.",
+                          "example": [
+                            8,
+                            337
+                          ]
+                        },
+                        "kidsMode": {
+                          "type": "boolean",
+                          "default": false,
+                          "description": "Only movies suitable for children"
+                        },
+                        "shuffle": {
+                          "type": "boolean",
+                          "default": false,
+                          "description": "Random order instead of most popular first"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "you": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "nickname",
+                        "language",
+                        "isHost"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "nickname": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "isHost": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "nickname",
+                          "language",
+                          "isHost"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nickname": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "isHost": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "moviesLeft": {
+                      "type": "integer",
+                      "description": "Movies still open for voting"
+                    },
+                    "canLoadMore": {
+                      "type": "boolean",
+                      "description": "Whether the Host can load the next 250 movies"
+                    },
+                    "match": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "title",
+                        "overview",
+                        "releaseDate",
+                        "posterUrl",
+                        "voteAverage"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "overview": {
+                          "type": "string"
+                        },
+                        "releaseDate": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "posterUrl": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "voteAverage": {
+                          "type": "number"
+                        }
+                      },
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{code}/closest": {
+      "get": {
+        "summary": "Get the Closest Result",
+        "tags": [
+          "Sessions"
+        ],
+        "description": "The movie with the most Approves so far, declined ones included.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{4}$"
+            },
+            "example": "KXBT",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "description": "The 4-letter Session Code (not case sensitive)"
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "movie",
+                    "approvals",
+                    "members"
+                  ],
+                  "properties": {
+                    "movie": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "title",
+                        "overview",
+                        "releaseDate",
+                        "posterUrl",
+                        "voteAverage"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "overview": {
+                          "type": "string"
+                        },
+                        "releaseDate": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "posterUrl": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "voteAverage": {
+                          "type": "number"
+                        }
+                      },
+                      "nullable": true
+                    },
+                    "approvals": {
+                      "type": "integer"
+                    },
+                    "members": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{code}/events": {
+      "get": {
+        "summary": "Live event stream (Server-Sent Events)",
+        "tags": [
+          "Sessions"
+        ],
+        "description": "Streams `member_joined`, `member_left`, `host_changed`, `session_started`, `pool_changed`, `movies_loaded`, `exhausted` and `match`. Browsers cannot set headers on EventSource, so the token may also be passed as `?token=`. Swagger UI cannot show a stream; open it in a new tab or use `curl -N`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "token",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{4}$"
+            },
+            "example": "KXBT",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "description": "The 4-letter Session Code (not case sensitive)"
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    }
+  }
+}
