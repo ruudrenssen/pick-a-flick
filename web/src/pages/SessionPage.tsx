@@ -12,6 +12,8 @@ import {
 } from '../api/client';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { MovieCard } from '../components/MovieCard';
+import { Title } from '../components/Title';
+import { TITLES } from '../assets/titles';
 import { language, t } from '../i18n';
 import { forgetToken, getToken, saveToken } from '../session/tokens';
 import { useTheme, type Theme } from '../theme';
@@ -112,7 +114,7 @@ function JoinForm(props: { code: string; onJoined: (token: string) => void }) {
 
   return (
     <main>
-      <h1>{t('join.title')}</h1>
+      <Title text={t('join.title')} art={TITLES.join} />
       <p>{t('session.code', { code: props.code })}</p>
       <form onSubmit={submit}>
         <label>

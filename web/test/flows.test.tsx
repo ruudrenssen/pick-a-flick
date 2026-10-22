@@ -98,6 +98,17 @@ describe('join', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Join session' }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/already started/);
   });
+
+  it('shows the title lettering in English and the translated text otherwise', async () => {
+    fakeApi({ 'GET /catalog/languages': () => languages });
+    open('/ABCD');
+    const heading = screen.getByRole('heading', { name: 'Join our session' });
+    expect(heading.querySelector('img')).toBeTruthy();
+
+    setLanguage('nl-NL');
+    const translated = await screen.findByRole('heading', { name: 'Doe mee met onze sessie' });
+    expect(translated.querySelector('img')).toBeNull();
+  });
 });
 
 describe('voting', () => {
