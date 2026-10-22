@@ -5,6 +5,7 @@ The progressive web app for Pick a Flick, built with SolidJS and Vite. Styling i
 - `src/styles/tokens.css` holds the design tokens: an exponential size scale (`--size-s5` … `--size-base` … `--size-l5`), nested radii (a parent's radius is its child's radius plus the padding between them), colours, shadows and one theme per screen.
 - `src/styles/global.css` styles the elements directly. The only class is `.primary`, for a main action that isn't a form's submit button.
 - Each page picks its theme with `useTheme` from `src/theme.ts`, which sets `data-theme` on `<body>`.
+- `src/styles/art.css` gives each theme its poster artwork from `src/assets/art/`: 450 px and 900 px wide, in AVIF and WebP. They are made from the originals in the repo-root `artwork/` folder, which is not committed.
 - The font is IBM Plex Sans, self-hosted through `@fontsource/ibm-plex-sans`. It's split per script, and the service worker keeps the files a device has used.
 
 ## Run it

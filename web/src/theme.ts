@@ -3,7 +3,7 @@
 // one wins, so nothing needs to reset it.
 import { createEffect } from 'solid-js';
 
-export type Theme = 'home' | 'create' | 'join' | 'nomatch' | 'e401' | 'e404' | 'e408' | 'e500';
+export type Theme = 'home' | 'create' | 'join' | 'vote' | 'nomatch' | 'e401' | 'e404' | 'e408' | 'e500';
 
 export function useTheme(theme: () => Theme): void {
   createEffect(() => {

@@ -23,13 +23,14 @@ export default defineConfig({
       workbox: {
         // Never cache the API: Sessions are live.
         navigateFallbackDenylist: [/^\/api\//],
-        // Plex comes in a file per script; keep the ones a device has used, so
-        // the app stays readable offline without precaching every script.
+        // Fonts (a file per script) and artwork (a file per screen, format and
+        // size): keep the ones a device has used, so the app works offline
+        // without precaching every variant.
         runtimeCaching: [
           {
-            urlPattern: /\/assets\/.+\.woff2?$/,
+            urlPattern: /\/assets\/.+\.(woff2?|avif|webp)$/,
             handler: 'CacheFirst',
-            options: { cacheName: 'fonts', expiration: { maxEntries: 40 } },
+            options: { cacheName: 'assets', expiration: { maxEntries: 80 } },
           },
         ],
       },

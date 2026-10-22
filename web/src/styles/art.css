@@ -1,0 +1,79 @@
+/* Poster artwork per screen theme. Each theme gets a 450 px and a 900 px
+   version in AVIF and WebP; the browser picks the format it supports and the
+   size that fits its pixel density. */
+
+:root,
+[data-theme='home'] {
+  --art: image-set(
+    url('../assets/art/home-450.avif') 1x type('image/avif'),
+    url('../assets/art/home-900.avif') 2x type('image/avif'),
+    url('../assets/art/home-450.webp') 1x type('image/webp'),
+    url('../assets/art/home-900.webp') 2x type('image/webp')
+  );
+}
+
+[data-theme='create'] {
+  --art: image-set(
+    url('../assets/art/create-450.avif') 1x type('image/avif'),
+    url('../assets/art/create-900.avif') 2x type('image/avif'),
+    url('../assets/art/create-450.webp') 1x type('image/webp'),
+    url('../assets/art/create-900.webp') 2x type('image/webp')
+  );
+}
+
+[data-theme='join'] {
+  --art: image-set(
+    url('../assets/art/join-450.avif') 1x type('image/avif'),
+    url('../assets/art/join-900.avif') 2x type('image/avif'),
+    url('../assets/art/join-450.webp') 1x type('image/webp'),
+    url('../assets/art/join-900.webp') 2x type('image/webp')
+  );
+}
+
+[data-theme='nomatch'] {
+  --art: image-set(
+    url('../assets/art/nomatch-450.avif') 1x type('image/avif'),
+    url('../assets/art/nomatch-900.avif') 2x type('image/avif'),
+    url('../assets/art/nomatch-450.webp') 1x type('image/webp'),
+    url('../assets/art/nomatch-900.webp') 2x type('image/webp')
+  );
+}
+
+[data-theme='e401'] {
+  --art: image-set(
+    url('../assets/art/e401-450.avif') 1x type('image/avif'),
+    url('../assets/art/e401-900.avif') 2x type('image/avif'),
+    url('../assets/art/e401-450.webp') 1x type('image/webp'),
+    url('../assets/art/e401-900.webp') 2x type('image/webp')
+  );
+}
+
+[data-theme='e404'] {
+  --art: image-set(
+    url('../assets/art/e404-450.avif') 1x type('image/avif'),
+    url('../assets/art/e404-900.avif') 2x type('image/avif'),
+    url('../assets/art/e404-450.webp') 1x type('image/webp'),
+    url('../assets/art/e404-900.webp') 2x type('image/webp')
+  );
+}
+
+[data-theme='e408'] {
+  --art: image-set(
+    url('../assets/art/e408-450.avif') 1x type('image/avif'),
+    url('../assets/art/e408-900.avif') 2x type('image/avif'),
+    url('../assets/art/e408-450.webp') 1x type('image/webp'),
+    url('../assets/art/e408-900.webp') 2x type('image/webp')
+  );
+}
+
+[data-theme='e500'] {
+  --art: image-set(
+    url('../assets/art/e500-450.avif') 1x type('image/avif'),
+    url('../assets/art/e500-900.avif') 2x type('image/avif'),
+    url('../assets/art/e500-450.webp') 1x type('image/webp'),
+    url('../assets/art/e500-900.webp') 2x type('image/webp')
+  );
+}
+
+/* Vote and Match use the movie's TMDB poster, set on <main> by the page. */
+[data-theme='vote'] { --art: none; }

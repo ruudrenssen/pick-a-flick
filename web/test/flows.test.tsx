@@ -106,13 +106,17 @@ describe('voting', () => {
     const calls = fakeApi({
       'GET /catalog/languages': () => languages,
       'GET /sessions/{code}': () => sessionView(),
-      'GET /sessions/{code}/current': () => ({ status: 'movie', movie: movie(1) }),
+      'GET /sessions/{code}/current': () => ({ status: 'movie', movie: { ...movie(1), posterUrl: 'https://image.tmdb.org/p1.jpg' } }),
       'POST /sessions/{code}/votes': () => ({ status: 'movie', movie: movie(2) }),
     });
     open('/ABCD');
 
     expect(await screen.findByRole('heading', { name: 'Movie 1' })).toBeTruthy();
     expect(screen.getByText('About movie 1')).toBeTruthy();
+    expect(document.body.dataset.theme).toBe('vote');
+    // The poster is the screen's artwork, not an image in the card.
+    expect(document.querySelector('main')!.style.getPropertyValue('--art')).toBe('url("https://image.tmdb.org/p1.jpg")');
+    expect(screen.queryByRole('img')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
 
     expect(await screen.findByRole('heading', { name: 'Movie 2' })).toBeTruthy();

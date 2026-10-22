@@ -34,7 +34,11 @@ main {
   gap: var(--size-s2);
   padding: var(--pad-card);
   border-radius: var(--radius-card);
-  background: var(--screen);
+  /* The artwork fills the top of the screen and fades into the controls. */
+  background:
+    linear-gradient(to bottom, transparent 35%, var(--screen) 80%),
+    var(--art) top / 100% auto no-repeat,
+    var(--screen);
   box-shadow: var(--shadow-card);
 }
 

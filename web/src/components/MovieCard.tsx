@@ -2,7 +2,8 @@ import { Show } from 'solid-js';
 import type { Movie } from '../api/client';
 import { language, t } from '../i18n';
 
-export function MovieCard(props: { movie: Movie }) {
+/** A movie's details; `poster={false}` when the screen already shows the poster as its artwork. */
+export function MovieCard(props: { movie: Movie; poster?: boolean }) {
   const released = () =>
     props.movie.releaseDate
       ? new Date(props.movie.releaseDate).toLocaleDateString(language(), { year: 'numeric', month: 'long', day: 'numeric' })
@@ -10,7 +11,7 @@ export function MovieCard(props: { movie: Movie }) {
 
   return (
     <article>
-      <Show when={props.movie.posterUrl}>
+      <Show when={props.poster !== false && props.movie.posterUrl}>
         {(url) => <img src={url()} alt={t('movie.poster', { title: props.movie.title })} width="250" />}
       </Show>
       <h2>{props.movie.title}</h2>
