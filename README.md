@@ -28,3 +28,7 @@ movie data from [TMDB](https://www.themoviedb.org) and Redis for sessions
 2. PWA
 3. iOs app
 4. Android app
+# Contributing
+- [api/README.md](api/README.md): running and testing the API
+- [docs/branching-and-releases.md](docs/branching-and-releases.md): branches, merging, releases and hotfixes
+- [CONTEXT.md](CONTEXT.md): the domain glossary
