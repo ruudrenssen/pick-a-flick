@@ -30,5 +30,6 @@ movie data from [TMDB](https://www.themoviedb.org) and Redis for sessions
 4. Android app
 # Contributing
 - [api/README.md](api/README.md): running and testing the API
+- [web/README.md](web/README.md): running the web app and regenerating its API client
 - [docs/branching-and-releases.md](docs/branching-and-releases.md): branches, merging, releases and hotfixes
 - [CONTEXT.md](CONTEXT.md): the domain glossary

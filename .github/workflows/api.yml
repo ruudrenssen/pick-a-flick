@@ -26,3 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - name: OpenAPI document is up to date
+        run: |
+          npm run openapi
+          git diff --exit-code openapi.json || (echo "::error::api/openapi.json is stale. Run 'npm run openapi' in api/ and commit it." && exit 1)
