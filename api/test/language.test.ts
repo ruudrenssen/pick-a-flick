@@ -10,6 +10,11 @@ describe('fallbackChain', () => {
     expect(fallbackChain('nl')).toEqual(['nl', 'en-US']);
   });
 
+  it('tries a related language before English', () => {
+    expect(fallbackChain('ca-ES')).toEqual(['ca-ES', 'ca', 'es', 'en-US']);
+    expect(fallbackChain('nn')).toEqual(['nn', 'nb', 'en-US']);
+  });
+
   it('does not repeat English', () => {
     expect(fallbackChain('en-GB')).toEqual(['en-GB', 'en']);
     expect(fallbackChain('en-US')).toEqual(['en-US', 'en']);

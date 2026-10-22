@@ -289,6 +289,17 @@ describe('API', () => {
     });
   });
 
+  it('lists languages with their fallback chain', async () => {
+    const languages = (await app.inject('/catalog/languages')).json();
+    expect(languages.map((l: { code: string }) => l.code)).toEqual(['nl', 'pt', 'pt-BR']);
+    expect(languages[2]).toEqual({
+      code: 'pt-BR',
+      englishName: 'Portuguese',
+      nativeName: 'Português',
+      fallbacks: ['pt', 'en-US'],
+    });
+  });
+
   it('lists catalog lookups', async () => {
     const regions = (await app.inject('/catalog/regions')).json();
     expect(regions).toEqual([{ code: 'NL', name: 'Netherlands', kidsMode: true }]);

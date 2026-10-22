@@ -27,6 +27,14 @@ export interface Provider {
   logoUrl: string | null;
 }
 
+export interface Language {
+  /** `nl` or `nl-NL`. */
+  code: string;
+  englishName: string;
+  /** The name in the language itself, empty when TMDB has none. */
+  nativeName: string;
+}
+
 export interface MovieTranslation {
   /** Empty when TMDB has no translation for this language. */
   title: string;
@@ -45,6 +53,8 @@ export interface MovieSource {
   discover(settings: Settings, offset: number, count?: number): Promise<MovieBatch>;
   regions(): Promise<Region[]>;
   providers(region: string): Promise<Provider[]>;
+  /** TMDB's languages plus its regional variants (primary translations). */
+  languages(): Promise<Language[]>;
   /** A movie's title and overview in one language. */
   translate(movieId: number, language: string): Promise<MovieTranslation>;
   /** TMDB's movie certifications per country, in `order`. */
@@ -69,6 +79,7 @@ export class TmdbClient implements MovieSource {
   private regionCache?: Region[];
   private providerCache = new Map<string, Provider[]>();
   private certificationCache?: Record<string, Certification[]>;
+  private languageCache?: Language[];
 
   constructor(
     private readonly token: string,
@@ -127,6 +138,28 @@ export class TmdbClient implements MovieSource {
       this.providerCache.set(region, cached);
     }
     return cached;
+  }
+
+  async languages(): Promise<Language[]> {
+    if (!this.languageCache) {
+      const [languages, variants] = await Promise.all([
+        this.get<Array<{ iso_639_1: string; english_name: string; name: string }>>('/configuration/languages', {}),
+        this.get<string[]>('/configuration/primary_translations', {}),
+      ]);
+      // `xx` is TMDB's "no language".
+      const base = new Map(
+        languages
+          .filter((l) => l.iso_639_1 !== 'xx')
+          .map((l) => [l.iso_639_1, { englishName: l.english_name, nativeName: l.name }]),
+      );
+      this.languageCache = [
+        ...[...base].map(([code, names]) => ({ code, ...names })),
+        ...variants
+          .filter((code) => base.has(code.split('-')[0]))
+          .map((code) => ({ code, ...base.get(code.split('-')[0])! })),
+      ];
+    }
+    return this.languageCache;
   }
 
   async translate(movieId: number, language: string): Promise<MovieTranslation> {

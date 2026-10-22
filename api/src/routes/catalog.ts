@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { Type } from 'typebox';
 import type { MovieSource } from '../tmdb/client.js';
+import { fallbackChain } from '../i18n/language.js';
 import { KidsRatings } from '../tmdb/kids.js';
 
 const tags = ['Catalog'];
@@ -51,6 +52,32 @@ export const catalogRoutes =
         },
       },
       async () => kids.all(),
+    );
+
+    app.get(
+      '/catalog/languages',
+      {
+        schema: {
+          tags,
+          summary: 'Languages for movies and app labels',
+          description:
+            "Every TMDB language plus its regional variants, sorted by English name. `fallbacks` is the order to try when a text is missing in `code`: the base language, a closely related language where there is one, then English. Clients use the same chain for their own labels.",
+          response: {
+            200: Type.Array(
+              Type.Object({
+                code: Type.String({ examples: ['pt-BR'] }),
+                englishName: Type.String({ examples: ['Portuguese'] }),
+                nativeName: Type.String({ examples: ['Português'] }),
+                fallbacks: Type.Array(Type.String(), { examples: [['pt', 'en-US']] }),
+              }),
+            ),
+          },
+        },
+      },
+      async () =>
+        (await movies.languages())
+          .map((l) => ({ ...l, fallbacks: fallbackChain(l.code).slice(1) }))
+          .sort((a, b) => a.englishName.localeCompare(b.englishName) || a.code.localeCompare(b.code)),
     );
 
     app.get(
