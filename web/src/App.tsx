@@ -1,5 +1,7 @@
 import { A, Route, Router, type RouteSectionProps } from '@solidjs/router';
+import { TITLES } from './assets/titles';
 import { LanguagePicker } from './components/LanguagePicker';
+import { Title } from './components/Title';
 import { t } from './i18n';
 import { Create } from './pages/Create';
 import { Home } from './pages/Home';
@@ -21,6 +23,7 @@ function NotFound() {
   useTheme(() => 'e404');
   return (
     <main>
+      <Title text={t('notFound.title')} art={TITLES.e404} />
       <A href="/" class="primary">{t('common.backHome')}</A>
     </main>
   );

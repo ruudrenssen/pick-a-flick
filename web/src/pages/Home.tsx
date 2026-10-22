@@ -1,6 +1,8 @@
 import { A, useNavigate } from '@solidjs/router';
 import { createSignal } from 'solid-js';
 import { APP_NAME } from '../config';
+import { TITLES } from '../assets/titles';
+import { Title } from '../components/Title';
 import { t } from '../i18n';
 import { useTheme } from '../theme';
 
@@ -12,7 +14,7 @@ export function Home() {
   return (
     <main>
       <p>{t('app.tagline')}</p>
-      <h1>{APP_NAME}</h1>
+      <Title text={APP_NAME} art={TITLES.home} />
 
       <p>
         <A href="/create" class="primary">{t('home.create')}</A>

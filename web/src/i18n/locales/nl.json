@@ -63,6 +63,7 @@
   "closest.approvals": "{approvals} van {members} kozen ja",
   "closest.none": "Niemand heeft een film gekozen.",
 
+  "notFound.title": "Niet gevonden!",
   "unauthorized.title": "Geen toegang!",
   "unauthorized.intro": "Je bent geen lid meer van deze sessie."
 }

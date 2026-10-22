@@ -1,7 +1,9 @@
 import { useNavigate } from '@solidjs/router';
 import { createEffect, createResource, createSignal, For, on, Show } from 'solid-js';
 import { api, unwrap } from '../api/client';
+import { TITLES } from '../assets/titles';
 import { ErrorMessage } from '../components/ErrorMessage';
+import { Title } from '../components/Title';
 import { language, t } from '../i18n';
 import { saveToken } from '../session/tokens';
 import { useTheme } from '../theme';
@@ -58,7 +60,7 @@ export function Create() {
 
   return (
     <main>
-      <h1>{t('create.title')}</h1>
+      <Title text={t('create.title')} art={TITLES.create} />
       <form onSubmit={submit}>
         <p>
           <label>

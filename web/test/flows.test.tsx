@@ -109,6 +109,14 @@ describe('join', () => {
     const translated = await screen.findByRole('heading', { name: 'Doe mee met onze sessie' });
     expect(translated.querySelector('img')).toBeNull();
   });
+
+  it("shows the app's logo in every language", async () => {
+    fakeApi({ 'GET /catalog/languages': () => languages });
+    open('/');
+    setLanguage('nl-NL');
+    await screen.findByText('voor mensen die niet kunnen kiezen');
+    expect(screen.getByRole('heading', { name: 'Pick a Flick' }).querySelector('img')).toBeTruthy();
+  });
 });
 
 describe('voting', () => {
