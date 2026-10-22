@@ -24,6 +24,20 @@ npm run generate:api
 
 CI fails when either file is stale.
 
+## Screens
+
+| Route | Screen |
+| --- | --- |
+| `/` | Home: create a session or join by code |
+| `/create` | Session settings: name, region, services, Kids Mode, Shuffle |
+| `/ABCD` | Join form for newcomers. For members, the session itself: lobby, voting, match, out of movies |
+
+Member tokens are stored per session code in `localStorage`, so a refresh rejoins the session. Live updates come from the API's event stream; every event triggers a refresh.
+
+## Translations
+
+App labels live in `src/i18n/locales/`. `en.json` is the source of truth and holds every key. To add a language, add a file named by its code (`de.json`, or `pt-BR.json` for a regional variant) with any subset of the keys. Missing keys fall back along the chain from `GET /catalog/languages` (for example `pt-BR` → `pt` → English). The language picker offers every TMDB language; the chosen language also sets the movie language through the API.
+
 ## Configuration
 
 | Variable | Default | Purpose |

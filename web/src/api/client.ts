@@ -16,11 +16,51 @@ const auth: Middleware = {
   },
 };
 
+// Absolute, because Request() rejects relative URLs outside a page.
+const baseUrl = new URL(API_BASE_URL, globalThis.location?.origin).href.replace(/\/$/, '');
+
+/** The Server-Sent Events stream; EventSource can't use the typed client. */
+export const API_EVENTS_URL = (code: string) => `${baseUrl}/sessions/${encodeURIComponent(code)}/events`;
+
 /** Typed client generated from api/openapi.json (`npm run generate:api`). */
 export const api = createClient<paths>({
-  // Absolute, because Request() rejects relative URLs outside a page.
-  baseUrl: new URL(API_BASE_URL, globalThis.location?.origin).href.replace(/\/$/, ''),
+  baseUrl,
   // Looked up per call, so tests can stub it.
   fetch: (request) => globalThis.fetch(request),
 });
 api.use(auth);
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** Returns the data of an openapi-fetch result, or throws its error as an ApiError. */
+export async function unwrap<T>(
+  call: Promise<{ data?: T; error?: unknown; response: Response }>,
+): Promise<T> {
+  const { data, error, response } = await call;
+  if (error !== undefined || !response.ok) {
+    const message = (error as { message?: string } | undefined)?.message ?? response.statusText;
+    throw new ApiError(response.status, message);
+  }
+  return data as T;
+}
+
+type Ok<P extends keyof paths, M extends keyof paths[P]> = paths[P][M] extends {
+  responses: { 200: { content: { 'application/json': infer T } } };
+}
+  ? T
+  : never;
+
+export type SessionView = Ok<'/sessions/{code}', 'get'>;
+export type Turn = Ok<'/sessions/{code}/current', 'get'>;
+export type Movie = NonNullable<Turn['movie']>;
+export type Closest = Ok<'/sessions/{code}/closest', 'get'>;
+export type Region = Ok<'/catalog/regions', 'get'>[number];
+export type Provider = Ok<'/catalog/providers', 'get'>[number];
+export type Language = Ok<'/catalog/languages', 'get'>[number];

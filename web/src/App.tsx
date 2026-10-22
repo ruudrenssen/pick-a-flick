@@ -1,18 +1,36 @@
-import { Route, Router } from '@solidjs/router';
-import { APP_NAME } from './config';
+import { A, Route, Router, type RouteSectionProps } from '@solidjs/router';
+import { LanguagePicker } from './components/LanguagePicker';
+import { t } from './i18n';
+import { Create } from './pages/Create';
+import { Home } from './pages/Home';
+import { SessionPage } from './pages/SessionPage';
 
-function Home() {
+function Layout(props: RouteSectionProps) {
+  return (
+    <>
+      <header>
+        <LanguagePicker />
+      </header>
+      {props.children}
+    </>
+  );
+}
+
+function NotFound() {
   return (
     <main>
-      <h1>{APP_NAME}</h1>
+      <A href="/">{t('common.backHome')}</A>
     </main>
   );
 }
 
 export function App() {
   return (
-    <Router>
+    <Router root={Layout}>
       <Route path="/" component={Home} />
+      <Route path="/create" component={Create} />
+      <Route path="/:code" component={SessionPage} matchFilters={{ code: /^[A-Za-z]{4}$/ }} />
+      <Route path="*" component={NotFound} />
     </Router>
   );
 }
