@@ -1,0 +1,91 @@
+import { Type } from 'typebox';
+
+export const Code = Type.String({
+  pattern: '^[A-Za-z]{4}$',
+  description: 'The 4-letter Session Code (not case sensitive)',
+  examples: ['KXBT'],
+});
+
+export const Nickname = Type.String({ minLength: 1, maxLength: 24, examples: ['Rudy'] });
+
+export const Settings = Type.Object(
+  {
+    region: Type.String({
+      pattern: '^[A-Z]{2}$',
+      description: 'ISO 3166-1 country code, see GET /catalog/regions',
+      examples: ['NL'],
+    }),
+    providers: Type.Array(Type.Integer(), {
+      minItems: 1,
+      description: 'TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.',
+      examples: [[8, 337]],
+    }),
+    kidsMode: Type.Boolean({ default: false, description: 'Only movies suitable for children' }),
+    shuffle: Type.Boolean({ default: false, description: 'Random order instead of most popular first' }),
+  },
+  { additionalProperties: false },
+);
+
+export const Movie = Type.Object({
+  id: Type.Integer(),
+  title: Type.String(),
+  overview: Type.String(),
+  releaseDate: Type.Union([Type.String(), Type.Null()]),
+  posterUrl: Type.Union([Type.String(), Type.Null()]),
+  voteAverage: Type.Number(),
+});
+
+const MemberView = Type.Object({
+  id: Type.String(),
+  nickname: Type.String(),
+  isHost: Type.Boolean(),
+});
+
+export const SessionView = Type.Object({
+  code: Type.String(),
+  status: Type.Union([Type.Literal('lobby'), Type.Literal('voting'), Type.Literal('exhausted'), Type.Literal('matched')], {
+    description:
+      'lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done.',
+  }),
+  settings: Settings,
+  you: MemberView,
+  members: Type.Array(MemberView),
+  moviesLeft: Type.Integer({ description: 'Movies still open for voting' }),
+  canLoadMore: Type.Boolean({ description: 'Whether the Host can load the next 250 movies' }),
+  match: Type.Union([Movie, Type.Null()]),
+});
+
+export const Joined = Type.Object({
+  token: Type.String({ description: 'Send as `Authorization: Bearer <token>` on every other call' }),
+  session: SessionView,
+});
+
+export const Turn = Type.Object({
+  status: Type.Union([Type.Literal('movie'), Type.Literal('waiting'), Type.Literal('exhausted'), Type.Literal('matched')], {
+    description:
+      'movie: vote on `movie`. waiting: the others are still voting on what is left, try again after the next event. exhausted / matched: voting is over.',
+  }),
+  movie: Type.Union([Movie, Type.Null()]),
+});
+
+export const VoteBody = Type.Object(
+  {
+    movieId: Type.Integer({ description: 'Must be your current movie' }),
+    vote: Type.Union([Type.Literal('approve'), Type.Literal('decline')]),
+  },
+  { additionalProperties: false },
+);
+
+export const Closest = Type.Object({
+  movie: Type.Union([Movie, Type.Null()]),
+  approvals: Type.Integer(),
+  members: Type.Integer(),
+});
+
+export const ErrorBody = Type.Object({
+  error: Type.String(),
+  message: Type.String(),
+});
+
+export const errors = (...codes: number[]) =>
+  Object.fromEntries(codes.map((code) => [code, ErrorBody]));

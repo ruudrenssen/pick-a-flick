@@ -1,0 +1,264 @@
+// Runs the real app against a real Redis (REDIS_URL, default localhost:6379,
+// database 15) with TMDB faked out.
+import { Redis } from 'ioredis';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { buildApp } from '../src/app.js';
+import { EventBus } from '../src/events/bus.js';
+import { SessionStore } from '../src/store/sessionStore.js';
+import { FakeMovieSource } from './fakes.js';
+
+const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379/15';
+let redis: Redis;
+let subscriber: Redis;
+let store: SessionStore;
+let tmdb: FakeMovieSource;
+let app: Awaited<ReturnType<typeof buildApp>>;
+
+async function startApp(source = new FakeMovieSource()) {
+  tmdb = source;
+  store = new SessionStore(redis);
+  subscriber = redis.duplicate();
+  app = await buildApp({ store, movies: tmdb, bus: new EventBus(redis, subscriber) });
+}
+
+async function stopApp() {
+  await app.close();
+  await store.close();
+  subscriber.disconnect();
+}
+
+beforeAll(() => {
+  redis = new Redis(redisUrl);
+});
+
+beforeEach(async () => {
+  await redis.flushdb();
+  await startApp();
+});
+
+afterEach(stopApp);
+
+afterAll(() => redis.disconnect());
+
+const settings = { region: 'NL', providers: [8], kidsMode: false, shuffle: false };
+const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
+
+async function createSession(body: object = { nickname: 'Rudy', settings }) {
+  const res = await app.inject({ method: 'POST', url: '/sessions', payload: body });
+  return { res, body: res.json() };
+}
+
+describe('API', () => {
+  it('serves the Swagger UI and OpenAPI document', async () => {
+    expect((await app.inject('/docs')).statusCode).toBeLessThan(400);
+    const spec = (await app.inject('/docs/json')).json();
+    expect(Object.keys(spec.paths)).toContain('/sessions/{code}/votes');
+  });
+
+  it('creates a Session with 250 preloaded movies and a 12 hour expiry', async () => {
+    const { res, body } = await createSession();
+    expect(res.statusCode).toBe(201);
+    expect(body.session).toMatchObject({ status: 'lobby', moviesLeft: 250, you: { nickname: 'Rudy', isHost: true } });
+    expect(body.session.code).toMatch(/^[A-Z]{4}$/);
+    expect(body).not.toHaveProperty('session.members.0.token');
+    const ttl = await redis.ttl(`session:${body.session.code}`);
+    expect(ttl).toBeGreaterThan(12 * 3600 - 10);
+  });
+
+  it('rejects Kids Mode where TMDB does not recognise the rating cap', async () => {
+    const { res } = await createSession({ nickname: 'Rudy', settings: { ...settings, region: 'IN', kidsMode: true } });
+    expect(res.statusCode).toBe(400);
+    expect(tmdb.calls).toHaveLength(0);
+  });
+
+  it('accepts Kids Mode where the rating cap is recognised', async () => {
+    const { res } = await createSession({ nickname: 'Rudy', settings: { ...settings, kidsMode: true } });
+    expect(res.statusCode).toBe(201);
+  });
+
+  it('lists the Kids Mode cap per country with its TMDB description', async () => {
+    const ratings = (await app.inject('/catalog/kids-ratings')).json();
+    expect(ratings.find((r: { region: string }) => r.region === 'NL')).toEqual({
+      region: 'NL',
+      maxCertification: '12',
+      meaning: '12 meaning',
+      options: ['AL', '6', '9', '12', '16'],
+    });
+    expect(ratings.find((r: { region: string }) => r.region === 'IN').maxCertification).toBeNull();
+  });
+
+  it('validates the request body', async () => {
+    const { res } = await createSession({ nickname: '', settings });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('requires a valid member token', async () => {
+    const { body } = await createSession();
+    const code = body.session.code;
+    expect((await app.inject(`/sessions/${code}`)).statusCode).toBe(401);
+    expect((await app.inject({ url: `/sessions/${code}`, headers: bearer('nope') })).statusCode).toBe(401);
+    expect((await app.inject({ url: `/sessions/${code}`, headers: bearer(body.token) })).statusCode).toBe(200);
+  });
+
+  it('plays a whole Session from join to Match', async () => {
+    const host = await createSession();
+    const code: string = host.body.session.code;
+    const join = await app.inject({
+      method: 'POST',
+      url: `/sessions/${code.toLowerCase()}/members`,
+      payload: { nickname: 'Sam' },
+    });
+    expect(join.statusCode).toBe(201);
+    const guest = join.json();
+
+    const notHost = await app.inject({ method: 'POST', url: `/sessions/${code}/start`, headers: bearer(guest.token) });
+    expect(notHost.statusCode).toBe(403);
+    const started = await app.inject({ method: 'POST', url: `/sessions/${code}/start`, headers: bearer(host.body.token) });
+    expect(started.json().status).toBe('voting');
+
+    const late = await app.inject({ method: 'POST', url: `/sessions/${code}/members`, payload: { nickname: 'Late' } });
+    expect(late.statusCode).toBe(409);
+
+    const hostTurn = (await app.inject({ url: `/sessions/${code}/current`, headers: bearer(host.body.token) })).json();
+    expect(hostTurn).toMatchObject({ status: 'movie', movie: { id: 1 } });
+
+    const afterApprove = await app.inject({
+      method: 'POST',
+      url: `/sessions/${code}/votes`,
+      headers: bearer(host.body.token),
+      payload: { movieId: 1, vote: 'approve' },
+    });
+    expect(afterApprove.json()).toMatchObject({ status: 'movie', movie: { id: 2 } });
+
+    const guestTurn = (await app.inject({ url: `/sessions/${code}/current`, headers: bearer(guest.token) })).json();
+    expect(guestTurn.movie.id).toBe(1);
+
+    const match = await app.inject({
+      method: 'POST',
+      url: `/sessions/${code}/votes`,
+      headers: bearer(guest.token),
+      payload: { movieId: 1, vote: 'approve' },
+    });
+    expect(match.json()).toMatchObject({ status: 'matched', movie: { id: 1 } });
+
+    const session = (await app.inject({ url: `/sessions/${code}`, headers: bearer(host.body.token) })).json();
+    expect(session).toMatchObject({ status: 'matched', match: { id: 1 } });
+  });
+
+  it('keeps every vote when Members vote at the same time', async () => {
+    const host = await createSession();
+    const code: string = host.body.session.code;
+    const tokens = [host.body.token];
+    for (const nickname of ['B', 'C', 'D', 'E']) {
+      const res = await app.inject({ method: 'POST', url: `/sessions/${code}/members`, payload: { nickname } });
+      tokens.push(res.json().token);
+    }
+    await app.inject({ method: 'POST', url: `/sessions/${code}/start`, headers: bearer(tokens[0]) });
+    const turns = await Promise.all(
+      tokens.map(async (t) => (await app.inject({ url: `/sessions/${code}/current`, headers: bearer(t) })).json()),
+    );
+    expect(new Set(turns.map((t) => t.movie.id)).size).toBe(5);
+
+    const results = await Promise.all(
+      tokens.map((t, i) =>
+        app.inject({
+          method: 'POST',
+          url: `/sessions/${code}/votes`,
+          headers: bearer(t),
+          payload: { movieId: turns[i].movie.id, vote: 'decline' },
+        }),
+      ),
+    );
+    expect(results.map((r) => r.statusCode)).toEqual([200, 200, 200, 200, 200]);
+    const session = (await app.inject({ url: `/sessions/${code}`, headers: bearer(tokens[0]) })).json();
+    // 250 movies, 5 declined, 5 freshly handed out by the vote responses.
+    expect(session.moviesLeft).toBe(245);
+  });
+
+  it('loads the next 250 when the pool runs out, then shows the Closest Result', async () => {
+    await stopApp();
+    await startApp(new FakeMovieSource(252));
+
+    const host = await createSession();
+    const code: string = host.body.session.code;
+    const auth = bearer(host.body.token);
+    await app.inject({ method: 'POST', url: `/sessions/${code}/members`, payload: { nickname: 'Sam' } });
+    await app.inject({ method: 'POST', url: `/sessions/${code}/start`, headers: auth });
+
+    const early = await app.inject({ method: 'POST', url: `/sessions/${code}/load-more`, headers: auth });
+    expect(early.statusCode).toBe(409);
+
+    let turn = (await app.inject({ url: `/sessions/${code}/current`, headers: auth })).json();
+    for (let i = 0; turn.status === 'movie'; i++) {
+      const vote = i === 0 ? 'approve' : 'decline';
+      turn = (
+        await app.inject({
+          method: 'POST',
+          url: `/sessions/${code}/votes`,
+          headers: auth,
+          payload: { movieId: turn.movie.id, vote },
+        })
+      ).json();
+    }
+    // The approved movie is waiting for Sam, so the host waits rather than seeing exhausted.
+    expect(turn.status).toBe('waiting');
+
+    const samToken = (await store.get(code)).members[1].token;
+    const samTurn = (await app.inject({ url: `/sessions/${code}/current`, headers: bearer(samToken) })).json();
+    expect(samTurn.movie.id).toBe(1);
+    const last = await app.inject({
+      method: 'POST',
+      url: `/sessions/${code}/votes`,
+      headers: bearer(samToken),
+      payload: { movieId: 1, vote: 'decline' },
+    });
+    expect(last.json().status).toBe('exhausted');
+
+    const more = await app.inject({ method: 'POST', url: `/sessions/${code}/load-more`, headers: auth });
+    expect(more.json()).toMatchObject({ status: 'voting', moviesLeft: 2, canLoadMore: false });
+    expect(tmdb.calls.map((c) => c.offset)).toEqual([0, 250]);
+
+    const closest = (await app.inject({ url: `/sessions/${code}/closest`, headers: auth })).json();
+    expect(closest).toMatchObject({ movie: { id: 1 }, approvals: 1, members: 2 });
+  });
+
+  it('lists catalog lookups', async () => {
+    const regions = (await app.inject('/catalog/regions')).json();
+    expect(regions).toEqual([{ code: 'NL', name: 'Netherlands', kidsMode: true }]);
+    expect((await app.inject('/catalog/providers?region=NL')).json()[0].name).toBe('Netflix');
+  });
+
+  it('deletes the Session when the last Member leaves', async () => {
+    const host = await createSession();
+    const code = host.body.session.code;
+    const res = await app.inject({ method: 'DELETE', url: `/sessions/${code}/members/me`, headers: bearer(host.body.token) });
+    expect(res.statusCode).toBe(204);
+    expect(await redis.exists(`session:${code}`)).toBe(0);
+  });
+
+  it('streams events to members', async () => {
+    await app.listen({ port: 0 });
+    const address = app.server.address();
+    const port = typeof address === 'object' && address ? address.port : 0;
+    const host = await createSession();
+    const code = host.body.session.code;
+
+    const controller = new AbortController();
+    const response = await fetch(`http://127.0.0.1:${port}/sessions/${code}/events?token=${host.body.token}`, {
+      signal: controller.signal,
+    });
+    expect(response.headers.get('content-type')).toBe('text/event-stream');
+    const reader = response.body!.getReader();
+    const decoder = new TextDecoder();
+    let received = '';
+    const readUntil = async (text: string) => {
+      while (!received.includes(text)) received += decoder.decode((await reader.read()).value);
+    };
+
+    await readUntil('event: ready');
+    await app.inject({ method: 'POST', url: `/sessions/${code}/members`, payload: { nickname: 'Sam' } });
+    await readUntil('event: member_joined');
+    expect(received).toContain('"nickname":"Sam"');
+    controller.abort();
+  });
+});
