@@ -8,6 +8,8 @@ const TMDB_PAGE_SIZE = 20;
 const TMDB_MAX_PAGE = 500;
 // w780 covers a full phone-width poster on 2x screens.
 const IMAGE_BASE = 'https://image.tmdb.org/t/p/w780';
+// Logos show at most about 18rem wide, so w500 is sharp on 3x screens.
+const LOGO_BASE = 'https://image.tmdb.org/t/p/w500';
 
 export interface MovieBatch {
   movies: Movie[];
@@ -42,6 +44,12 @@ export interface MovieTranslation {
   overview: string;
 }
 
+export interface MovieLogo {
+  /** ISO 639-1 language of the logo's text, null for a logo without text. */
+  language: string | null;
+  url: string;
+}
+
 export interface Certification {
   certification: string;
   meaning: string;
@@ -58,6 +66,8 @@ export interface MovieSource {
   languages(): Promise<Language[]>;
   /** A movie's title and overview in one language. */
   translate(movieId: number, language: string): Promise<MovieTranslation>;
+  /** A movie's logos in every language, best voted first. */
+  logos(movieId: number): Promise<MovieLogo[]>;
   /** TMDB's movie certifications per country, in `order`. */
   certifications(): Promise<Record<string, Certification[]>>;
 }
@@ -166,6 +176,16 @@ export class TmdbClient implements MovieSource {
   async translate(movieId: number, language: string): Promise<MovieTranslation> {
     const data = await this.get<{ title?: string; overview?: string }>(`/movie/${movieId}`, { language });
     return { title: data.title ?? '', overview: data.overview ?? '' };
+  }
+
+  async logos(movieId: number): Promise<MovieLogo[]> {
+    const data = await this.get<{ logos?: Array<{ iso_639_1: string | null; file_path: string; vote_average: number }> }>(
+      `/movie/${movieId}/images`,
+      {},
+    );
+    return (data.logos ?? [])
+      .sort((a, b) => b.vote_average - a.vote_average)
+      .map((l) => ({ language: l.iso_639_1 || null, url: `${LOGO_BASE}${l.file_path}` }));
   }
 
   async certifications(): Promise<Record<string, Certification[]>> {

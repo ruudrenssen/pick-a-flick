@@ -1,5 +1,5 @@
 import { A, useNavigate, useParams } from '@solidjs/router';
-import { createEffect, createSignal, For, Match, on, onCleanup, Show, Switch } from 'solid-js';
+import { createEffect, createResource, createSignal, For, Match, on, onCleanup, Show, Switch, type JSX } from 'solid-js';
 import {
   api,
   ApiError,
@@ -15,6 +15,7 @@ import { MovieCard } from '../components/MovieCard';
 import { Title } from '../components/Title';
 import { TITLES } from '../assets/titles';
 import { language, t } from '../i18n';
+import { logoColours } from '../logoColours';
 import { forgetToken, getToken, saveToken } from '../session/tokens';
 import { useTheme, type Theme } from '../theme';
 
@@ -189,11 +190,20 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
     { defer: true }),
   );
 
-  // On Vote and Match the movie's TMDB poster is the screen's artwork.
-  const poster = () => {
+  // On Vote and Match the movie's TMDB poster is the screen's artwork and its
+  // logo sets the colours, on top of the vote theme's defaults.
+  const shown = () => {
     const s = session();
-    const movie = s?.status === 'voting' ? turn()?.movie : s?.status === 'matched' ? s.match : null;
-    return movie?.posterUrl ?? null;
+    return s?.status === 'voting' ? turn()?.movie : s?.status === 'matched' ? s.match : null;
+  };
+  const [colours] = createResource(() => shown()?.logoUrl, logoColours);
+  const screenStyle = () => {
+    const style: JSX.CSSProperties = {};
+    const movie = shown();
+    if (movie?.posterUrl) style['--art'] = `url("${movie.posterUrl}")`;
+    const c = movie?.logoUrl ? colours.latest : null;
+    if (c) Object.assign(style, { '--accent': c.accent, '--ink-label': c.inkLabel, '--ink': c.ink });
+    return style;
   };
 
   const isHost = () => session()?.you.isHost ?? false;
@@ -225,7 +235,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
     });
 
   return (
-    <main style={poster() ? { '--art': `url("${poster()}")` } : undefined}>
+    <main style={screenStyle()}>
       <Show when={error()}>{(err) => <ErrorMessage error={err()} onRetry={refresh} />}</Show>
 
       <Show when={session()} fallback={<p>{t('common.loading')}</p>}>

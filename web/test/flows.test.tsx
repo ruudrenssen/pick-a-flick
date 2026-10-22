@@ -1,9 +1,14 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App';
 import { setLanguage } from '../src/i18n';
 import { FakeEventSource, fakeApi, languages } from './fakeApi';
+
+// jsdom can't decode images, so the logo's colours are stubbed.
+vi.mock('../src/logoColours', () => ({
+  logoColours: async () => ({ accent: '#ff8800', inkLabel: '#ff8800', ink: '#ffc488' }),
+}));
 
 const movie = (id: number) => ({
   id,
@@ -12,6 +17,7 @@ const movie = (id: number) => ({
   releaseDate: '2024-05-01',
   posterUrl: null,
   voteAverage: 7.25,
+  logoUrl: null as string | null,
 });
 
 const member = { id: 'm1', nickname: 'Rudy', language: 'en-US', isHost: true };
@@ -160,6 +166,22 @@ describe('voting', () => {
     FakeEventSource.last!.emit('match');
     expect(await screen.findByRole('heading', { name: "It's a match!" })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Movie 7' })).toBeTruthy();
+  });
+
+  it("shows the movie's logo and takes the screen's colours from it", async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView(),
+      'GET /sessions/{code}/current': () => ({ status: 'movie', movie: { ...movie(1), logoUrl: 'https://image.tmdb.org/l1.png' } }),
+    });
+    open('/ABCD');
+
+    const heading = await screen.findByRole('heading', { name: 'Movie 1' });
+    expect(heading.querySelector('img')?.getAttribute('src')).toBe('https://image.tmdb.org/l1.png');
+    const main = document.querySelector('main')!;
+    await waitFor(() => expect(main.style.getPropertyValue('--accent')).toBe('#ff8800'));
+    expect(main.style.getPropertyValue('--ink')).toBe('#ffc488');
   });
 
   it('sends a member whose token stopped working to the unauthorized page', async () => {

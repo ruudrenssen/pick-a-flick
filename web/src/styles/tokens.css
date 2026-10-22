@@ -47,7 +47,7 @@
 :root,
 [data-theme='home'] { --accent: #dfbfa4; --ink-label: #e0c6a0; --ink: #dfbfa4; }
 [data-theme='create'] { --accent: #b2cddf; --ink-label: #b2cddf; --ink: #b2cddf; }
-/* Vote and Match borrow Home's colours until they take them from the movie's logo. */
+/* Vote and Match use Home's colours until the movie's logo colours load, or when it has none. */
 [data-theme='vote'] { --accent: #dfbfa4; --ink-label: #e0c6a0; --ink: #dfbfa4; }
 [data-theme='join'] { --accent: #89efd2; --ink-label: #89efd2; --ink: #e4f7f1; }
 [data-theme='nomatch'] { --accent: #f2a1b0; --ink-label: #dfbfd1; --ink: #dfbfd1; }

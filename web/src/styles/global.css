@@ -34,6 +34,8 @@ main {
   gap: var(--size-s2);
   padding: var(--pad-card);
   border-radius: var(--radius-card);
+  /* Repeated here so colours the screen sets on itself (Vote and Match) reach its text. */
+  color: var(--ink);
   /* The artwork fills the top of the screen and fades into the controls. */
   background:
     linear-gradient(to bottom, transparent 35%, var(--screen) 80%),
@@ -58,6 +60,8 @@ main p:has(> button) > button { flex: 1; }
 
 img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-control); }
 h1 img { width: min(80%, 18rem); margin-inline: auto; border-radius: 0; }
+/* A movie's logo replaces its title text. */
+h2 img { max-width: min(80%, 18rem); max-height: 8rem; border-radius: 0; }
 
 /* Field cards: a label with its text control, and fieldsets of options. */
 main label:has(> input:not([type='checkbox'], [type='radio']), > select),
