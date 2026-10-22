@@ -12,7 +12,8 @@ if (!token) {
 }
 
 const redis = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379');
-const movies = new TmdbClient(token);
+// TMDB_BASE_URL points at a stand-in TMDB for end-to-end runs.
+const movies = new TmdbClient(token, process.env.TMDB_BASE_URL);
 const app = await buildApp(
   {
     store: new SessionStore(redis),
