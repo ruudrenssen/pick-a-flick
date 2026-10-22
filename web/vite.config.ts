@@ -15,12 +15,23 @@ export default defineConfig({
         description: 'Pick a movie together: everyone votes until you all agree.',
         start_url: '/',
         display: 'standalone',
-        // Icons and colors arrive with the design tokens.
+        background_color: '#06060a',
+        theme_color: '#06060a',
+        // Icons arrive with the artwork.
         icons: [],
       },
       workbox: {
         // Never cache the API: Sessions are live.
         navigateFallbackDenylist: [/^\/api\//],
+        // Plex comes in a file per script; keep the ones a device has used, so
+        // the app stays readable offline without precaching every script.
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/.+\.woff2?$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'fonts', expiration: { maxEntries: 40 } },
+          },
+        ],
       },
     }),
   ],

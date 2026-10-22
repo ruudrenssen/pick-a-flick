@@ -4,6 +4,7 @@ import { t } from './i18n';
 import { Create } from './pages/Create';
 import { Home } from './pages/Home';
 import { SessionPage } from './pages/SessionPage';
+import { useTheme } from './theme';
 
 function Layout(props: RouteSectionProps) {
   return (
@@ -17,9 +18,10 @@ function Layout(props: RouteSectionProps) {
 }
 
 function NotFound() {
+  useTheme(() => 'e404');
   return (
     <main>
-      <A href="/">{t('common.backHome')}</A>
+      <A href="/" class="primary">{t('common.backHome')}</A>
     </main>
   );
 }
