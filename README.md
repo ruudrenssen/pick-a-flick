@@ -1,0 +1,30 @@
+# Pick a Flick
+A fast way to pick a movie together. One person creates a session, shares the link, and everyone votes on movies. As soon as everybody approves the same movie, that's the match.
+
+## The session
+
+### Creating a session
+The following things need to be configured to create a session:
+- region [TMDB](https://developer.themoviedb.org/reference/watch-providers-available-regions)
+- streaming services [TMDB](https://developer.themoviedb.org/reference/watch-providers-movie-list)
+- are there children watching [TMDB](https://developer.themoviedb.org/reference/certification-movie-list)
+Once the session is created the first 250 movies are preloaded [TMDB](https://developer.themoviedb.org/reference/discover-movie). Make sure to only load movies from the selected region, services and certifications.
+
+### Wait for everyone to join
+The creator of the session can now invite others by sharing the link of the session or by sharing the 4 letter code on his screen. Once everyone joined the organizer starts the session.
+
+### Vote on movies
+The goal is to get a unanimous match as quickly as possible. Therefor everyone votes on a different movie from the list.
+- If a user declines the movie, it is removed from the list so other user won't be bothered with it. 
+- If a user approves a movie, that movie will be the next suggestion for another member of the session.
+
+If there are no more movies left before a match was established, the organizer can choose to load the next 250 movies or see the closest result.
+
+## Resources
+movie data from [TMDB](https://www.themoviedb.org) and Redis for sessions
+
+# What to build?
+1. API (manage sessions)
+2. PWA
+3. iOs app
+4. Android app
