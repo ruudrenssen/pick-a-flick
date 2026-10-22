@@ -12,6 +12,8 @@ import {
 } from '../api/client';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { MovieCard } from '../components/MovieCard';
+import { Title } from '../components/Title';
+import { TITLES } from '../assets/titles';
 import { language, t } from '../i18n';
 import { forgetToken, getToken, saveToken } from '../session/tokens';
 import { useTheme, type Theme } from '../theme';
@@ -27,12 +29,10 @@ const SESSION_EVENTS = [
   'match',
 ];
 
-// Vote and Match will take their colours from the movie's logo; until then
-// they use the Home theme.
 const THEMES: Record<SessionView['status'], Theme> = {
   lobby: 'join',
-  voting: 'home',
-  matched: 'home',
+  voting: 'vote',
+  matched: 'vote',
   exhausted: 'nomatch',
 };
 
@@ -114,7 +114,7 @@ function JoinForm(props: { code: string; onJoined: (token: string) => void }) {
 
   return (
     <main>
-      <h1>{t('join.title')}</h1>
+      <Title text={t('join.title')} art={TITLES.join} />
       <p>{t('session.code', { code: props.code })}</p>
       <form onSubmit={submit}>
         <label>
@@ -189,6 +189,13 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
     { defer: true }),
   );
 
+  // On Vote and Match the movie's TMDB poster is the screen's artwork.
+  const poster = () => {
+    const s = session();
+    const movie = s?.status === 'voting' ? turn()?.movie : s?.status === 'matched' ? s.match : null;
+    return movie?.posterUrl ?? null;
+  };
+
   const isHost = () => session()?.you.isHost ?? false;
   const inviteUrl = () => `${location.origin}/${props.code}`;
 
@@ -218,7 +225,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
     });
 
   return (
-    <main>
+    <main style={poster() ? { '--art': `url("${poster()}")` } : undefined}>
       <Show when={error()}>{(err) => <ErrorMessage error={err()} onRetry={refresh} />}</Show>
 
       <Show when={session()} fallback={<p>{t('common.loading')}</p>}>
@@ -251,7 +258,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
                 <Show when={turn()?.movie} fallback={<p role="status">{t('vote.waiting')}</p>}>
                   {(movie) => (
                     <>
-                      <MovieCard movie={movie()} />
+                      <MovieCard movie={movie()} poster={false} />
                       <p>
                         <button type="button" disabled={busy()} onClick={() => vote(movie().id, 'decline')}>
                           {t('vote.decline')}
@@ -270,7 +277,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
                   <>
                     <h1>{t('match.title')}</h1>
                     <p>{t('match.intro')}</p>
-                    <MovieCard movie={match()} />
+                    <MovieCard movie={match()} poster={false} />
                   </>
                 )}
               </Match>

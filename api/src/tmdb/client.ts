@@ -6,7 +6,8 @@ import { KIDS_MAX_CERTIFICATION } from './kids.js';
 export const BATCH_SIZE = 250;
 const TMDB_PAGE_SIZE = 20;
 const TMDB_MAX_PAGE = 500;
-const IMAGE_BASE = 'https://image.tmdb.org/t/p/w500';
+// w780 covers a full phone-width poster on 2x screens.
+const IMAGE_BASE = 'https://image.tmdb.org/t/p/w780';
 
 export interface MovieBatch {
   movies: Movie[];
