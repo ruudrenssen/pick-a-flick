@@ -22,6 +22,14 @@ export class FakeMovieSource implements MovieSource {
     return [{ code: 'NL', name: 'Netherlands' }];
   }
 
+  async languages() {
+    return [
+      { code: 'pt', englishName: 'Portuguese', nativeName: 'Português' },
+      { code: 'nl', englishName: 'Dutch', nativeName: 'Nederlands' },
+      { code: 'pt-BR', englishName: 'Portuguese', nativeName: 'Português' },
+    ];
+  }
+
   translations = new Map<string, { title: string; overview: string }>();
   translateCalls: string[] = [];
 

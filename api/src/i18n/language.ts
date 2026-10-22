@@ -5,13 +5,33 @@ export const DEFAULT_LANGUAGE = 'en-US';
 export const LANGUAGE_PATTERN = '^[a-z]{2}(-[A-Z]{2})?$';
 
 /**
+ * Languages whose speakers read a related language far better than English,
+ * tried before English. Keys and values are ISO 639-1 base languages.
+ */
+export const RELATED_LANGUAGE: Record<string, string> = {
+  af: 'nl', // Afrikaans
+  fy: 'nl', // Frisian
+  lb: 'de', // Luxembourgish
+  nn: 'nb', // Norwegian Nynorsk
+  no: 'nb', // Norwegian
+  ca: 'es', // Catalan
+  gl: 'es', // Galician
+  eu: 'es', // Basque
+  be: 'ru', // Belarusian
+  kk: 'ru', // Kazakh
+};
+
+/**
  * The languages to try, most specific first, always ending in English.
- * `pt-BR` → `pt-BR`, `pt`, `en-US`.
+ * `pt-BR` → `pt-BR`, `pt`, `en-US`; `ca-ES` → `ca-ES`, `ca`, `es`, `en-US`.
  */
 export function fallbackChain(language: string): string[] {
   const chain = [language];
-  const base = language.split('-')[0];
-  if (base !== language) chain.push(base);
-  if (base !== 'en') chain.push(DEFAULT_LANGUAGE);
+  let next: string | undefined = language.split('-')[0];
+  while (next) {
+    if (!chain.includes(next)) chain.push(next);
+    next = RELATED_LANGUAGE[next];
+  }
+  if (!chain.some((l) => l.split('-')[0] === 'en')) chain.push(DEFAULT_LANGUAGE);
   return chain;
 }
