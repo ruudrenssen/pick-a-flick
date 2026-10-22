@@ -1,18 +1,25 @@
 import { Show } from 'solid-js';
 import { language } from '../i18n';
 
-export type TitleArt = { avif: string; webp: string; width: number; height: number };
+export type TitleArt = {
+  avif: string;
+  webp: string;
+  width: number;
+  height: number;
+  /** Lettering that needs no translation, such as the app's name. */
+  anyLanguage?: boolean;
+};
 
 /**
- * A screen's poster title. The lettering is artwork drawn in English, so other
+ * A screen's poster title. Most lettering is artwork drawn in English, so other
  * languages get the translated text instead; either way the heading's
  * accessible name is the translated text.
  */
 export function Title(props: { text: string; art?: TitleArt }) {
-  const english = () => language().split('-')[0] === 'en';
+  const art = () => (props.art?.anyLanguage || language().split('-')[0] === 'en' ? props.art : undefined);
   return (
     <h1>
-      <Show when={english() && props.art} fallback={props.text}>
+      <Show when={art()} fallback={props.text}>
         {(art) => (
           <picture>
             <source type="image/avif" srcset={art().avif} />

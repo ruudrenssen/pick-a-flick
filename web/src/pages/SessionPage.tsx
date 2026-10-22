@@ -74,7 +74,7 @@ function Unauthorized() {
   useTheme(() => 'e401');
   return (
     <main>
-      <h1>{t('unauthorized.title')}</h1>
+      <Title text={t('unauthorized.title')} art={TITLES.e401} />
       <p>{t('unauthorized.intro')}</p>
       <A href="/" class="primary">{t('common.backHome')}</A>
     </main>
@@ -283,7 +283,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
               </Match>
 
               <Match when={s().status === 'exhausted'}>
-                <h1>{t('exhausted.title')}</h1>
+                <Title text={t('exhausted.title')} art={TITLES.nomatch} />
                 <p>{t('exhausted.intro')}</p>
                 <Show
                   when={isHost()}

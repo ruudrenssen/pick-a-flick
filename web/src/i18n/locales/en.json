@@ -63,6 +63,7 @@
   "closest.approvals": "{approvals} of {members} approved",
   "closest.none": "Nobody approved any movie.",
 
+  "notFound.title": "Not found!",
   "unauthorized.title": "Unauthorized!",
   "unauthorized.intro": "You're not a member of this session anymore."
 }
