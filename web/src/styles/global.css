@@ -1,0 +1,146 @@
+/* The global stylesheet. It styles the app's semantic HTML directly; the only
+   class is .primary, for a main action that isn't a form's submit button. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  padding: max(var(--pad-screen), env(safe-area-inset-top)) var(--pad-screen)
+    max(var(--pad-screen), env(safe-area-inset-bottom));
+  background: var(--page);
+  color: var(--ink);
+  font: 400 var(--size-base)/1.4 var(--font-ui);
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-s2);
+  max-width: 26rem;
+  min-height: calc(100dvh - 2 * var(--pad-screen));
+  margin-inline: auto;
+}
+
+header { display: flex; justify-content: flex-end; }
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--size-s2);
+  padding: var(--pad-card);
+  border-radius: var(--radius-card);
+  background: var(--screen);
+  box-shadow: var(--shadow-card);
+}
+
+form, section, article, [role='alert'] { display: flex; flex-direction: column; gap: var(--size-s2); }
+
+h1, h2, p, ul { margin: 0; }
+h1 { font-size: var(--size-l3); line-height: 1.1; text-align: center; }
+h2 { font-size: var(--size-l1); line-height: 1.2; }
+ul { list-style: none; }
+
+/* Text lines up with the text inside the field cards. */
+main :is(h1, h2, ul), main p:not(:has(> button, > a, > label)), [role='alert'] > p { padding-inline: var(--size-s1); }
+
+/* A row of buttons, such as Decline and Approve, shares the width. */
+main p:has(> button) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-s2); }
+main p:has(> button) > button { flex: 1; }
+
+img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-control); }
+
+/* Field cards: a label with its text control, and fieldsets of options. */
+main label:has(> input:not([type='checkbox'], [type='radio']), > select),
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-s5);
+  min-height: var(--size-l5);
+  margin: 0;
+  padding: var(--size-s2) var(--size-s1);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--field);
+  box-shadow: var(--shadow-field);
+  color: var(--ink-label);
+  font-size: var(--size-s1);
+  font-weight: 500;
+}
+
+legend { float: left; padding: 0; }
+legend + * { clear: left; }
+
+input, select {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 400 var(--size-base)/1.4 var(--font-ui);
+}
+input:focus, select:focus { outline: none; }
+
+fieldset label { display: inline-flex; align-items: center; gap: var(--size-s3); color: var(--ink); }
+
+/* A checkbox on its own, such as Shuffle, is a one-line field card. */
+main p > label:has(> input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: var(--size-s3);
+  min-height: var(--size-l4);
+  padding-inline: var(--size-s1);
+  border-radius: var(--radius-control);
+  background: var(--field);
+  box-shadow: var(--shadow-field);
+}
+input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
+
+/* The language picker stays small and out of the way. */
+header label {
+  display: flex;
+  align-items: center;
+  gap: var(--size-s3);
+  padding: var(--size-s4) var(--size-s1);
+  border-radius: var(--radius-control);
+  background: var(--field);
+  color: var(--ink-label);
+  font-size: var(--size-s1);
+}
+header select { font-size: var(--size-s1); }
+
+/* Buttons, and links that act as buttons. Secondary by default. */
+button, main > p > a, main > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-l4);
+  padding-inline: var(--size-s1);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--button-sheen), var(--secondary);
+  background-blend-mode: overlay, normal;
+  box-shadow: var(--shadow-button);
+  color: var(--ink);
+  font: 400 var(--size-s1)/1 var(--font-ui);
+  letter-spacing: 0.09em;
+  text-decoration: none;
+  cursor: pointer;
+}
+button[type='submit'], .primary {
+  background: var(--button-sheen), var(--accent);
+  color: var(--on-accent);
+}
+button:disabled { cursor: default; opacity: 0.5; }
+button:not(:disabled):active { transform: scale(0.98); }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+label:has(> :focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

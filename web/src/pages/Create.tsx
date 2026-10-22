@@ -4,9 +4,11 @@ import { api, unwrap } from '../api/client';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { language, t } from '../i18n';
 import { saveToken } from '../session/tokens';
+import { useTheme } from '../theme';
 
 export function Create() {
   const navigate = useNavigate();
+  useTheme(() => 'create');
   const [nickname, setNickname] = createSignal('');
   const [region, setRegion] = createSignal(language().split('-')[1] ?? 'US');
   const [providers, setProviders] = createSignal<number[]>([]);

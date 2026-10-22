@@ -14,6 +14,7 @@ import { ErrorMessage } from '../components/ErrorMessage';
 import { MovieCard } from '../components/MovieCard';
 import { language, t } from '../i18n';
 import { forgetToken, getToken, saveToken } from '../session/tokens';
+import { useTheme, type Theme } from '../theme';
 
 const SESSION_EVENTS = [
   'member_joined',
@@ -25,6 +26,15 @@ const SESSION_EVENTS = [
   'exhausted',
   'match',
 ];
+
+// Vote and Match will take their colours from the movie's logo; until then
+// they use the Home theme.
+const THEMES: Record<SessionView['status'], Theme> = {
+  lobby: 'join',
+  voting: 'home',
+  matched: 'home',
+  exhausted: 'nomatch',
+};
 
 /** /:code: the join form for newcomers, the Session itself for Members. */
 export function SessionPage() {
@@ -61,11 +71,12 @@ export function SessionPage() {
 }
 
 function Unauthorized() {
+  useTheme(() => 'e401');
   return (
     <main>
       <h1>{t('unauthorized.title')}</h1>
       <p>{t('unauthorized.intro')}</p>
-      <A href="/">{t('common.backHome')}</A>
+      <A href="/" class="primary">{t('common.backHome')}</A>
     </main>
   );
 }
@@ -74,6 +85,7 @@ function JoinForm(props: { code: string; onJoined: (token: string) => void }) {
   const [nickname, setNickname] = createSignal('');
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal<unknown>();
+  useTheme(() => 'join');
 
   const errorText = () => {
     const err = error();
@@ -134,6 +146,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
   const [busy, setBusy] = createSignal(false);
   const [copied, setCopied] = createSignal(false);
   const path = { params: { path: { code: props.code } } };
+  useTheme(() => THEMES[session()?.status ?? 'lobby']);
 
   setMemberToken(props.token);
   onCleanup(() => setMemberToken(null));
@@ -224,7 +237,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
                   </Show>
                 </p>
                 <Show when={isHost()} fallback={<p>{t('lobby.waitingForHost')}</p>}>
-                  <button type="button" disabled={busy()} onClick={() => run(async () => {
+                  <button type="button" class="primary" disabled={busy()} onClick={() => run(async () => {
                     setSession(await unwrap(api.POST('/sessions/{code}/start', path)));
                     setTurn(await unwrap(api.GET('/sessions/{code}/current', path)));
                   })}>
@@ -243,7 +256,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
                         <button type="button" disabled={busy()} onClick={() => vote(movie().id, 'decline')}>
                           {t('vote.decline')}
                         </button>{' '}
-                        <button type="button" disabled={busy()} onClick={() => vote(movie().id, 'approve')}>
+                        <button type="button" class="primary" disabled={busy()} onClick={() => vote(movie().id, 'approve')}>
                           {t('vote.approve')}
                         </button>
                       </p>
@@ -270,7 +283,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
                   fallback={<Show when={s().canLoadMore}><p>{t('exhausted.waitingForHost')}</p></Show>}
                 >
                   <Show when={s().canLoadMore} fallback={<p>{t('exhausted.noMore')}</p>}>
-                    <button type="button" disabled={busy()} onClick={() => run(async () => {
+                    <button type="button" class="primary" disabled={busy()} onClick={() => run(async () => {
                       await unwrap(api.POST('/sessions/{code}/load-more', path));
                       setClosest(undefined);
                       await refresh();

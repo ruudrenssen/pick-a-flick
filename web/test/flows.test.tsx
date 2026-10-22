@@ -38,6 +38,7 @@ describe('home', () => {
     fakeApi({ 'GET /catalog/languages': () => languages });
     open('/');
     expect(screen.getByRole('heading', { name: 'Pick a Flick' })).toBeTruthy();
+    expect(document.body.dataset.theme).toBe('home');
     expect(screen.getByRole('link', { name: 'Create a session' }).getAttribute('href')).toBe('/create');
 
     await userEvent.type(screen.getByLabelText('Session code'), 'abcd');
@@ -48,6 +49,7 @@ describe('home', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Join' }));
     await waitFor(() => expect(location.pathname).toBe('/ABCD'));
     expect(screen.getByRole('heading', { name: 'Join our session' })).toBeTruthy();
+    expect(document.body.dataset.theme).toBe('join');
   });
 });
 
@@ -145,6 +147,7 @@ describe('voting', () => {
     });
     open('/ABCD');
     expect(await screen.findByRole('heading', { name: 'Unauthorized!' })).toBeTruthy();
+    expect(document.body.dataset.theme).toBe('e401');
     expect(localStorage.getItem('pick-a-flick:session:ABCD')).toBeNull();
   });
 
@@ -157,6 +160,7 @@ describe('voting', () => {
     });
     open('/ABCD');
     fireEvent.click(await screen.findByRole('button', { name: 'Load the next 250 movies' }));
+    expect(document.body.dataset.theme).toBe('nomatch');
     await waitFor(() => expect(calls.some((c) => c.route === 'POST /sessions/ABCD/load-more')).toBe(true));
   });
 });
