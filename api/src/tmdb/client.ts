@@ -1,5 +1,6 @@
 import { DomainError } from '../domain/errors.js';
 import type { Movie, Settings } from '../domain/session.js';
+import { DEFAULT_LANGUAGE } from '../i18n/language.js';
 import { KIDS_MAX_CERTIFICATION } from './kids.js';
 
 export const BATCH_SIZE = 250;
@@ -26,6 +27,12 @@ export interface Provider {
   logoUrl: string | null;
 }
 
+export interface MovieTranslation {
+  /** Empty when TMDB has no translation for this language. */
+  title: string;
+  overview: string;
+}
+
 export interface Certification {
   certification: string;
   meaning: string;
@@ -38,6 +45,8 @@ export interface MovieSource {
   discover(settings: Settings, offset: number, count?: number): Promise<MovieBatch>;
   regions(): Promise<Region[]>;
   providers(region: string): Promise<Provider[]>;
+  /** A movie's title and overview in one language. */
+  translate(movieId: number, language: string): Promise<MovieTranslation>;
   /** TMDB's movie certifications per country, in `order`. */
   certifications(): Promise<Record<string, Certification[]>>;
 }
@@ -120,6 +129,11 @@ export class TmdbClient implements MovieSource {
     return cached;
   }
 
+  async translate(movieId: number, language: string): Promise<MovieTranslation> {
+    const data = await this.get<{ title?: string; overview?: string }>(`/movie/${movieId}`, { language });
+    return { title: data.title ?? '', overview: data.overview ?? '' };
+  }
+
   async certifications(): Promise<Record<string, Certification[]>> {
     if (!this.certificationCache) {
       const data = await this.get<{ certifications: Record<string, Certification[]> }>(
@@ -157,6 +171,7 @@ export class TmdbClient implements MovieSource {
 function discoverParams(settings: Settings, page: number): Record<string, string> {
   const params: Record<string, string> = {
     page: String(page),
+    language: DEFAULT_LANGUAGE,
     sort_by: 'popularity.desc',
     include_adult: 'false',
     watch_region: settings.region,

@@ -2,7 +2,7 @@ import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { Type } from 'typebox';
 import { DomainError } from '../domain/errors.js';
 import type { SessionService } from '../service.js';
-import { Closest, Code, errors, Joined, Nickname, SessionView, Settings, Turn, VoteBody } from './schemas.js';
+import { Closest, Code, errors, Joined, Language, Nickname, SessionView, Settings, Turn, VoteBody } from './schemas.js';
 
 const auth = [{ bearer: [] }];
 const tags = ['Sessions'];
@@ -25,13 +25,16 @@ export const sessionRoutes =
           tags,
           summary: 'Create a Session',
           description: 'Creates a Session with you as Host and preloads the first 250 movies from TMDB.',
-          body: Type.Object({ nickname: Nickname, settings: Settings }, { additionalProperties: false }),
+          body: Type.Object(
+            { nickname: Nickname, language: Type.Optional(Language), settings: Settings },
+            { additionalProperties: false },
+          ),
           response: { 201: Joined, ...errors(400, 422, 502) },
         },
       },
       async (req, reply) => {
         reply.code(201);
-        return service.create(req.body.nickname, req.body.settings);
+        return service.create(req.body.nickname, req.body.settings, req.body.language);
       },
     );
 
@@ -57,14 +60,33 @@ export const sessionRoutes =
           summary: 'Join a Session',
           description: 'Only possible while the Session is in the lobby.',
           params: Params,
-          body: Type.Object({ nickname: Nickname }, { additionalProperties: false }),
+          body: Type.Object(
+            { nickname: Nickname, language: Type.Optional(Language) },
+            { additionalProperties: false },
+          ),
           response: { 201: Joined, ...errors(404, 409) },
         },
       },
       async (req, reply) => {
         reply.code(201);
-        return service.join(req.params.code, req.body.nickname);
+        return service.join(req.params.code, req.body.nickname, req.body.language);
       },
+    );
+
+    app.patch(
+      '/sessions/:code/members/me',
+      {
+        schema: {
+          tags,
+          summary: 'Change your language',
+          description: 'Movie titles and overviews in your next responses use this language.',
+          security: auth,
+          params: Params,
+          body: Type.Object({ language: Language }, { additionalProperties: false }),
+          response: { 200: SessionView, ...errors(401, 404) },
+        },
+      },
+      async (req) => service.setLanguage(req.params.code, tokenOf(req.headers.authorization), req.body.language),
     );
 
     app.delete(

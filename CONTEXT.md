@@ -16,7 +16,7 @@ The Member who created the Session. Only the Host configures it, starts it, and 
 _Avoid_: creator, organizer, admin
 
 **Member**:
-A person in a Session, known only by a nickname. There are no accounts.
+A person in a Session, known only by a nickname. There are no accounts. Each Member reads movie titles and descriptions in their own language.
 _Avoid_: user, player, participant
 
 **Session Settings**:

@@ -28,6 +28,8 @@ export interface Movie {
 export interface Member {
   id: string;
   nickname: string;
+  /** The language this Member reads movie titles and overviews in, such as `nl-NL`. */
+  language: string;
   joinedAt: number;
   token: string;
 }
@@ -163,6 +165,12 @@ export function removeMember(state: SessionState, memberId: string): SessionEven
     else events.push({ type: 'pool_changed' }, ...checkExhausted(state));
   }
   return events;
+}
+
+export function setLanguage(state: SessionState, memberId: string, language: string): void {
+  const member = state.members.find((m) => m.id === memberId);
+  if (!member) throw new DomainError('not_found', 'Not a Member of this Session');
+  member.language = language;
 }
 
 export function start(state: SessionState, memberId: string): SessionEvent[] {

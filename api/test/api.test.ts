@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { buildApp } from '../src/app.js';
 import { EventBus } from '../src/events/bus.js';
 import { SessionStore } from '../src/store/sessionStore.js';
+import { MovieLocalizer } from '../src/tmdb/localizer.js';
 import { FakeMovieSource } from './fakes.js';
 
 const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379/15';
@@ -18,7 +19,12 @@ async function startApp(source = new FakeMovieSource()) {
   tmdb = source;
   store = new SessionStore(redis);
   subscriber = redis.duplicate();
-  app = await buildApp({ store, movies: tmdb, bus: new EventBus(redis, subscriber) });
+  app = await buildApp({
+    store,
+    movies: tmdb,
+    bus: new EventBus(redis, subscriber),
+    localizer: new MovieLocalizer(tmdb, redis),
+  });
 }
 
 async function stopApp() {
@@ -220,6 +226,67 @@ describe('API', () => {
 
     const closest = (await app.inject({ url: `/sessions/${code}/closest`, headers: auth })).json();
     expect(closest).toMatchObject({ movie: { id: 1 }, approvals: 1, members: 2 });
+  });
+
+  describe('movie language', () => {
+    async function votingSession(language: string) {
+      const host = await createSession({ nickname: 'Rudy', language, settings });
+      const code: string = host.body.session.code;
+      await app.inject({ method: 'POST', url: `/sessions/${code}/start`, headers: bearer(host.body.token) });
+      const current = async () =>
+        (await app.inject({ url: `/sessions/${code}/current`, headers: bearer(host.body.token) })).json();
+      return { code, token: host.body.token as string, current };
+    }
+
+    it('shows each Member titles in their own language', async () => {
+      tmdb.translations.set('1:nl-NL', { title: 'Film 1', overview: 'Een film' });
+      const { current } = await votingSession('nl-NL');
+      expect((await current()).movie).toMatchObject({ id: 1, title: 'Film 1', overview: 'Een film' });
+    });
+
+    it('falls back to the base language, then English, field by field', async () => {
+      tmdb.translations.set('1:pt', { title: '', overview: 'Um filme' });
+      const { current } = await votingSession('pt-BR');
+      expect((await current()).movie).toMatchObject({ title: 'Movie 1', overview: 'Um filme' });
+      expect(tmdb.translateCalls).toEqual(['1:pt-BR', '1:pt']);
+    });
+
+    it('caches translations in Redis', async () => {
+      tmdb.translations.set('1:nl-NL', { title: 'Film 1', overview: 'Een film' });
+      const { current } = await votingSession('nl-NL');
+      await current();
+      await current();
+      expect(tmdb.translateCalls).toEqual(['1:nl-NL']);
+    });
+
+    it('shows English when TMDB fails, without blocking the vote', async () => {
+      const { current } = await votingSession('xx');
+      expect(await current()).toMatchObject({ status: 'movie', movie: { title: 'Movie 1' } });
+    });
+
+    it('never calls TMDB for English', async () => {
+      const { current } = await votingSession('en-US');
+      await current();
+      expect(tmdb.translateCalls).toEqual([]);
+    });
+
+    it('lets a Member change language', async () => {
+      tmdb.translations.set('1:de-DE', { title: 'Film eins', overview: 'Ein Film' });
+      const { code, token, current } = await votingSession('en-US');
+      const res = await app.inject({
+        method: 'PATCH',
+        url: `/sessions/${code}/members/me`,
+        headers: bearer(token),
+        payload: { language: 'de-DE' },
+      });
+      expect(res.json().you.language).toBe('de-DE');
+      expect((await current()).movie.title).toBe('Film eins');
+    });
+
+    it('rejects a malformed language', async () => {
+      const { res } = await createSession({ nickname: 'Rudy', language: 'dutch', settings });
+      expect(res.statusCode).toBe(400);
+    });
   });
 
   it('lists catalog lookups', async () => {
