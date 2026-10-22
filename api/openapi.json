@@ -452,7 +452,8 @@
                             "overview",
                             "releaseDate",
                             "posterUrl",
-                            "voteAverage"
+                            "voteAverage",
+                            "logoUrl"
                           ],
                           "properties": {
                             "id": {
@@ -474,6 +475,11 @@
                             },
                             "voteAverage": {
                               "type": "number"
+                            },
+                            "logoUrl": {
+                              "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                              "type": "string",
+                              "nullable": true
                             }
                           },
                           "nullable": true
@@ -733,7 +739,8 @@
                         "overview",
                         "releaseDate",
                         "posterUrl",
-                        "voteAverage"
+                        "voteAverage",
+                        "logoUrl"
                       ],
                       "properties": {
                         "id": {
@@ -755,6 +762,11 @@
                         },
                         "voteAverage": {
                           "type": "number"
+                        },
+                        "logoUrl": {
+                          "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                          "type": "string",
+                          "nullable": true
                         }
                       },
                       "nullable": true
@@ -1025,7 +1037,8 @@
                             "overview",
                             "releaseDate",
                             "posterUrl",
-                            "voteAverage"
+                            "voteAverage",
+                            "logoUrl"
                           ],
                           "properties": {
                             "id": {
@@ -1047,6 +1060,11 @@
                             },
                             "voteAverage": {
                               "type": "number"
+                            },
+                            "logoUrl": {
+                              "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                              "type": "string",
+                              "nullable": true
                             }
                           },
                           "nullable": true
@@ -1307,7 +1325,8 @@
                         "overview",
                         "releaseDate",
                         "posterUrl",
-                        "voteAverage"
+                        "voteAverage",
+                        "logoUrl"
                       ],
                       "properties": {
                         "id": {
@@ -1329,6 +1348,11 @@
                         },
                         "voteAverage": {
                           "type": "number"
+                        },
+                        "logoUrl": {
+                          "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                          "type": "string",
+                          "nullable": true
                         }
                       },
                       "nullable": true
@@ -1639,7 +1663,8 @@
                         "overview",
                         "releaseDate",
                         "posterUrl",
-                        "voteAverage"
+                        "voteAverage",
+                        "logoUrl"
                       ],
                       "properties": {
                         "id": {
@@ -1661,6 +1686,11 @@
                         },
                         "voteAverage": {
                           "type": "number"
+                        },
+                        "logoUrl": {
+                          "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                          "type": "string",
+                          "nullable": true
                         }
                       },
                       "nullable": true
@@ -1835,7 +1865,8 @@
                         "overview",
                         "releaseDate",
                         "posterUrl",
-                        "voteAverage"
+                        "voteAverage",
+                        "logoUrl"
                       ],
                       "properties": {
                         "id": {
@@ -1857,6 +1888,11 @@
                         },
                         "voteAverage": {
                           "type": "number"
+                        },
+                        "logoUrl": {
+                          "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                          "type": "string",
+                          "nullable": true
                         }
                       },
                       "nullable": true
@@ -2046,7 +2082,8 @@
                         "overview",
                         "releaseDate",
                         "posterUrl",
-                        "voteAverage"
+                        "voteAverage",
+                        "logoUrl"
                       ],
                       "properties": {
                         "id": {
@@ -2068,6 +2105,11 @@
                         },
                         "voteAverage": {
                           "type": "number"
+                        },
+                        "logoUrl": {
+                          "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                          "type": "string",
+                          "nullable": true
                         }
                       },
                       "nullable": true
@@ -2326,7 +2368,8 @@
                         "overview",
                         "releaseDate",
                         "posterUrl",
-                        "voteAverage"
+                        "voteAverage",
+                        "logoUrl"
                       ],
                       "properties": {
                         "id": {
@@ -2348,6 +2391,11 @@
                         },
                         "voteAverage": {
                           "type": "number"
+                        },
+                        "logoUrl": {
+                          "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                          "type": "string",
+                          "nullable": true
                         }
                       },
                       "nullable": true
@@ -2538,7 +2586,8 @@
                         "overview",
                         "releaseDate",
                         "posterUrl",
-                        "voteAverage"
+                        "voteAverage",
+                        "logoUrl"
                       ],
                       "properties": {
                         "id": {
@@ -2560,6 +2609,11 @@
                         },
                         "voteAverage": {
                           "type": "number"
+                        },
+                        "logoUrl": {
+                          "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                          "type": "string",
+                          "nullable": true
                         }
                       },
                       "nullable": true

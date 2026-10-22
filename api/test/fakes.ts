@@ -39,6 +39,14 @@ export class FakeMovieSource implements MovieSource {
     return this.translations.get(`${movieId}:${language}`) ?? { title: '', overview: '' };
   }
 
+  logoSets = new Map<number, Array<{ language: string | null; url: string }>>();
+  logoCalls: number[] = [];
+
+  async logos(movieId: number) {
+    this.logoCalls.push(movieId);
+    return this.logoSets.get(movieId) ?? [];
+  }
+
   async certifications() {
     const cert = (certification: string, order: number) => ({ certification, meaning: `${certification} meaning`, order });
     return {

@@ -7,7 +7,7 @@ import type { Deletion, SessionStore } from './store/sessionStore.js';
 import { DEFAULT_LANGUAGE } from './i18n/language.js';
 import type { MovieSource } from './tmdb/client.js';
 import { KidsRatings } from './tmdb/kids.js';
-import type { MovieLocalizer } from './tmdb/localizer.js';
+import type { MovieLocalizer, ShownMovie } from './tmdb/localizer.js';
 
 export interface Deps {
   store: SessionStore;
@@ -33,12 +33,12 @@ export interface SessionView {
   members: MemberView[];
   moviesLeft: number;
   canLoadMore: boolean;
-  match: Movie | null;
+  match: ShownMovie | null;
 }
 
 export interface TurnView {
   status: session.Turn['kind'];
-  movie: Movie | null;
+  movie: ShownMovie | null;
 }
 
 /** Glues the pure Session rules to Redis, TMDB and the event stream. */
@@ -194,9 +194,8 @@ export class SessionService {
   }
 
   private async view(state: SessionState, viewer: Member): Promise<SessionView> {
-    const result = view(state, viewer);
-    if (result.match) result.match = await this.deps.localizer.localize(result.match, result.you.language);
-    return result;
+    const { match, ...result } = view(state, viewer);
+    return { ...result, match: match && (await this.deps.localizer.localize(match, result.you.language)) };
   }
 
   private async turnView(turn: session.Turn, member: Member): Promise<TurnView> {
@@ -225,7 +224,7 @@ export class SessionService {
   }
 }
 
-function view(state: SessionState, viewer: Member): SessionView {
+function view(state: SessionState, viewer: Member): Omit<SessionView, 'match'> & { match: Movie | null } {
   const memberView = (m: Member): MemberView => ({
     id: m.id,
     nickname: m.nickname,

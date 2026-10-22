@@ -304,6 +304,8 @@ export interface paths {
                                     releaseDate: string | null;
                                     posterUrl: string | null;
                                     voteAverage: number;
+                                    /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                    logoUrl: string | null;
                                 } | null;
                             };
                         };
@@ -434,6 +436,8 @@ export interface paths {
                                 releaseDate: string | null;
                                 posterUrl: string | null;
                                 voteAverage: number;
+                                /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                logoUrl: string | null;
                             } | null;
                         };
                     };
@@ -573,6 +577,8 @@ export interface paths {
                                     releaseDate: string | null;
                                     posterUrl: string | null;
                                     voteAverage: number;
+                                    /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                    logoUrl: string | null;
                                 } | null;
                             };
                         };
@@ -761,6 +767,8 @@ export interface paths {
                                 releaseDate: string | null;
                                 posterUrl: string | null;
                                 voteAverage: number;
+                                /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                logoUrl: string | null;
                             } | null;
                         };
                     };
@@ -879,6 +887,8 @@ export interface paths {
                                 releaseDate: string | null;
                                 posterUrl: string | null;
                                 voteAverage: number;
+                                /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                logoUrl: string | null;
                             } | null;
                         };
                     };
@@ -981,6 +991,8 @@ export interface paths {
                                 releaseDate: string | null;
                                 posterUrl: string | null;
                                 voteAverage: number;
+                                /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                logoUrl: string | null;
                             } | null;
                         };
                     };
@@ -1083,6 +1095,8 @@ export interface paths {
                                 releaseDate: string | null;
                                 posterUrl: string | null;
                                 voteAverage: number;
+                                /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                logoUrl: string | null;
                             } | null;
                         };
                     };
@@ -1217,6 +1231,8 @@ export interface paths {
                                 releaseDate: string | null;
                                 posterUrl: string | null;
                                 voteAverage: number;
+                                /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                logoUrl: string | null;
                             } | null;
                         };
                     };
@@ -1341,6 +1357,8 @@ export interface paths {
                                 releaseDate: string | null;
                                 posterUrl: string | null;
                                 voteAverage: number;
+                                /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                logoUrl: string | null;
                             } | null;
                             approvals: number;
                             members: number;

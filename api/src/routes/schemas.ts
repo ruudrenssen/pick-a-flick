@@ -41,6 +41,9 @@ export const Movie = Type.Object({
   releaseDate: Type.Union([Type.String(), Type.Null()]),
   posterUrl: Type.Union([Type.String(), Type.Null()]),
   voteAverage: Type.Number(),
+  logoUrl: Type.Union([Type.String(), Type.Null()], {
+    description: "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+  }),
 });
 
 const MemberView = Type.Object({

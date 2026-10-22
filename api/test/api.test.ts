@@ -283,6 +283,24 @@ describe('API', () => {
       expect((await current()).movie.title).toBe('Film eins');
     });
 
+    it("shows the logo in the Member's language, then one without text", async () => {
+      tmdb.logoSets.set(1, [
+        { language: 'en', url: 'https://img/en.png' },
+        { language: null, url: 'https://img/plain.png' },
+        { language: 'pt', url: 'https://img/pt.png' },
+      ]);
+      expect((await (await votingSession('pt-BR')).current()).movie.logoUrl).toBe('https://img/pt.png');
+      expect((await (await votingSession('en-US')).current()).movie.logoUrl).toBe('https://img/en.png');
+      expect((await (await votingSession('nl-NL')).current()).movie.logoUrl).toBe('https://img/plain.png');
+    });
+
+    it('caches logos in Redis and shows none when TMDB has none', async () => {
+      const { current } = await votingSession('nl-NL');
+      await current();
+      expect((await current()).movie.logoUrl).toBeNull();
+      expect(tmdb.logoCalls).toEqual([1]);
+    });
+
     it('rejects a malformed language', async () => {
       const { res } = await createSession({ nickname: 'Rudy', language: 'dutch', settings });
       expect(res.statusCode).toBe(400);
