@@ -1,0 +1,183 @@
+import { DomainError } from '../domain/errors.js';
+import type { Movie, Settings } from '../domain/session.js';
+import { KIDS_MAX_CERTIFICATION } from './kids.js';
+
+export const BATCH_SIZE = 250;
+const TMDB_PAGE_SIZE = 20;
+const TMDB_MAX_PAGE = 500;
+const IMAGE_BASE = 'https://image.tmdb.org/t/p/w500';
+
+export interface MovieBatch {
+  movies: Movie[];
+  /** Where the next batch starts in TMDB's result list. */
+  nextOffset: number;
+  /** True when TMDB has nothing after this batch. */
+  exhausted: boolean;
+}
+
+export interface Region {
+  code: string;
+  name: string;
+}
+
+export interface Provider {
+  id: number;
+  name: string;
+  logoUrl: string | null;
+}
+
+export interface Certification {
+  certification: string;
+  meaning: string;
+  order: number;
+}
+
+/** Everything the API needs from TMDB. Tests swap in a fake. */
+export interface MovieSource {
+  /** Callers check Kids Mode support first (see KidsRatings). */
+  discover(settings: Settings, offset: number, count?: number): Promise<MovieBatch>;
+  regions(): Promise<Region[]>;
+  providers(region: string): Promise<Provider[]>;
+  /** TMDB's movie certifications per country, in `order`. */
+  certifications(): Promise<Record<string, Certification[]>>;
+}
+
+interface DiscoverResponse {
+  page: number;
+  total_pages: number;
+  total_results: number;
+  results: Array<{
+    id: number;
+    title: string;
+    overview: string;
+    release_date?: string;
+    poster_path: string | null;
+    vote_average: number;
+  }>;
+}
+
+export class TmdbClient implements MovieSource {
+  private regionCache?: Region[];
+  private providerCache = new Map<string, Provider[]>();
+  private certificationCache?: Record<string, Certification[]>;
+
+  constructor(
+    private readonly token: string,
+    private readonly baseUrl = 'https://api.themoviedb.org/3',
+  ) {}
+
+  async discover(settings: Settings, offset: number, count = BATCH_SIZE): Promise<MovieBatch> {
+    const movies: Movie[] = [];
+    let page = Math.floor(offset / TMDB_PAGE_SIZE) + 1;
+    let skip = offset % TMDB_PAGE_SIZE;
+    let consumed = offset;
+    let available = Infinity;
+
+    while (movies.length < count && consumed < available) {
+      const data = await this.get<DiscoverResponse>('/discover/movie', discoverParams(settings, page));
+      available = Math.min(data.total_results, TMDB_MAX_PAGE * TMDB_PAGE_SIZE);
+      if (data.results.length === 0) {
+        available = consumed;
+        break;
+      }
+      const wanted = data.results.slice(skip, skip + (count - movies.length));
+      movies.push(...wanted.map(toMovie));
+      consumed += wanted.length;
+      page++;
+      skip = 0;
+    }
+    return { movies, nextOffset: consumed, exhausted: consumed >= available };
+  }
+
+  async regions(): Promise<Region[]> {
+    if (!this.regionCache) {
+      const data = await this.get<{ results: Array<{ iso_3166_1: string; english_name: string }> }>(
+        '/watch/providers/regions',
+        {},
+      );
+      this.regionCache = data.results
+        .map((r) => ({ code: r.iso_3166_1, name: r.english_name }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+    }
+    return this.regionCache;
+  }
+
+  async providers(region: string): Promise<Provider[]> {
+    let cached = this.providerCache.get(region);
+    if (!cached) {
+      const data = await this.get<{
+        results: Array<{ provider_id: number; provider_name: string; logo_path: string | null; display_priorities?: Record<string, number> }>;
+      }>('/watch/providers/movie', { watch_region: region });
+      cached = data.results
+        .sort((a, b) => (a.display_priorities?.[region] ?? 999) - (b.display_priorities?.[region] ?? 999))
+        .map((p) => ({
+          id: p.provider_id,
+          name: p.provider_name,
+          logoUrl: p.logo_path ? `${IMAGE_BASE}${p.logo_path}` : null,
+        }));
+      this.providerCache.set(region, cached);
+    }
+    return cached;
+  }
+
+  async certifications(): Promise<Record<string, Certification[]>> {
+    if (!this.certificationCache) {
+      const data = await this.get<{ certifications: Record<string, Certification[]> }>(
+        '/certification/movie/list',
+        {},
+      );
+      this.certificationCache = Object.fromEntries(
+        Object.entries(data.certifications).map(([country, list]) => [
+          country,
+          [...list].sort((a, b) => a.order - b.order),
+        ]),
+      );
+    }
+    return this.certificationCache;
+  }
+
+  private async get<T>(path: string, params: Record<string, string>): Promise<T> {
+    const url = new URL(this.baseUrl + path);
+    for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        headers: { Authorization: `Bearer ${this.token}`, Accept: 'application/json' },
+      });
+    } catch (cause) {
+      throw new DomainError('upstream', `Could not reach TMDB: ${(cause as Error).message}`);
+    }
+    if (!response.ok) {
+      throw new DomainError('upstream', `TMDB ${path} failed with ${response.status}: ${await response.text()}`);
+    }
+    return (await response.json()) as T;
+  }
+}
+
+function discoverParams(settings: Settings, page: number): Record<string, string> {
+  const params: Record<string, string> = {
+    page: String(page),
+    sort_by: 'popularity.desc',
+    include_adult: 'false',
+    watch_region: settings.region,
+    // `|` means "on any of these services".
+    with_watch_providers: settings.providers.join('|'),
+    with_watch_monetization_types: 'flatrate',
+  };
+  if (settings.kidsMode) {
+    params.certification_country = settings.region;
+    params['certification.lte'] = KIDS_MAX_CERTIFICATION[settings.region];
+  }
+  return params;
+}
+
+function toMovie(result: DiscoverResponse['results'][number]): Movie {
+  return {
+    id: result.id,
+    title: result.title,
+    overview: result.overview,
+    releaseDate: result.release_date || null,
+    posterUrl: result.poster_path ? `${IMAGE_BASE}${result.poster_path}` : null,
+    voteAverage: result.vote_average,
+  };
+}
