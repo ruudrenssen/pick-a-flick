@@ -22,6 +22,15 @@ export class FakeMovieSource implements MovieSource {
     return [{ code: 'NL', name: 'Netherlands' }];
   }
 
+  translations = new Map<string, { title: string; overview: string }>();
+  translateCalls: string[] = [];
+
+  async translate(movieId: number, language: string) {
+    this.translateCalls.push(`${movieId}:${language}`);
+    if (language === 'xx') throw new Error('TMDB is down');
+    return this.translations.get(`${movieId}:${language}`) ?? { title: '', overview: '' };
+  }
+
   async certifications() {
     const cert = (certification: string, order: number) => ({ certification, meaning: `${certification} meaning`, order });
     return {

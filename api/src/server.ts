@@ -3,6 +3,7 @@ import { buildApp } from './app.js';
 import { EventBus } from './events/bus.js';
 import { SessionStore } from './store/sessionStore.js';
 import { TmdbClient } from './tmdb/client.js';
+import { MovieLocalizer } from './tmdb/localizer.js';
 
 const token = process.env.TMDB_TOKEN;
 if (!token) {
@@ -11,11 +12,13 @@ if (!token) {
 }
 
 const redis = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379');
+const movies = new TmdbClient(token);
 const app = await buildApp(
   {
     store: new SessionStore(redis),
-    movies: new TmdbClient(token),
+    movies,
     bus: new EventBus(redis, redis.duplicate()),
+    localizer: new MovieLocalizer(movies, redis),
   },
   { logger: true },
 );

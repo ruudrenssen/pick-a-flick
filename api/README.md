@@ -20,7 +20,7 @@ To run Redis and the API in Docker together instead: put `TMDB_TOKEN=...` in a `
 ## Try a session in Swagger
 
 1. `GET /catalog/providers?region=NL` and pick some provider ids.
-2. `POST /sessions` with your nickname and settings. Copy `token` and `session.code`.
+2. `POST /sessions` with your nickname, an optional `language` (for example `nl-NL`, defaults to `en-US`) and settings. Copy `token` and `session.code`.
 3. Click **Authorize** and paste the token.
 4. In a second browser window (or a private one), `POST /sessions/{code}/members` as another person and keep that token.
 5. As Host, `POST /sessions/{code}/start`.
@@ -33,6 +33,7 @@ Live events: `curl -N "http://localhost:3000/sessions/{code}/events?token=…"`.
 - `src/domain/session.ts`: all Session rules as plain functions on a state object. Most tests live here.
 - `src/store/sessionStore.ts`: one JSON document per Session in Redis, 12-hour TTL, optimistic locking with WATCH/MULTI.
 - `src/tmdb/client.ts`: TMDB discover (popularity order, 250 per batch) and the catalog lookups. `kids.ts` holds the Kids Mode rating cap per country, checked against TMDB's live certification list (see `GET /catalog/kids-ratings`).
+- `src/tmdb/localizer.ts`: shows movies in each Member's language. The Movie Pool is stored in English; translations come from TMDB on first use, are cached in Redis for 7 days, and fall back `pt-BR` → `pt` → English per field (`src/i18n/language.ts`).
 - `src/events/bus.ts`: Redis pub/sub feeding the Server-Sent Events endpoint.
 - `src/service.ts`: connects the pieces. `src/routes/`: the HTTP layer and the schemas Swagger is built from.
 

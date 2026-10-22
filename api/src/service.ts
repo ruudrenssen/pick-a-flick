@@ -4,13 +4,16 @@ import * as session from './domain/session.js';
 import type { Member, Movie, SessionEvent, SessionState, Settings, Vote } from './domain/session.js';
 import type { EventBus } from './events/bus.js';
 import type { Deletion, SessionStore } from './store/sessionStore.js';
+import { DEFAULT_LANGUAGE } from './i18n/language.js';
 import type { MovieSource } from './tmdb/client.js';
 import { KidsRatings } from './tmdb/kids.js';
+import type { MovieLocalizer } from './tmdb/localizer.js';
 
 export interface Deps {
   store: SessionStore;
   movies: MovieSource;
   bus: EventBus;
+  localizer: MovieLocalizer;
   now?: () => number;
   random?: () => number;
 }
@@ -18,6 +21,7 @@ export interface Deps {
 export interface MemberView {
   id: string;
   nickname: string;
+  language: string;
   isHost: boolean;
 }
 
@@ -49,10 +53,10 @@ export class SessionService {
     this.kids = new KidsRatings(deps.movies);
   }
 
-  async create(nickname: string, settings: Settings) {
+  async create(nickname: string, settings: Settings, language = DEFAULT_LANGUAGE) {
     await this.kids.assertSupported(settings);
     const batch = await this.deps.movies.discover(settings, 0);
-    const host = this.newMember(nickname);
+    const host = this.newMember(nickname, language);
     const state = await this.deps.store.create((code) =>
       session.createSession({
         code,
@@ -64,18 +68,26 @@ export class SessionService {
         now: this.now(),
       }),
     );
-    return { token: host.token, session: view(state, host) };
+    return { token: host.token, session: await this.view(state, host) };
   }
 
-  async join(code: string, nickname: string) {
-    const member = this.newMember(nickname);
+  async join(code: string, nickname: string, language = DEFAULT_LANGUAGE) {
+    const member = this.newMember(nickname, language);
     const state = await this.mutate(code, (state) => session.addMember(state, member));
-    return { token: member.token, session: view(state, member) };
+    return { token: member.token, session: await this.view(state, member) };
   }
 
   async get(code: string, token: string): Promise<SessionView> {
     const state = await this.deps.store.get(code);
-    return view(state, session.findMemberByToken(state, token));
+    return this.view(state, session.findMemberByToken(state, token));
+  }
+
+  async setLanguage(code: string, token: string, language: string): Promise<SessionView> {
+    // Only this Member's own view changes, so nobody else needs an event.
+    return this.mutateAsMember(code, token, (state, member) => {
+      session.setLanguage(state, member.id, language);
+      return [];
+    });
   }
 
   async leave(code: string, token: string): Promise<void> {
@@ -98,21 +110,25 @@ export class SessionService {
 
   async current(code: string, token: string): Promise<TurnView> {
     let turn!: session.Turn;
+    let member!: Member;
     await this.deps.store.update(code, (state) => {
-      turn = session.currentTurn(state, session.findMemberByToken(state, token).id);
+      member = session.findMemberByToken(state, token);
+      turn = session.currentTurn(state, member.id);
     });
-    return turnView(turn);
+    return this.turnView(turn, member);
   }
 
   async vote(code: string, token: string, movieId: number, vote: Vote): Promise<TurnView> {
     let turn!: session.Turn;
+    let voter!: Member;
     await this.mutateAsMember(code, token, (state, member) => {
+      voter = member;
       const events = session.castVote(state, member.id, movieId, vote, this.now());
       // Hand out the next movie in the same write, so a vote never leaves you empty-handed.
       turn = state.status === 'voting' ? session.currentTurn(state, member.id) : statusTurn(state);
       return events;
     });
-    return turnView(turn);
+    return this.turnView(turn, voter);
   }
 
   async loadMore(code: string, token: string): Promise<SessionView> {
@@ -137,11 +153,11 @@ export class SessionService {
 
   async closest(code: string, token: string) {
     const state = await this.deps.store.get(code);
-    session.findMemberByToken(state, token);
+    const member = session.findMemberByToken(state, token);
     if (state.status === 'lobby') throw new DomainError('conflict', 'Voting has not started yet');
     const result = session.closestResult(state);
     return {
-      movie: result?.movie ?? null,
+      movie: result ? await this.deps.localizer.localize(result.movie, languageOf(member)) : null,
       approvals: result?.approvals ?? 0,
       members: state.members.length,
     };
@@ -174,13 +190,25 @@ export class SessionService {
       member = session.findMemberByToken(state, token);
       return change(state, member);
     });
-    return view(state, member);
+    return this.view(state, member);
   }
 
-  private newMember(nickname: string): Member {
+  private async view(state: SessionState, viewer: Member): Promise<SessionView> {
+    const result = view(state, viewer);
+    if (result.match) result.match = await this.deps.localizer.localize(result.match, result.you.language);
+    return result;
+  }
+
+  private async turnView(turn: session.Turn, member: Member): Promise<TurnView> {
+    const movie = 'movie' in turn ? await this.deps.localizer.localize(turn.movie, languageOf(member)) : null;
+    return { status: turn.kind, movie };
+  }
+
+  private newMember(nickname: string, language: string): Member {
     return {
       id: randomUUID(),
       nickname: nickname.trim(),
+      language,
       joinedAt: this.now(),
       token: randomBytes(24).toString('base64url'),
     };
@@ -201,6 +229,7 @@ function view(state: SessionState, viewer: Member): SessionView {
   const memberView = (m: Member): MemberView => ({
     id: m.id,
     nickname: m.nickname,
+    language: languageOf(m),
     isHost: m.id === state.hostId,
   });
   return {
@@ -221,6 +250,7 @@ function statusTurn(state: SessionState): session.Turn {
     : { kind: 'exhausted' };
 }
 
-function turnView(turn: session.Turn): TurnView {
-  return { status: turn.kind, movie: 'movie' in turn ? turn.movie : null };
+/** Sessions created before Members had a language read in English. */
+function languageOf(member: Member): string {
+  return member.language ?? DEFAULT_LANGUAGE;
 }

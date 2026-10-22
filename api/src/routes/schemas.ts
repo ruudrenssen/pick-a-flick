@@ -1,4 +1,5 @@
 import { Type } from 'typebox';
+import { LANGUAGE_PATTERN } from '../i18n/language.js';
 
 export const Code = Type.String({
   pattern: '^[A-Za-z]{4}$',
@@ -7,6 +8,13 @@ export const Code = Type.String({
 });
 
 export const Nickname = Type.String({ minLength: 1, maxLength: 24, examples: ['Rudy'] });
+
+export const Language = Type.String({
+  pattern: LANGUAGE_PATTERN,
+  description:
+    'Language for movie titles and overviews, as ISO 639-1 with an optional region. Missing translations fall back to the base language, then English.',
+  examples: ['nl-NL'],
+});
 
 export const Settings = Type.Object(
   {
@@ -38,6 +46,7 @@ export const Movie = Type.Object({
 const MemberView = Type.Object({
   id: Type.String(),
   nickname: Type.String(),
+  language: Type.String(),
   isHost: Type.Boolean(),
 });
 

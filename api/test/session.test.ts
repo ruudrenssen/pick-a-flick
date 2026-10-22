@@ -16,7 +16,7 @@ import { movie } from './fakes.js';
 const settings = { region: 'NL', providers: [8], kidsMode: false, shuffle: false };
 
 function member(id: string, joinedAt = 0): Member {
-  return { id, nickname: id, joinedAt, token: `token-${id}` };
+  return { id, nickname: id, language: 'en-US', joinedAt, token: `token-${id}` };
 }
 
 function setup(memberIds: string[], movieCount = 5): SessionState {
