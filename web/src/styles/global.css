@@ -9,14 +9,22 @@
   padding: 0;
 }
 
-html {
+::placeholder {
+  color: currentColor;
+  opacity: .35;
+}
+
+html,
+body {
+  display: grid;
   color-scheme: dark;
+  height: 100%;
+  overflow: hidden;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  min-height: 100dvh;
   padding: max(var(--pad-screen), env(safe-area-inset-top)) var(--pad-screen) max(var(--pad-screen), env(safe-area-inset-bottom));
   background: var(--page);
   color: var(--ink);
@@ -24,13 +32,13 @@ body {
 }
 
 #root {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: min-content 1fr;
   gap: var(--size-s2);
   max-width: 26rem;
   max-height: 39rem;
-  height: 100%;
   margin-inline: auto;
+  overflow: hidden;
 }
 
 header {
@@ -40,19 +48,18 @@ header {
 
 main {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: var(--size-s2);
+  display: grid;
+  grid-template-rows: 1fr min-content;
+  justify-content: flex-start;
   padding: var(--pad-card);
   border-radius: var(--radius-card);
+  overflow: auto;
+
   /* Repeated here so colours the screen sets on itself (Vote and Match) reach its text. */
   color: var(--ink);
+
   /* The artwork fills the top of the screen and fades into the controls. */
-  background:
-    linear-gradient(to bottom, transparent 35%, var(--screen) 80%),
-    var(--art) top / 100% auto no-repeat,
-    var(--screen);
+  background: linear-gradient(to bottom, transparent 35%, var(--screen) 100%), var(--art) center, var(--screen);
   box-shadow: var(--shadow-card);
 }
 
@@ -62,7 +69,7 @@ article,
 [role='alert'] {
   display: flex;
   flex-direction: column;
-  gap: var(--size-s2);
+  gap: var(--pad-card);
 }
 
 h1,
@@ -131,8 +138,7 @@ main label:has(> input:not([type='checkbox'], [type='radio']), > select),
 fieldset {
   display: grid;
   gap: var(--size-s5);
-  min-height: var(--size-l5);
-  margin: 0;
+  grid-auto-rows: min-content;
   border: 0;
   border-radius: var(--radius-control);
   background: var(--field);
@@ -140,18 +146,16 @@ fieldset {
   color: var(--ink-label);
   font-size: var(--size-s1);
   font-weight: 500;
+  backdrop-filter: blur(2px);
+  padding: 1ex 1em;
+}
+
+label select {
+  margin-inline: -.825ch -.725ch;
 }
 
 legend {
-  transform: translateY(50%);
-  float: left;
-  padding: 0;
-}
-
-fieldset:has(> legend) {
-  :first-child {
-    margin-top: 1rex;
-  }
+  display: contents;
 }
 
 legend+* {
@@ -215,12 +219,11 @@ header select {
 
 /* Buttons, and links that act as buttons. Secondary by default. */
 button,
-main>p>a,
-main>a {
+:not(p) a {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--size-l4);
+  min-height: var(--size-l3);
   padding-inline: var(--size-s1);
   border: 0;
   border-radius: var(--radius-control);
@@ -230,7 +233,9 @@ main>a {
   color: var(--ink);
   font: 400 var(--size-s1)/1 var(--font-ui);
   letter-spacing: 0.09em;
+  text-transform: uppercase;
   text-decoration: none;
+  font-variation-settings: "wdth" 75;
   cursor: pointer;
 }
 
@@ -246,18 +251,15 @@ button:disabled {
 }
 
 button:not(:disabled):active {
-  transform: scale(0.98);
+  transform: translateY(3px);
 }
 
+label:has(> :focus-visible),
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-label:has(> :focus-visible) {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
 
 @media (prefers-reduced-motion: reduce) {
   * {

@@ -9,6 +9,8 @@
   "home.join.title": "Join a session",
   "home.join.code": "Session code",
   "home.join.submit": "Join",
+  "create.services.showAll": "Show all",
+  "create.services.showLess": "Show fewer",
   "create.title": "Create a session",
   "create.nickname": "Your name",
   "create.region": "Watching in",

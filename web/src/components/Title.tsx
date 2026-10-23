@@ -1,6 +1,8 @@
 import { Show } from 'solid-js';
 import { language } from '../i18n';
 
+import styles from './Title.module.css'
+
 export type TitleArt = {
   avif: string;
   webp: string;
@@ -18,7 +20,7 @@ export type TitleArt = {
 export function Title(props: { text: string; art?: TitleArt }) {
   const art = () => (props.art?.anyLanguage || language().split('-')[0] === 'en' ? props.art : undefined);
   return (
-    <h1>
+    <h1 class={styles['title']}>
       <Show when={art()} fallback={props.text}>
         {(art) => (
           <picture>

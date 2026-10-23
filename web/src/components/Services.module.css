@@ -14,7 +14,7 @@
     flex-direction: column;
     justify-content: center;
     gap: var(--size-s1);
-    max-width: 72px;
+    max-width: 60px;
     width: 100%;
   }
 
@@ -24,12 +24,12 @@
   }
 
   label img {
-    width: 72px;
-    height: auto;
+    width: 60px;
+    height: 60px;
   }
 
   label span {
-    display: inline-block;
+    display: block;
     width: 100%;
     white-space: nowrap;
     overflow: hidden;
@@ -44,6 +44,7 @@
   .overflow {
     gap: var(--size-s2);
     overflow: auto hidden;
+    scrollbar-width: none;
   }
 
   .row {
@@ -51,5 +52,16 @@
     flex-flow: row nowrap;
     align-items: baseline;
     gap: var(--size-s2);
+  }
+
+  .toggle {
+    font-style: normal;
+    font-size: var(--size-s1);
+    letter-spacing: 0;
+    font-weight: 400;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
   }
 }

@@ -9,6 +9,8 @@
   "home.join.title": "Meedoen met een sessie",
   "home.join.code": "Sessiecode",
   "home.join.submit": "Meedoen",
+  "create.services.showAll": "Alle tonen",
+  "create.services.showLess": "Minder tonen",
   "create.title": "Een nieuwe sessie",
   "create.nickname": "Je naam",
   "create.nicknameDefault": "De maker",

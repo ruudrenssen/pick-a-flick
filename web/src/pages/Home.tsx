@@ -33,14 +33,14 @@ export function Home() {
             maxLength={4}
             autocapitalize="characters"
             autocomplete="off"
-            placeholder='0000'
+            placeholder='____'
           />
         </label>{' '}
-        <button type="submit">{t('home.join.submit')}</button>
+        <button type="submit" tabIndex={0}>{t('home.join.submit')}</button>
       </form>
 
       <p>
-        <A href="/create" class="primary">{t('home.create')}</A>
+        <A href="/create" class="primary" tabIndex={0}>{t('home.create')}</A>
       </p>
     </main>
   );
