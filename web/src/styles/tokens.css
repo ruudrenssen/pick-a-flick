@@ -3,7 +3,7 @@
 
 :root {
    /* Size scale: --base-size * exp(n * --base-exp), five steps each way. */
-   --base-size: 1rem;
+   --base-size: clamp(.875rem, 3vh, 2rem);
    --base-exp: 0.28402542;
    --size-s5: calc(var(--base-size) * exp(-5 * var(--base-exp)));
    --size-s4: calc(var(--base-size) * exp(-4 * var(--base-exp)));
@@ -57,18 +57,22 @@
    --page: #111213;
    --screen: #1b3545;
    --accent: #b2cddf;
-   --ink-label: #b2cddf;
+   --ink-label: #9ce2f2;
    --ink: #b2cddf;
 }
 
 /* Vote and Match use Home's colours until the movie's logo colours load, or when it has none. */
 [data-theme='vote'] {
+   --page: #111213;
+   --screen: #1b3545;
    --accent: #dfbfa4;
    --ink-label: #e0c6a0;
    --ink: #dfbfa4;
 }
 
 [data-theme='join'] {
+   --page: #111213;
+   --screen: #262752;
    --accent: #89efd2;
    --ink-label: #89efd2;
    --ink: #e4f7f1;

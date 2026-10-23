@@ -40,7 +40,7 @@ export function Home() {
       </form>
 
       <p>
-        <A href="/create" class="primary" tabIndex={0}>{t('home.create')}</A>
+        <A href="/create" tabIndex={0}>{t('home.create')}</A>
       </p>
     </main>
   );

@@ -35,10 +35,10 @@ body {
   display: grid;
   grid-template-rows: min-content 1fr;
   gap: var(--size-s2);
-  max-width: 26rem;
-  max-height: 39rem;
   margin-inline: auto;
   overflow: hidden;
+  width: 100%;
+  text-align: -webkit-center;
 }
 
 header {
@@ -54,13 +54,19 @@ main {
   padding: var(--pad-card);
   border-radius: var(--radius-card);
   overflow: auto;
+  width: 100%;
 
   /* Repeated here so colours the screen sets on itself (Vote and Match) reach its text. */
   color: var(--ink);
 
   /* The artwork fills the top of the screen and fades into the controls. */
   background: linear-gradient(to bottom, transparent 35%, var(--screen) 100%), var(--art) center, var(--screen);
+  background-size: cover;
   box-shadow: var(--shadow-card);
+
+  @media (orientation: landscape) {
+    max-width: 66dvh;
+  }
 }
 
 form,
@@ -148,6 +154,7 @@ fieldset {
   font-weight: 500;
   backdrop-filter: blur(2px);
   padding: var(--radius-toggle);
+  text-align: left;
 }
 
 label select {
