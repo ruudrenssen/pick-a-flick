@@ -16,10 +16,6 @@ export function Home() {
       <p>{t('app.tagline')}</p>
       <Title text={APP_NAME} art={TITLES.home} />
 
-      <p>
-        <A href="/create" class="primary">{t('home.create')}</A>
-      </p>
-
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -37,10 +33,15 @@ export function Home() {
             maxLength={4}
             autocapitalize="characters"
             autocomplete="off"
+            placeholder='0000'
           />
         </label>{' '}
         <button type="submit">{t('home.join.submit')}</button>
       </form>
+
+      <p>
+        <A href="/create" class="primary">{t('home.create')}</A>
+      </p>
     </main>
   );
 }

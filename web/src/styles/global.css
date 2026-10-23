@@ -20,7 +20,8 @@ body {
   flex-direction: column;
   gap: var(--size-s2);
   max-width: 26rem;
-  min-height: calc(100dvh - 2 * var(--pad-screen));
+  max-height: 39rem;
+  height: 100%;
   margin-inline: auto;
 }
 
