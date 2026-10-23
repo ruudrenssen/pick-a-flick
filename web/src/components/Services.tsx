@@ -24,6 +24,7 @@ export function Services({ services, providers, onToggle }: Props) {
                                         type="checkbox"
                                         checked={providers().includes(service.id)}
                                         onChange={(e) => onToggle(service.id, e.currentTarget.checked)}
+                                        tabIndex={0}
                                     />
                                     <Show when={service.logoUrl}>
                                         {(url) => <img src={url()} alt={service.name} />}

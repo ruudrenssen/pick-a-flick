@@ -99,10 +99,10 @@ export function Create() {
           <fieldset disabled={!kidsAvailable()}>
             <legend>{t('create.kids')}</legend>
             <label>
-              <input type="radio" name="kids" checked={kidsMode()} onChange={() => setKidsMode(true)} /> {t('create.yes')}
+              <input type="radio" name="kids" checked={kidsMode()} tabIndex={0} onChange={() => setKidsMode(true)} /> {t('create.yes')}
             </label>{' '}
             <label>
-              <input type="radio" name="kids" checked={!kidsMode()} onChange={() => setKidsMode(false)} /> {t('create.no')}
+              <input type="radio" name="kids" checked={!kidsMode()} tabIndex={0} onChange={() => setKidsMode(false)} /> {t('create.no')}
             </label>
             <Show when={regions() && !kidsAvailable()}>
               <p>{t('create.kids.unavailable')}</p>
@@ -111,14 +111,14 @@ export function Create() {
 
           <p>
             <label>
-              <input type="checkbox" checked={shuffle()} onChange={(e) => setShuffle(e.currentTarget.checked)} />{' '}
+              <input type="checkbox" checked={shuffle()} tabIndex={0} onChange={(e) => setShuffle(e.currentTarget.checked)} />{' '}
               {t('create.shuffle')}
             </label>
           </p>
 
           <Show when={error()}>{(err) => <ErrorMessage error={err()} />}</Show>
 
-          <button type="submit" disabled={busy() || providers().length === 0}>
+          <button type="submit" disabled={busy() || providers().length === 0} tabIndex={0}>
             {busy() ? t('common.loading') : t('create.submit')}
           </button>
         </form>
