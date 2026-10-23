@@ -59,6 +59,7 @@ export function Create() {
   }
 
   return (
+    <Show when={regions() && services()} fallback={<div>no service</div>}>
     <main>
       <Title text={t('create.title')} art={TITLES.create} />
       <form onSubmit={submit}>
@@ -72,8 +73,8 @@ export function Create() {
         <p>
           <label>
             {t('create.region')}{' '}
+            <Show when={regions()} fallback={<div>Could not load regions</div>}>
             <select value={region()} onChange={(e) => setRegion(e.currentTarget.value)}>
-              <Show when={regions()} fallback={<option value={region()}>{region()}</option>}>
                 <For each={regions()}>
                   {(r) => (
                     <option value={r.code} selected={r.code === region()}>
@@ -81,8 +82,8 @@ export function Create() {
                     </option>
                   )}
                 </For>
-              </Show>
             </select>
+            </Show>
           </label>
         </p>
 
@@ -133,6 +134,6 @@ export function Create() {
           {busy() ? t('common.loading') : t('create.submit')}
         </button>
       </form>
-    </main>
-  );
+    </main>;
+    </Show>)
 }
