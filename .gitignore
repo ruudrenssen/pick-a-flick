@@ -5,3 +5,4 @@ dump.rdb
 
 # Original artwork lives outside the repo; web/src/assets/art holds the optimised copies.
 artwork/
+.DS_Store
