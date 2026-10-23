@@ -28,7 +28,7 @@
   "join.submit": "Join session",
   "join.started": "This session has already started, so nobody can join anymore.",
   "join.notFound": "There is no session with code {code}. It may have expired.",
-  "session.code": "Session code: {code}",
+  "session.code": "Session code",
   "session.share": "Share invite link",
   "session.copied": "Link copied",
   "session.shareText": "Pick a movie with us: {url}",

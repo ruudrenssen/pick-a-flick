@@ -1,6 +1,7 @@
 import { createEffect, createResource, For } from 'solid-js';
 import { api, unwrap } from '../api/client';
 import { language, setFallbackChains, setLanguage, t } from '../i18n';
+import styles from './LanguagePicker.module.css'
 
 export function LanguagePicker() {
   const [languages] = createResource(() => unwrap(api.GET('/catalog/languages')));
@@ -19,8 +20,8 @@ export function LanguagePicker() {
   };
 
   return (
-    <label>
-      {t('language.label')}{' '}
+    <label class={styles['language-picker']}>
+      <span class='sr-only'>{t('language.label')}</span>
       <select value={language()} onChange={(e) => setLanguage(e.currentTarget.value)}>
         <For each={options()}>
           {(l) => (

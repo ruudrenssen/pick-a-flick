@@ -246,13 +246,15 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
       <Show when={session()} fallback={<p>{t('common.loading')}</p>}>
         {(s) => (
           <>
-            <p>{t('session.code', { code: s().code })}</p>
 
             <Switch>
               <Match when={s().status === 'lobby'}>
                 <Lobby
                   isHost={isHost}
                   busy={busy}
+                  code={s().code}
+                  members={() => s().members}
+                  you={() => s().you}
                   copied={copied}
                   onShare={share}
                   onStart={() =>
@@ -299,7 +301,13 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
               </Match>
             </Switch>
 
-            <MemberList members={() => s().members} you={() => s().you} />
+
+
+            <Show when={s().status !== 'matched'}>
+              <button type="button" disabled={busy()} onClick={leave}>
+                {t('session.leave')}
+              </button>
+            </Show>
           </>
         )}
       </Show>
