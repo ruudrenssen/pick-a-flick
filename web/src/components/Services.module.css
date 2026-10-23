@@ -1,0 +1,55 @@
+/* Streaming services sit in a grid of tiles, each a checkbox with its logo and name. */
+.services {
+
+  legend,
+  p {
+    float: none;
+    grid-column: 1 / -1;
+  }
+
+  label {
+    flex: 1 0 auto;
+    display: block;
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--size-s1);
+    max-width: 72px;
+    width: 100%;
+  }
+
+  label input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  label img {
+    width: 72px;
+    height: auto;
+  }
+
+  label span {
+    display: inline-block;
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-style: normal;
+    font-size: var(--size-s2);
+    font-weight: 400;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .overflow {
+    gap: var(--size-s2);
+    overflow: auto hidden;
+  }
+
+  .row {
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: baseline;
+    gap: var(--size-s2);
+  }
+}

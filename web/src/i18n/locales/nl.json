@@ -5,30 +5,27 @@
   "common.retry": "Opnieuw proberen",
   "common.backHome": "Naar de homepage",
   "language.label": "Taal",
-
   "home.create": "Sessie aanmaken",
   "home.join.title": "Meedoen met een sessie",
   "home.join.code": "Sessiecode",
   "home.join.submit": "Meedoen",
-
-  "create.title": "Sessie aanmaken",
+  "create.title": "Een nieuwe sessie",
   "create.nickname": "Je naam",
+  "create.nicknameDefault": "De maker",
   "create.region": "Kijken in",
-  "create.services": "Je diensten",
+  "create.services": "Jouw streamingdiensten",
   "create.services.empty": "Geen streamingdiensten gevonden voor deze regio.",
   "create.kids": "Kijken er kinderen mee?",
   "create.kids.unavailable": "Nog niet beschikbaar voor deze regio.",
   "create.yes": "Ja",
   "create.no": "Nee",
-  "create.shuffle": "Films in willekeurige volgorde in plaats van populairste eerst",
+  "create.shuffle": "in willekeurige volgorde",
   "create.submit": "Sessie aanmaken",
-
   "join.title": "Doe mee met onze sessie",
   "join.nickname": "Je naam",
   "join.submit": "Meedoen",
   "join.started": "Deze sessie is al begonnen, meedoen kan niet meer.",
   "join.notFound": "Er is geen sessie met code {code}. Misschien is hij verlopen.",
-
   "session.code": "Sessiecode: {code}",
   "session.share": "Uitnodiging delen",
   "session.copied": "Link gekopieerd",
@@ -37,10 +34,8 @@
   "session.host": "(host)",
   "session.you": "(jij)",
   "session.leave": "Sessie verlaten",
-
   "lobby.start": "Stemmen starten",
   "lobby.waitingForHost": "Wachten tot de host start.",
-
   "vote.approve": "Ja",
   "vote.decline": "Nee",
   "vote.waiting": "Wachten tot de anderen op de overgebleven films hebben gestemd.",
@@ -48,21 +43,17 @@
   "movie.released": "Uitgebracht {date}",
   "movie.rating": "Score {rating} / 10",
   "movie.poster": "Poster van {title}",
-
   "match.title": "Het is een match!",
   "match.intro": "Iedereen koos voor deze:",
-
   "exhausted.title": "Nog geen match",
   "exhausted.intro": "Jullie hebben op alle films gestemd zonder match.",
   "exhausted.loadMore": "Volgende 250 films laden",
   "exhausted.closest": "Bekijk de beste gok",
   "exhausted.waitingForHost": "De host kan meer films laden.",
   "exhausted.noMore": "Er zijn geen films meer voor deze instellingen.",
-
   "closest.title": "Beste gok",
   "closest.approvals": "{approvals} van {members} kozen ja",
   "closest.none": "Niemand heeft een film gekozen.",
-
   "notFound.title": "Niet gevonden!",
   "unauthorized.title": "Geen toegang!",
   "unauthorized.intro": "Je bent geen lid meer van deze sessie."
