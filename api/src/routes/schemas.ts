@@ -7,7 +7,7 @@ export const Code = Type.String({
   examples: ['KXBT'],
 });
 
-export const Nickname = Type.String({ minLength: 1, maxLength: 24, examples: ['Rudy'] });
+export const Nickname = Type.String({ minLength: 1, maxLength: 24, examples: ['Batman', 'Ellen Ripley'] });
 
 export const Language = Type.String({
   pattern: LANGUAGE_PATTERN,

@@ -24,7 +24,7 @@ body {
   margin-inline: auto;
 }
 
-header { display: flex; justify-content: flex-end; }
+header { display: flex; justify-content: center; }
 
 main {
   flex: 1;
