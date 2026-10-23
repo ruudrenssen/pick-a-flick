@@ -57,7 +57,7 @@
     align-items: center;
     gap: var(--size-s2);
 
-    :last-child {
+    &> :last-child {
       padding-right: var(--radius-toggle);
     }
   }
