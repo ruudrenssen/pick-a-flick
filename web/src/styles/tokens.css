@@ -3,7 +3,7 @@
 
 :root {
    /* Size scale: --base-size * exp(n * --base-exp), five steps each way. */
-   --base-size: clamp(.875rem, 3vh, 2rem);
+   --base-size: clamp(1rem, 1.875vh, 2rem);
    --base-exp: 0.28402542;
    --size-s5: calc(var(--base-size) * exp(-5 * var(--base-exp)));
    --size-s4: calc(var(--base-size) * exp(-4 * var(--base-exp)));

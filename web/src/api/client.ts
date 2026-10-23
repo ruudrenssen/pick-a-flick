@@ -61,6 +61,7 @@ export type SessionView = Ok<'/sessions/{code}', 'get'>;
 export type Turn = Ok<'/sessions/{code}/current', 'get'>;
 export type Movie = NonNullable<Turn['movie']>;
 export type Closest = Ok<'/sessions/{code}/closest', 'get'>;
+export type Member = NonNullable<SessionView['members']>[number];
 export type Region = Ok<'/catalog/regions', 'get'>[number];
 export type Provider = Ok<'/catalog/providers', 'get'>[number];
 export type Language = Ok<'/catalog/languages', 'get'>[number];

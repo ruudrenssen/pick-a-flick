@@ -55,6 +55,8 @@ main {
   border-radius: var(--radius-card);
   overflow: auto;
   width: 100%;
+  scrollbar-width: none;
+  text-align: left;
 
   /* Repeated here so colours the screen sets on itself (Vote and Match) reach its text. */
   color: var(--ink);
