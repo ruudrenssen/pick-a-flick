@@ -28,7 +28,7 @@
     height: 60px;
   }
 
-  label span {
+  .label {
     display: block;
     width: 100%;
     white-space: nowrap;
@@ -36,22 +36,30 @@
     text-overflow: ellipsis;
     font-style: normal;
     font-size: var(--size-s2);
-    font-weight: 400;
-    line-height: 1.1;
+    font-weight: 300;
     text-align: center;
+    margin-block-start: 1ex;
+
+
   }
 
   .overflow {
     gap: var(--size-s2);
     overflow: auto hidden;
     scrollbar-width: none;
+    margin-inline: calc(-1 * var(--radius-toggle));
+    padding-inline: var(--radius-toggle);
   }
 
   .row {
     display: flex;
     flex-flow: row nowrap;
-    align-items: baseline;
+    align-items: center;
     gap: var(--size-s2);
+
+    :last-child {
+      padding-right: var(--radius-toggle);
+    }
   }
 
   .toggle {

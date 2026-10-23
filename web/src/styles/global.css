@@ -147,7 +147,7 @@ fieldset {
   font-size: var(--size-s1);
   font-weight: 500;
   backdrop-filter: blur(2px);
-  padding: 1ex 1em;
+  padding: var(--radius-toggle);
 }
 
 label select {

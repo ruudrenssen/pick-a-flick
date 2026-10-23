@@ -41,24 +41,22 @@ export function Services({ services, providers, onToggle }: Props) {
                                     <Show when={service.logoUrl}>
                                         {(url) => <img src={url()} alt={service.name} />}
                                     </Show>
-                                    <span>{service.name}</span>
+                                    <span class={styles['label']}>{service.name}</span>
                                 </label>
                             )}
                         </For>
+                        <Show when={hasMore()}>
+                            <button
+                                type="button"
+                                class={styles['toggle']}
+                                onClick={() => setShowAll((on) => !on)}
+                                tabIndex={0}
+                            >
+                                {showAll() ? t('create.services.showLess') : t('create.services.showAll')}
+                            </button>
+                        </Show>
                     </div>
                 </div>
-                <Show when={hasMore()}>
-                    <p>
-                        <button
-                            type="button"
-                            class={styles['toggle']}
-                            onClick={() => setShowAll((on) => !on)}
-                            tabIndex={0}
-                        >
-                            {showAll() ? t('create.services.showLess') : t('create.services.showAll')}
-                        </button>
-                    </p>
-                </Show>
             </Show>
         </fieldset>
     );
