@@ -205,7 +205,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
     const movie = shown();
     if (movie?.posterUrl) style['--art'] = `url("${movie.posterUrl}")`;
     const c = movie?.logoUrl ? colours.latest : null;
-    if (c) Object.assign(style, { '--accent': c.accent, '--ink-label': c.inkLabel, '--ink': c.ink });
+    if (c) Object.assign(style, {'--screen': c.shade, '--accent': c.accent, '--ink-label': c.inkLabel, '--ink': c.ink });
     return style;
   };
 

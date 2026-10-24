@@ -2,7 +2,7 @@
 // saturated common colour becomes the accent, nudged lighter until the screen
 // stays readable. Any failure leaves the screen's default theme in place.
 
-export type ThemeColours = { accent: string; inkLabel: string; ink: string };
+export type ThemeColours = { shade: string, accent: string; inkLabel: string; ink: string };
 
 type Rgb = [number, number, number];
 
@@ -42,7 +42,8 @@ export function pickColours(pixels: Uint8ClampedArray): ThemeColours | null {
   const accent = lightenUntil(best, (c) => contrast(c, ON_ACCENT) >= MIN_CONTRAST && contrast(c, FIELD) >= MIN_CONTRAST);
   // Values and secondary buttons read as a paler tint of the accent, like the drawn themes.
   const ink = mix(accent, [255, 255, 255], 0.5);
-  return { accent: hex(accent), inkLabel: hex(accent), ink: hex(ink) };
+  const shade = mix(accent, [0, 0, 0], 0.95);
+  return { shade: hex(shade), accent: hex(accent), inkLabel: hex(accent), ink: hex(ink) };
 }
 
 /** Loads a logo and picks its colours; null when it can't be loaded or read. */
