@@ -89,7 +89,7 @@ describe('create', () => {
       settings: { region: 'US', providers: [8], kidsMode: true, shuffle: false },
     });
     expect(localStorage.getItem('pick-a-flick:session:ABCD')).toBe('tok');
-    expect(await screen.findByRole('button', { name: 'Share invite link' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'invite via shared link' })).toBeTruthy();
   });
 });
 

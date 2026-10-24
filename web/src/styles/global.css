@@ -251,15 +251,6 @@ button[type='submit'],
   color: var(--on-accent);
 }
 
-/* Leave session sits small in the card's top right corner. */
-main>button[aria-haspopup='dialog'] {
-  position: absolute;
-  top: var(--pad-card);
-  right: var(--pad-card);
-  z-index: 1;
-  min-height: var(--size-l2);
-  font-size: var(--size-s2);
-}
 
 /* A confirmation, such as for leaving, is a card on a dimmed screen. */
 dialog {

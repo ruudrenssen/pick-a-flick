@@ -1,0 +1,10 @@
+.wrapper {
+    grid-template-rows: min-content min-content 1fr;
+    grid-auto-rows: min-content;
+}
+
+.session-leave {
+    background: none;
+    text-shadow: var(--txt-shadow);
+    box-shadow: none;
+}

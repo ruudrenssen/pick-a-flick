@@ -21,6 +21,7 @@ import { logoColours } from '../logoColours';
 import { forgetToken, getToken, saveToken } from '../session/tokens';
 import { useTheme, type Theme } from '../theme';
 import { ErrorMessage } from '../components/ErrorMessage';
+import styles from './SessionPage.module.css'
 
 const SESSION_EVENTS = [
   'member_joined',
@@ -239,12 +240,32 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
     });
 
   return (
-    <main style={screenStyle()}>
+    <main style={screenStyle()} class={styles['wrapper']}>
       <Show when={error()}>{(err) => <ErrorMessage error={err()} onRetry={refresh} />}</Show>
 
       <Show when={session()} fallback={<p>{t('common.loading')}</p>}>
         {(s) => (
           <>
+            <Show when={s().status !== 'matched'}>
+              <button class={styles['session-leave']} type="button" aria-haspopup="dialog" disabled={busy()} onClick={() => leaveDialog?.showModal()}>
+                {t('session.leave')}
+              </button>
+              <dialog ref={leaveDialog} aria-labelledby="leave-title">
+                <h2 id="leave-title">{t('leave.title')}</h2>
+                <p>{t(s().status === 'lobby' ? 'leave.intro' : 'leave.introLocked')}</p>
+                <p>
+                  <button type="button" autofocus onClick={() => leaveDialog?.close()}>
+                    {t('leave.stay')}
+                  </button>
+                  <button type="button" class="primary" disabled={busy()} onClick={() => {
+                    leaveDialog?.close();
+                    void leave();
+                  }}>
+                    {t('leave.confirm')}
+                  </button>
+                </p>
+              </dialog>
+            </Show>
 
             <Switch>
               <Match when={s().status === 'lobby'}>
@@ -300,28 +321,6 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
               </Match>
             </Switch>
 
-
-
-            <Show when={s().status !== 'matched'}>
-              <button type="button" aria-haspopup="dialog" disabled={busy()} onClick={() => leaveDialog?.showModal()}>
-                {t('session.leave')}
-              </button>
-              <dialog ref={leaveDialog} aria-labelledby="leave-title">
-                <h2 id="leave-title">{t('leave.title')}</h2>
-                <p>{t(s().status === 'lobby' ? 'leave.intro' : 'leave.introLocked')}</p>
-                <p>
-                  <button type="button" autofocus onClick={() => leaveDialog?.close()}>
-                    {t('leave.stay')}
-                  </button>
-                  <button type="button" class="primary" disabled={busy()} onClick={() => {
-                    leaveDialog?.close();
-                    void leave();
-                  }}>
-                    {t('leave.confirm')}
-                  </button>
-                </p>
-              </dialog>
-            </Show>
           </>
         )}
       </Show>
