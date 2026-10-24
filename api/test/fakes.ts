@@ -1,5 +1,5 @@
 import type { Movie, Settings } from '../src/domain/session.js';
-import { BATCH_SIZE, type MovieBatch, type MovieSource } from '../src/tmdb/client.js';
+import { BATCH_SIZE, type MovieBatch, type MovieDetails, type MovieImage, type MovieSource } from '../src/tmdb/client.js';
 
 export function movie(id: number): Movie {
   return { id, title: `Movie ${id}`, overview: '', releaseDate: null, posterUrl: null, voteAverage: 7 };
@@ -31,20 +31,21 @@ export class FakeMovieSource implements MovieSource {
   }
 
   translations = new Map<string, { title: string; overview: string }>();
-  translateCalls: string[] = [];
+  images = new Map<number, Pick<MovieDetails, 'posters' | 'logos'>>();
+  detailCalls: string[] = [];
 
-  async translate(movieId: number, language: string) {
-    this.translateCalls.push(`${movieId}:${language}`);
+  async details(movieId: number, language: string): Promise<MovieDetails> {
+    this.detailCalls.push(`${movieId}:${language}`);
     if (language === 'xx') throw new Error('TMDB is down');
-    return this.translations.get(`${movieId}:${language}`) ?? { title: '', overview: '' };
-  }
-
-  logoSets = new Map<number, Array<{ language: string | null; url: string }>>();
-  logoCalls: number[] = [];
-
-  async logos(movieId: number) {
-    this.logoCalls.push(movieId);
-    return this.logoSets.get(movieId) ?? [];
+    const base = language.split('-')[0];
+    // Like TMDB with include_image_language=<base>,en,null.
+    const shown = (images: MovieImage[]) => images.filter((i) => [base, 'en', null].includes(i.language));
+    const images = this.images.get(movieId) ?? { posters: [], logos: [] };
+    return {
+      ...(this.translations.get(`${movieId}:${language}`) ?? { title: '', overview: '' }),
+      posters: shown(images.posters),
+      logos: shown(images.logos),
+    };
   }
 
   async certifications() {

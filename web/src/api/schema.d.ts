@@ -302,9 +302,10 @@ export interface paths {
                                     title: string;
                                     overview: string;
                                     releaseDate: string | null;
+                                    /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
                                     posterUrl: string | null;
                                     voteAverage: number;
-                                    /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                    /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                     logoUrl: string | null;
                                 } | null;
                             };
@@ -434,9 +435,10 @@ export interface paths {
                                 title: string;
                                 overview: string;
                                 releaseDate: string | null;
+                                /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
                                 posterUrl: string | null;
                                 voteAverage: number;
-                                /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                 logoUrl: string | null;
                             } | null;
                         };
@@ -575,9 +577,10 @@ export interface paths {
                                     title: string;
                                     overview: string;
                                     releaseDate: string | null;
+                                    /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
                                     posterUrl: string | null;
                                     voteAverage: number;
-                                    /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                    /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                     logoUrl: string | null;
                                 } | null;
                             };
@@ -765,9 +768,10 @@ export interface paths {
                                 title: string;
                                 overview: string;
                                 releaseDate: string | null;
+                                /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
                                 posterUrl: string | null;
                                 voteAverage: number;
-                                /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                 logoUrl: string | null;
                             } | null;
                         };
@@ -885,9 +889,10 @@ export interface paths {
                                 title: string;
                                 overview: string;
                                 releaseDate: string | null;
+                                /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
                                 posterUrl: string | null;
                                 voteAverage: number;
-                                /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                 logoUrl: string | null;
                             } | null;
                         };
@@ -989,9 +994,10 @@ export interface paths {
                                 title: string;
                                 overview: string;
                                 releaseDate: string | null;
+                                /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
                                 posterUrl: string | null;
                                 voteAverage: number;
-                                /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                 logoUrl: string | null;
                             } | null;
                         };
@@ -1093,9 +1099,10 @@ export interface paths {
                                 title: string;
                                 overview: string;
                                 releaseDate: string | null;
+                                /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
                                 posterUrl: string | null;
                                 voteAverage: number;
-                                /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                 logoUrl: string | null;
                             } | null;
                         };
@@ -1229,9 +1236,10 @@ export interface paths {
                                 title: string;
                                 overview: string;
                                 releaseDate: string | null;
+                                /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
                                 posterUrl: string | null;
                                 voteAverage: number;
-                                /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                 logoUrl: string | null;
                             } | null;
                         };
@@ -1355,9 +1363,10 @@ export interface paths {
                                 title: string;
                                 overview: string;
                                 releaseDate: string | null;
+                                /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
                                 posterUrl: string | null;
                                 voteAverage: number;
-                                /** @description The movie's logo in your language, or a logo without text. Vote and Match take their colours from it. */
+                                /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                 logoUrl: string | null;
                             } | null;
                             approvals: number;
