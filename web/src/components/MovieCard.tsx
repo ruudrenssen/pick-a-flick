@@ -13,15 +13,13 @@ export function MovieCard(props: { movie: Movie; poster?: boolean }) {
 
   return (
     <article class={styles['movie-card']}>
-        <Show when={props.poster !== false && props.movie.posterUrl}>
-          {(url) => <img src={url()} alt={t('movie.poster', { title: props.movie.title })} width="250" />}
-        </Show>
-      <div class={styles['movie-card-title']}>
+      <Show when={props.poster !== false && props.movie.posterUrl}>
+        {(url) => <img src={url()} alt={t('movie.poster', { title: props.movie.title })} width="250" />}
+      </Show>
+      <h2 class={styles['movie-card-title']}>
         <Show when={props.movie.logoUrl} fallback={props.movie.title}>
           {(logo) => <img src={logo()} alt={props.movie.title} />}
         </Show>
-      </div>
-      <h2>
       </h2>
       <Show when={released()}>{(date) => <p>{t('movie.released', { date: date() })}</p>}</Show>
       <p>{t('movie.rating', { rating: props.movie.voteAverage.toFixed(1) })}</p>

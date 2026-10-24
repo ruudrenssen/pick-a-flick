@@ -1,4 +1,4 @@
-import { Show, type Accessor } from 'solid-js';
+import { createEffect, on, Show, type Accessor } from 'solid-js';
 import type { Movie, Turn } from '../api/client';
 import { t } from '../i18n';
 import { MovieCard } from './MovieCard';
@@ -14,9 +14,20 @@ export function Voting(props: {
     const movie = (): Movie | null => props.turn()?.movie ?? null;
     const progress = () => (250 - props.moviesLeft()) / 250 * 100;
 
+    // Each new movie starts at the top of the screen, with the cast row back at its first portrait.
+    let progressEl: HTMLDivElement | undefined;
+    createEffect(on(() => movie()?.id, () => {
+        const screen = progressEl?.closest('main');
+        if (!screen) return;
+        for (const el of [screen, ...screen.querySelectorAll('*')]) {
+            el.scrollTop = 0;
+            el.scrollLeft = 0;
+        }
+    }, { defer: true }));
+
     return (
         <>
-            <div class={styles['progress']} style={{
+            <div ref={progressEl} class={styles['progress']} style={{
                 width: `${progress()}%`
             }}>
                 <div class={styles['progress-bar']}></div>
