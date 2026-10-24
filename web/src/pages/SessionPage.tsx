@@ -227,6 +227,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
       setSession(await unwrap(api.GET('/sessions/{code}', path)));
     });
 
+  let leaveDialog: HTMLDialogElement | undefined;
   const leave = () =>
     run(async () => {
       await unwrap(api.DELETE('/sessions/{code}/members/me', path));
@@ -346,9 +347,24 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
             </section>
 
             <Show when={s().status !== 'matched'}>
-              <button type="button" disabled={busy()} onClick={leave}>
+              <button type="button" aria-haspopup="dialog" disabled={busy()} onClick={() => leaveDialog?.showModal()}>
                 {t('session.leave')}
               </button>
+              <dialog ref={leaveDialog} aria-labelledby="leave-title">
+                <h2 id="leave-title">{t('leave.title')}</h2>
+                <p>{t(s().status === 'lobby' ? 'leave.intro' : 'leave.introLocked')}</p>
+                <p>
+                  <button type="button" autofocus onClick={() => leaveDialog?.close()}>
+                    {t('leave.stay')}
+                  </button>
+                  <button type="button" class="primary" disabled={busy()} onClick={() => {
+                    leaveDialog?.close();
+                    void leave();
+                  }}>
+                    {t('leave.confirm')}
+                  </button>
+                </p>
+              </dialog>
             </Show>
           </>
         )}

@@ -38,6 +38,12 @@
   "session.you": "(you)",
   "session.leave": "Leave session",
 
+  "leave.title": "Leave this session?",
+  "leave.intro": "You can join again with the session code while the host hasn't started voting.",
+  "leave.introLocked": "Voting has started, so you can't join this session again.",
+  "leave.stay": "Stay",
+  "leave.confirm": "Leave",
+
   "lobby.start": "Start voting",
   "lobby.waitingForHost": "Waiting for the host to start.",
 

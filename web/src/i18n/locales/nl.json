@@ -38,6 +38,12 @@
   "session.you": "(jij)",
   "session.leave": "Sessie verlaten",
 
+  "leave.title": "Deze sessie verlaten?",
+  "leave.intro": "Zolang de host het stemmen niet heeft gestart, kun je opnieuw meedoen met de sessiecode.",
+  "leave.introLocked": "Het stemmen is begonnen, dus je kunt niet opnieuw meedoen met deze sessie.",
+  "leave.stay": "Blijven",
+  "leave.confirm": "Verlaten",
+
   "lobby.start": "Stemmen starten",
   "lobby.waitingForHost": "Wachten tot de host start.",
 
