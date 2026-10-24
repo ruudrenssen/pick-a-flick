@@ -11,3 +11,11 @@
     height: 2px;
     background-color: var(--accent);
 }
+
+
+.vote-btns {
+    position: sticky;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+}

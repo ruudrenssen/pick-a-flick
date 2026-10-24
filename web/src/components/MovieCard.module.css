@@ -1,0 +1,9 @@
+.movie-card {
+
+}
+
+.movie-card-title {
+    aspect-ratio: 3/2;
+    width: 100%;
+    padding: 0 var(--size-l5) var(--size-l3);
+}

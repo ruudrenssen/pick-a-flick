@@ -2,6 +2,7 @@ import { Show } from 'solid-js';
 import type { Movie } from '../api/client';
 import { language, t } from '../i18n';
 import { Credits } from './Credits';
+import styles from './MovieCard.module.css';
 
 /** A movie's details; `poster={false}` when the screen already shows the poster as its artwork. */
 export function MovieCard(props: { movie: Movie; poster?: boolean }) {
@@ -11,14 +12,16 @@ export function MovieCard(props: { movie: Movie; poster?: boolean }) {
       : null;
 
   return (
-    <article>
-      <Show when={props.poster !== false && props.movie.posterUrl}>
-        {(url) => <img src={url()} alt={t('movie.poster', { title: props.movie.title })} width="250" />}
-      </Show>
-      <h2>
+    <article class={styles['movie-card']}>
+        <Show when={props.poster !== false && props.movie.posterUrl}>
+          {(url) => <img src={url()} alt={t('movie.poster', { title: props.movie.title })} width="250" />}
+        </Show>
+      <div class={styles['movie-card-title']}>
         <Show when={props.movie.logoUrl} fallback={props.movie.title}>
           {(logo) => <img src={logo()} alt={props.movie.title} />}
         </Show>
+      </div>
+      <h2>
       </h2>
       <Show when={released()}>{(date) => <p>{t('movie.released', { date: date() })}</p>}</Show>
       <p>{t('movie.rating', { rating: props.movie.voteAverage.toFixed(1) })}</p>

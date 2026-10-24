@@ -26,14 +26,14 @@ export function Voting(props: {
                 {(movie) => (
                     <>
                         <MovieCard movie={movie()} poster={false} />
-                        <p>
+                        <div class={styles['vote-btns']}>
                             <button type="button" disabled={props.busy()} onClick={() => props.onVote(movie().id, 'decline')}>
                                 {t('vote.decline')}
                             </button>{' '}
                             <button type="button" class="primary" disabled={props.busy()} onClick={() => props.onVote(movie().id, 'approve')}>
                                 {t('vote.approve')}
                             </button>
-                        </p>
+                        </div>
                     </>
                 )}
             </Show>
