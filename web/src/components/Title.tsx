@@ -25,7 +25,7 @@ export function Title(props: { text: string; art?: TitleArt }) {
         {(art) => (
           <picture>
             <source type="image/avif" srcset={art().avif} />
-            <img src={art().webp} alt={props.text} width={art().width} height={art().height} />
+            <img src={art().webp} alt={props.text} />
           </picture>
         )}
       </Show>
