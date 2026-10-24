@@ -207,7 +207,7 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        /** @example Rudy */
+                        /** @example Batman */
                         nickname: string;
                         /**
                          * @description Language for movie titles and overviews, as ISO 639-1 with an optional region. Missing translations fall back to the base language, then English.
@@ -505,7 +505,7 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        /** @example Rudy */
+                        /** @example Batman */
                         nickname: string;
                         /**
                          * @description Language for movie titles and overviews, as ISO 639-1 with an optional region. Missing translations fall back to the base language, then English.

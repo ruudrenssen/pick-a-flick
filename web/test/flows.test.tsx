@@ -184,6 +184,32 @@ describe('voting', () => {
     expect(main.style.getPropertyValue('--ink')).toBe('#ffc488');
   });
 
+  it('asks before leaving and only leaves once confirmed', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    const calls = fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView(),
+      'GET /sessions/{code}/current': () => ({ status: 'movie', movie: movie(1) }),
+      'DELETE /sessions/{code}/members/me': () => new Response(null, { status: 204 }),
+    });
+    open('/ABCD');
+    await screen.findByRole('heading', { name: 'Movie 1' });
+    const left = () => calls.some((c) => c.route === 'DELETE /sessions/ABCD/members/me');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Leave session' }));
+    expect(screen.getByRole('dialog', { name: 'Leave this session?' })).toBeTruthy();
+    expect(screen.getByText(/you can't join this session again/)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Stay' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(left()).toBe(false);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Leave session' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Leave' }));
+    await waitFor(() => expect(location.pathname).toBe('/'));
+    expect(left()).toBe(true);
+    expect(localStorage.getItem('pick-a-flick:session:ABCD')).toBeNull();
+  });
+
   it('sends a member whose token stopped working to the unauthorized page', async () => {
     localStorage.setItem('pick-a-flick:session:ABCD', 'old');
     fakeApi({

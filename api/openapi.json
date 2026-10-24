@@ -232,7 +232,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 24,
-                    "example": "Rudy"
+                    "example": "Batman"
                   },
                   "language": {
                     "type": "string",
@@ -844,7 +844,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 24,
-                    "example": "Rudy"
+                    "example": "Batman"
                   },
                   "language": {
                     "type": "string",
