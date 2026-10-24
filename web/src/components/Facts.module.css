@@ -1,0 +1,4 @@
+/* The same labelled lines as Director, Writer and Music. */
+.facts {
+    composes: crew from './Credits.module.css';
+}

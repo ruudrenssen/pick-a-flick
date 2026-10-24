@@ -64,6 +64,15 @@ export const Movie = Type.Object({
     description: "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
   }),
   credits: Credits,
+  genres: Type.Array(Type.String(), { description: 'Genre names in your language. Empty when TMDB could not be reached.' }),
+  originCountries: Type.Array(Type.String(), {
+    description: 'ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language',
+    examples: [['US', 'GB']],
+  }),
+  originalLanguage: Type.Union([Type.String(), Type.Null()], {
+    description: 'ISO 639-1 code of the language the movie was made in, for the client to name in your language',
+    examples: ['en'],
+  }),
 });
 
 const MemberView = Type.Object({

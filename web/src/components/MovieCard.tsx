@@ -2,6 +2,7 @@ import { Show } from 'solid-js';
 import type { Movie } from '../api/client';
 import { language, t } from '../i18n';
 import { Credits } from './Credits';
+import { Facts } from './Facts';
 import styles from './MovieCard.module.css';
 import { StarRating } from './StarRating';
 
@@ -29,6 +30,8 @@ export function MovieCard(props: { movie: Movie; poster?: boolean }) {
       <div>
         <StarRating value={props.movie.voteAverage} />
       </div>
+
+      <Facts movie={props.movie} />
 
       <p>{props.movie.overview}</p>
 

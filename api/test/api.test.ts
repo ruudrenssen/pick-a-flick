@@ -338,6 +338,25 @@ describe('API', () => {
       });
     });
 
+    it('shows genres, countries of origin and original language, and none when TMDB fails', async () => {
+      const facts = { genres: ['Komedie', 'Avontuur'], originCountries: ['US', 'GB'], originalLanguage: 'en' };
+      tmdb.facts.set(1, facts);
+      expect((await (await votingSession('nl-NL')).current()).movie).toMatchObject(facts);
+      expect((await (await votingSession('xx')).current()).movie).toMatchObject({
+        genres: [],
+        originCountries: [],
+        originalLanguage: null,
+      });
+    });
+
+    it('fetches details again when the cached copy predates genres', async () => {
+      const credits = { directors: [], writers: [], music: [], cast: [] };
+      await redis.set('movie:1:nl-NL:details', JSON.stringify({ title: 'Oud', overview: '', posters: [], logos: [], credits }));
+      tmdb.facts.set(1, { genres: ['Drama'], originCountries: ['FR'], originalLanguage: 'fr' });
+      const { current } = await votingSession('nl-NL');
+      expect((await current()).movie.genres).toEqual(['Drama']);
+    });
+
     it('fetches details again when the cached copy predates credits', async () => {
       await redis.set('movie:1:nl-NL:details', JSON.stringify({ title: 'Oud', overview: '', posters: [], logos: [] }));
       tmdb.credits.set(1, { directors: ['Someone'], writers: [], music: [], cast: [] });

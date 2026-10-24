@@ -1,12 +1,13 @@
 import type { Redis } from 'ioredis';
 import type { Movie } from '../domain/session.js';
 import { DEFAULT_LANGUAGE, fallbackChain } from '../i18n/language.js';
-import type { Credits, MovieDetails, MovieImage, MovieSource } from './client.js';
+import type { Credits, MovieDetails, MovieFacts, MovieImage, MovieSource } from './client.js';
 
 /** A movie as one Member sees it. */
-export type ShownMovie = Movie & { logoUrl: string | null; credits: Credits };
+export type ShownMovie = Movie & MovieFacts & { logoUrl: string | null; credits: Credits };
 
 const NO_CREDITS: Credits = { directors: [], writers: [], music: [], cast: [] };
+const NO_FACTS: MovieFacts = { genres: [], originCountries: [], originalLanguage: null };
 
 const CACHE_TTL_SECONDS = 7 * 24 * 60 * 60;
 
@@ -19,7 +20,8 @@ const CACHE_TTL_SECONDS = 7 * 24 * 60 * 60;
  * Artwork comes with the Member's language: the poster prefers one without
  * text, then one in the language, then any; the logo prefers the language,
  * then English. Within each tier the best scored image wins. Cast and crew
- * come along with the Member's language too.
+ * come along with the Member's language too, and so do the genres, which
+ * TMDB names in that language.
  */
 export class MovieLocalizer {
   constructor(
@@ -34,7 +36,8 @@ export class MovieLocalizer {
     const posterUrl = best(own?.posters ?? [], [null, base, undefined])?.url ?? movie.posterUrl;
     // A logo without text is a last resort: the screen still takes its colours from it.
     const logoUrl = best(own?.logos ?? [], [base, 'en', null])?.url ?? null;
-    return { ...movie, ...text, posterUrl, logoUrl, credits: own?.credits ?? NO_CREDITS };
+    const facts = own ? { genres: own.genres, originCountries: own.originCountries, originalLanguage: own.originalLanguage } : NO_FACTS;
+    return { ...movie, ...text, posterUrl, logoUrl, credits: own?.credits ?? NO_CREDITS, ...facts };
   }
 
   private async text(
@@ -57,10 +60,10 @@ export class MovieLocalizer {
   private async details(movieId: number, language: string): Promise<MovieDetails | null> {
     const key = `movie:${movieId}:${language}:details`;
     const cached = await this.redis.get(key);
-    // Entries cached before credits existed are fetched again.
+    // Entries cached before credits or genres existed are fetched again.
     if (cached) {
       const details = JSON.parse(cached) as MovieDetails;
-      if (details.credits) return details;
+      if (details.credits && details.genres) return details;
     }
     try {
       const details = await this.source.details(movieId, language);

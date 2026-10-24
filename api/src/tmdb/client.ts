@@ -76,8 +76,18 @@ export interface Credits {
   cast: CastMember[];
 }
 
+/** Where a movie comes from and what kind it is. */
+export interface MovieFacts {
+  /** Genre names, translated by TMDB into the requested language. */
+  genres: string[];
+  /** ISO 3166-1 codes of the countries the movie comes from. */
+  originCountries: string[];
+  /** ISO 639-1 code of the language it was made in, null when TMDB has none. */
+  originalLanguage: string | null;
+}
+
 /** A movie in one language, with its images in that language, English and without text. */
-export interface MovieDetails extends MovieTranslation {
+export interface MovieDetails extends MovieTranslation, MovieFacts {
   posters: MovieImage[];
   logos: MovieImage[];
   credits: Credits;
@@ -99,7 +109,8 @@ export interface MovieSource {
   languages(): Promise<Language[]>;
   /**
    * A movie's title and overview in one language, plus its posters and logos
-   * in that language, in English and without text, and its cast and crew.
+   * in that language, in English and without text, its cast and crew, and
+   * its genres, countries of origin and original language.
    */
   details(movieId: number, language: string): Promise<MovieDetails>;
   /** TMDB's movie certifications per country, in `order`. */
@@ -214,7 +225,7 @@ export class TmdbClient implements MovieSource {
       overview?: string;
       images?: { posters?: Image[]; logos?: Image[] };
       credits?: TmdbCredits;
-    }>(`/movie/${movieId}`, {
+    } & TmdbFacts>(`/movie/${movieId}`, {
       language,
       append_to_response: 'images,credits',
       // Without this TMDB only appends images in `language` itself.
@@ -233,6 +244,7 @@ export class TmdbClient implements MovieSource {
       posters: toImages(data.images?.posters, IMAGE_BASE),
       logos: toImages(data.images?.logos, LOGO_BASE),
       credits: toCredits(data.credits),
+      ...toFacts(data),
     };
   }
 
@@ -291,6 +303,25 @@ export function toCredits(credits: TmdbCredits | undefined): Credits {
         character: c.character ?? '',
         profileUrl: c.profile_path ? `${PROFILE_BASE}${c.profile_path}` : null,
       })),
+  };
+}
+
+interface TmdbFacts {
+  genres?: Array<{ id: number; name: string }>;
+  origin_country?: string[];
+  production_countries?: Array<{ iso_3166_1: string }>;
+  original_language?: string;
+}
+
+export function toFacts(data: TmdbFacts): MovieFacts {
+  const origin = data.origin_country ?? [];
+  // Older entries have no origin_country; where it was made is the next best answer.
+  const countries = origin.length > 0 ? origin : (data.production_countries ?? []).map((c) => c.iso_3166_1);
+  return {
+    genres: (data.genres ?? []).map((g) => g.name).filter(Boolean),
+    originCountries: [...new Set(countries)],
+    // `xx` is TMDB's "no language".
+    originalLanguage: data.original_language && data.original_language !== 'xx' ? data.original_language : null,
   };
 }
 

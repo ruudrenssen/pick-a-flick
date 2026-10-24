@@ -322,6 +322,21 @@ export interface paths {
                                             profileUrl: string | null;
                                         }[];
                                     };
+                                    /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                                    genres: string[];
+                                    /**
+                                     * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                                     * @example [
+                                     *       "US",
+                                     *       "GB"
+                                     *     ]
+                                     */
+                                    originCountries: string[];
+                                    /**
+                                     * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                                     * @example en
+                                     */
+                                    originalLanguage: string | null;
                                 } | null;
                             };
                         };
@@ -470,6 +485,21 @@ export interface paths {
                                         profileUrl: string | null;
                                     }[];
                                 };
+                                /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                                genres: string[];
+                                /**
+                                 * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                                 * @example [
+                                 *       "US",
+                                 *       "GB"
+                                 *     ]
+                                 */
+                                originCountries: string[];
+                                /**
+                                 * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                                 * @example en
+                                 */
+                                originalLanguage: string | null;
                             } | null;
                         };
                     };
@@ -627,6 +657,21 @@ export interface paths {
                                             profileUrl: string | null;
                                         }[];
                                     };
+                                    /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                                    genres: string[];
+                                    /**
+                                     * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                                     * @example [
+                                     *       "US",
+                                     *       "GB"
+                                     *     ]
+                                     */
+                                    originCountries: string[];
+                                    /**
+                                     * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                                     * @example en
+                                     */
+                                    originalLanguage: string | null;
                                 } | null;
                             };
                         };
@@ -833,6 +878,21 @@ export interface paths {
                                         profileUrl: string | null;
                                     }[];
                                 };
+                                /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                                genres: string[];
+                                /**
+                                 * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                                 * @example [
+                                 *       "US",
+                                 *       "GB"
+                                 *     ]
+                                 */
+                                originCountries: string[];
+                                /**
+                                 * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                                 * @example en
+                                 */
+                                originalLanguage: string | null;
                             } | null;
                         };
                     };
@@ -969,6 +1029,21 @@ export interface paths {
                                         profileUrl: string | null;
                                     }[];
                                 };
+                                /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                                genres: string[];
+                                /**
+                                 * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                                 * @example [
+                                 *       "US",
+                                 *       "GB"
+                                 *     ]
+                                 */
+                                originCountries: string[];
+                                /**
+                                 * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                                 * @example en
+                                 */
+                                originalLanguage: string | null;
                             } | null;
                         };
                     };
@@ -1089,6 +1164,21 @@ export interface paths {
                                         profileUrl: string | null;
                                     }[];
                                 };
+                                /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                                genres: string[];
+                                /**
+                                 * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                                 * @example [
+                                 *       "US",
+                                 *       "GB"
+                                 *     ]
+                                 */
+                                originCountries: string[];
+                                /**
+                                 * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                                 * @example en
+                                 */
+                                originalLanguage: string | null;
                             } | null;
                         };
                     };
@@ -1209,6 +1299,21 @@ export interface paths {
                                         profileUrl: string | null;
                                     }[];
                                 };
+                                /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                                genres: string[];
+                                /**
+                                 * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                                 * @example [
+                                 *       "US",
+                                 *       "GB"
+                                 *     ]
+                                 */
+                                originCountries: string[];
+                                /**
+                                 * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                                 * @example en
+                                 */
+                                originalLanguage: string | null;
                             } | null;
                         };
                     };
@@ -1361,6 +1466,21 @@ export interface paths {
                                         profileUrl: string | null;
                                     }[];
                                 };
+                                /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                                genres: string[];
+                                /**
+                                 * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                                 * @example [
+                                 *       "US",
+                                 *       "GB"
+                                 *     ]
+                                 */
+                                originCountries: string[];
+                                /**
+                                 * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                                 * @example en
+                                 */
+                                originalLanguage: string | null;
                             } | null;
                         };
                     };
@@ -1503,6 +1623,21 @@ export interface paths {
                                         profileUrl: string | null;
                                     }[];
                                 };
+                                /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                                genres: string[];
+                                /**
+                                 * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                                 * @example [
+                                 *       "US",
+                                 *       "GB"
+                                 *     ]
+                                 */
+                                originCountries: string[];
+                                /**
+                                 * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                                 * @example en
+                                 */
+                                originalLanguage: string | null;
                             } | null;
                             approvals: number;
                             members: number;
