@@ -34,6 +34,23 @@ export const Settings = Type.Object(
   { additionalProperties: false },
 );
 
+const Credits = Type.Object(
+  {
+    directors: Type.Array(Type.String()),
+    writers: Type.Array(Type.String(), { description: 'Screenplay, Novel and Writer credits' }),
+    music: Type.Array(Type.String(), { description: 'Composers' }),
+    cast: Type.Array(
+      Type.Object({
+        name: Type.String(),
+        character: Type.String({ description: 'The role; empty when TMDB has none' }),
+        profileUrl: Type.Union([Type.String(), Type.Null()]),
+      }),
+      { description: 'The top billed actors, in billing order' },
+    ),
+  },
+  { description: 'Cast and crew. All lists are empty when TMDB could not be reached.' },
+);
+
 export const Movie = Type.Object({
   id: Type.Integer(),
   title: Type.String(),
@@ -46,6 +63,7 @@ export const Movie = Type.Object({
   logoUrl: Type.Union([Type.String(), Type.Null()], {
     description: "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
   }),
+  credits: Credits,
 });
 
 const MemberView = Type.Object({

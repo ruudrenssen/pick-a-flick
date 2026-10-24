@@ -1,0 +1,76 @@
+/* Director, Writer and Music: the label above the names, side by side when they fit. */
+.crew {
+    display: flex;
+    flex-flow: row wrap;
+    gap: var(--size-s2) var(--size-base);
+    padding-inline: var(--size-s1);
+    font-size: var(--size-s1);
+}
+
+.crew dt {
+    color: var(--ink-label);
+    font-size: var(--size-s2);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.crew dd {
+    font-weight: 270;
+}
+
+.cast {
+    gap: var(--size-s3);
+}
+
+.cast h3 {
+    padding-inline: var(--size-s1);
+    color: var(--ink-label);
+    font-size: var(--size-s2);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+/* One row of portraits that scrolls sideways. It takes the card's width
+   instead of widening the card to fit every portrait. */
+.cast ul {
+    width: 0;
+    min-width: 100%;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--size-l4);
+    gap: var(--size-s2);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--size-s1);
+    scrollbar-width: none;
+}
+
+.cast li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-s5);
+    scroll-snap-align: start;
+    font-size: var(--size-s2);
+    line-height: 1.25;
+}
+
+.portrait {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-thumb);
+    background: var(--field);
+    box-shadow: var(--shadow-field);
+}
+
+.name {
+    font-weight: 500;
+}
+
+.character {
+    font-weight: 270;
+    opacity: .8;
+}

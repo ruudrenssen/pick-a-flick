@@ -321,6 +321,31 @@ describe('API', () => {
       expect(shown).toMatchObject({ posterUrl: 'https://img/discover.png', logoUrl: null });
     });
 
+    it('shows cast and crew, and none when TMDB fails', async () => {
+      const credits = {
+        directors: ['Greta Gerwig'],
+        writers: ['Noah Baumbach'],
+        music: ['Mark Ronson'],
+        cast: [{ name: 'Margot Robbie', character: 'Barbie', profileUrl: 'https://img/margot.jpg' }],
+      };
+      tmdb.credits.set(1, credits);
+      expect((await (await votingSession('nl-NL')).current()).movie.credits).toEqual(credits);
+      expect((await (await votingSession('xx')).current()).movie.credits).toEqual({
+        directors: [],
+        writers: [],
+        music: [],
+        cast: [],
+      });
+    });
+
+    it('fetches details again when the cached copy predates credits', async () => {
+      await redis.set('movie:1:nl-NL:details', JSON.stringify({ title: 'Oud', overview: '', posters: [], logos: [] }));
+      tmdb.credits.set(1, { directors: ['Someone'], writers: [], music: [], cast: [] });
+      const { current } = await votingSession('nl-NL');
+      expect((await current()).movie.credits.directors).toEqual(['Someone']);
+      expect(tmdb.detailCalls).toContain('1:nl-NL');
+    });
+
     it('rejects a malformed language', async () => {
       const { res } = await createSession({ nickname: 'Rudy', language: 'dutch', settings });
       expect(res.statusCode).toBe(400);
