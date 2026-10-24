@@ -19,6 +19,9 @@ const movie = (id: number) => ({
   voteAverage: 7.25,
   logoUrl: null as string | null,
   credits: { directors: [] as string[], writers: [] as string[], music: [] as string[], cast: [] as Array<{ name: string; character: string; profileUrl: string | null }> },
+  genres: [] as string[],
+  originCountries: [] as string[],
+  originalLanguage: null as string | null,
 });
 
 const member = { id: 'm1', nickname: 'Rudy', language: 'en-US', isHost: true };
@@ -233,6 +236,24 @@ describe('voting', () => {
     const actor = screen.getByText('Margot Robbie').closest('li')!;
     expect(actor.textContent).toContain('Barbie');
     expect(actor.querySelector('img')?.getAttribute('src')).toBe('https://image.tmdb.org/margot.jpg');
+  });
+
+  it("shows the movie's genres, countries of origin and original language in the user's language", async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView(),
+      'GET /sessions/{code}/current': () => ({
+        status: 'movie',
+        movie: { ...movie(1), genres: ['Comedy', 'Adventure'], originCountries: ['US', 'GB'], originalLanguage: 'fr' },
+      }),
+    });
+    open('/ABCD');
+
+    await screen.findByRole('heading', { name: 'Movie 1' });
+    expect(screen.getByText('Genre').nextElementSibling?.textContent).toBe('Comedy, Adventure');
+    expect(screen.getByText('Country').nextElementSibling?.textContent).toBe('United States, United Kingdom');
+    expect(screen.getByText('Language', { selector: 'dt' }).nextElementSibling?.textContent).toBe('French');
   });
 
   it('asks before leaving and only leaves once confirmed', async () => {
