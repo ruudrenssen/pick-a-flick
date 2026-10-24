@@ -1,0 +1,14 @@
+.home {
+    display: grid;
+}
+
+.home-header {
+    display: grid;
+    grid-auto-rows: min-content;
+    gap: 1ex;
+    text-align: center;
+}
+
+.join-with-code {
+    place-self: center;
+}

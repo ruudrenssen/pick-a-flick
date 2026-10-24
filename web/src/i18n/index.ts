@@ -5,6 +5,7 @@
 // (GET /catalog/languages), ending in English.
 import { createEffect, createRoot, createSignal } from 'solid-js';
 import en from './locales/en.json';
+import type { Language } from '../api/client';
 
 export type MessageKey = keyof typeof en;
 type Messages = Partial<Record<MessageKey, string>>;
@@ -15,6 +16,30 @@ export const DEFAULT_LANGUAGE = 'en-US';
 
 const files = import.meta.glob<Messages>(['./locales/*.json', '!./locales/en.json'], { import: 'default' });
 const fileFor = (code: string) => files[`./locales/${code}.json`];
+
+/** True when `code` (or its base language) has app labels: English is bundled, the rest need a file. */
+export function hasLabels(code: string): boolean {
+  const base = code.split('-')[0];
+  return base === 'en' || fileFor(base) !== undefined;
+}
+
+/**
+ * One option per language that has labels. TMDB lists regional variants
+ * (`nl`, `nl-NL`, `en`, `en-US`, …) for the same language, so this collapses each
+ * group to a single option: the bare base code, unless the user's current
+ * selection is itself a listed variant, in which case that region is kept.
+ */
+export function languageOptions(languages: Language[], current: string): Language[] {
+  const byBase = new Map<string, Language>();
+  for (const l of languages.filter((l) => hasLabels(l.code))) {
+    const base = l.code.split('-')[0];
+    const prev = byBase.get(base);
+    if (!prev || prev.code.includes('-')) byBase.set(base, l);
+  }
+  const currentMatch = languages.find((l) => l.code === current);
+  if (currentMatch && hasLabels(current)) byBase.set(current.split('-')[0], currentMatch);
+  return [...byBase.values()];
+}
 
 /** Turns `nl`, `nl-nl` or `nl_NL` into TMDB's `nl-NL` form, or null when it can't. */
 export function normalizeLanguage(raw: string | null | undefined): string | null {

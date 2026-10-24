@@ -1,6 +1,7 @@
 import { waitFor } from '@solidjs/testing-library';
 import { afterEach, describe, expect, it } from 'vitest';
-import { language, normalizeLanguage, setFallbackChains, setLanguage, t } from '../src/i18n';
+import { languageOptions, language, normalizeLanguage, setFallbackChains, setLanguage, t } from '../src/i18n';
+import { languages } from './fakeApi';
 
 describe('normalizeLanguage', () => {
   it('turns browser codes into TMDB codes', () => {
@@ -9,6 +10,25 @@ describe('normalizeLanguage', () => {
     expect(normalizeLanguage('NL')).toBe('nl');
     expect(normalizeLanguage('klingon')).toBeNull();
     expect(normalizeLanguage(undefined)).toBeNull();
+  });
+});
+
+describe('languageOptions', () => {
+  it('offers one option per language, preferring the bare base code', () => {
+    expect(languageOptions(languages, 'en-US').map((l) => l.code)).toEqual(['en', 'nl']);
+  });
+
+  it('keeps the selected region when it is a listed variant', () => {
+    expect(languageOptions(languages, 'nl-NL').map((l) => l.code)).toEqual(['en', 'nl-NL']);
+  });
+
+  it('skips languages without labels', () => {
+    const all = [
+      ...languages,
+      { code: 'de', englishName: 'German', nativeName: 'Deutsch', fallbacks: ['en-US'] },
+      { code: 'de-DE', englishName: 'German', nativeName: 'Deutsch', fallbacks: ['de', 'en-US'] },
+    ];
+    expect(languageOptions(all, 'en-US').map((l) => l.code)).toEqual(['en', 'nl']);
   });
 });
 

@@ -5,6 +5,8 @@ import { TITLES } from '../assets/titles';
 import { Title } from '../components/Title';
 import { t } from '../i18n';
 import { useTheme } from '../theme';
+import { JoinForm } from '../components/JoinForm';
+import styles from './Home.module.css'
 
 export function Home() {
   const navigate = useNavigate();
@@ -12,32 +14,15 @@ export function Home() {
   useTheme(() => 'home');
 
   return (
-    <main>
-      <p>{t('app.tagline')}</p>
-      <Title text={APP_NAME} art={TITLES.home} />
+    <main class={styles['home']}>
+      <header class={styles['home-header']}>
+        <p>{t('app.tagline')}</p>
+        <Title text={APP_NAME} art={TITLES.home} />
+      </header>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          navigate(`/${code().toUpperCase()}`);
-        }}
-      >
-        <h2>{t('home.join.title')}</h2>
-        <label>
-          {t('home.join.code')}{' '}
-          <input
-            value={code()}
-            onInput={(e) => setCode(e.currentTarget.value.trim())}
-            required
-            pattern="[A-Za-z]{4}"
-            maxLength={4}
-            autocapitalize="characters"
-            autocomplete="off"
-            placeholder='____'
-          />
-        </label>{' '}
-        <button type="submit" tabIndex={0}>{t('home.join.submit')}</button>
-      </form>
+      <div class={styles['join-with-code']}>
+        <JoinForm onJoin={(code) => navigate(`/${code}`)} />
+      </div>
 
       <p>
         <A href="/create" tabIndex={0}>{t('home.create')}</A>

@@ -40,10 +40,6 @@ body {
   text-align: -webkit-center;
 }
 
-header {
-  display: flex;
-  justify-content: center;
-}
 
 main {
   flex: 1;
