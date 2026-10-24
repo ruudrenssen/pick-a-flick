@@ -152,6 +152,30 @@ describe('voting', () => {
     expect(vote.authorization).toBe('Bearer tok');
   });
 
+  it('scrolls the screen and the card back to the start for the next movie', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView(),
+      'GET /sessions/{code}/current': () => ({ status: 'movie', movie: movie(1) }),
+      'POST /sessions/{code}/votes': () => ({ status: 'movie', movie: movie(2) }),
+    });
+    open('/ABCD');
+
+    await screen.findByRole('heading', { name: 'Movie 1' });
+    // jsdom has no layout, so the scroll positions are set by hand.
+    const screenEl = document.querySelector('main')!;
+    const inner = document.createElement('div');
+    screenEl.append(inner);
+    screenEl.scrollTop = 600;
+    inner.scrollLeft = 300;
+    await userEvent.click(screen.getByRole('button', { name: 'Decline' }));
+
+    await screen.findByRole('heading', { name: 'Movie 2' });
+    expect(screenEl.scrollTop).toBe(0);
+    expect(inner.scrollLeft).toBe(0);
+  });
+
   it('refreshes on a live event and shows the match', async () => {
     localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
     let matched = false;
