@@ -1,10 +1,12 @@
 import type { Redis } from 'ioredis';
 import type { Movie } from '../domain/session.js';
 import { DEFAULT_LANGUAGE, fallbackChain } from '../i18n/language.js';
-import type { MovieDetails, MovieImage, MovieSource } from './client.js';
+import type { Credits, MovieDetails, MovieImage, MovieSource } from './client.js';
 
 /** A movie as one Member sees it. */
-export type ShownMovie = Movie & { logoUrl: string | null };
+export type ShownMovie = Movie & { logoUrl: string | null; credits: Credits };
+
+const NO_CREDITS: Credits = { directors: [], writers: [], music: [], cast: [] };
 
 const CACHE_TTL_SECONDS = 7 * 24 * 60 * 60;
 
@@ -16,7 +18,8 @@ const CACHE_TTL_SECONDS = 7 * 24 * 60 * 60;
  *
  * Artwork comes with the Member's language: the poster prefers one without
  * text, then one in the language, then any; the logo prefers the language,
- * then English. Within each tier the best scored image wins.
+ * then English. Within each tier the best scored image wins. Cast and crew
+ * come along with the Member's language too.
  */
 export class MovieLocalizer {
   constructor(
@@ -31,7 +34,7 @@ export class MovieLocalizer {
     const posterUrl = best(own?.posters ?? [], [null, base, undefined])?.url ?? movie.posterUrl;
     // A logo without text is a last resort: the screen still takes its colours from it.
     const logoUrl = best(own?.logos ?? [], [base, 'en', null])?.url ?? null;
-    return { ...movie, ...text, posterUrl, logoUrl };
+    return { ...movie, ...text, posterUrl, logoUrl, credits: own?.credits ?? NO_CREDITS };
   }
 
   private async text(
@@ -54,7 +57,11 @@ export class MovieLocalizer {
   private async details(movieId: number, language: string): Promise<MovieDetails | null> {
     const key = `movie:${movieId}:${language}:details`;
     const cached = await this.redis.get(key);
-    if (cached) return JSON.parse(cached) as MovieDetails;
+    // Entries cached before credits existed are fetched again.
+    if (cached) {
+      const details = JSON.parse(cached) as MovieDetails;
+      if (details.credits) return details;
+    }
     try {
       const details = await this.source.details(movieId, language);
       await this.redis.set(key, JSON.stringify(details), 'EX', CACHE_TTL_SECONDS);

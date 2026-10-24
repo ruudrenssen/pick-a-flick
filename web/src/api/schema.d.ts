@@ -307,6 +307,21 @@ export interface paths {
                                     voteAverage: number;
                                     /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                     logoUrl: string | null;
+                                    /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                                    credits: {
+                                        directors: string[];
+                                        /** @description Screenplay, Novel and Writer credits */
+                                        writers: string[];
+                                        /** @description Composers */
+                                        music: string[];
+                                        /** @description The top billed actors, in billing order */
+                                        cast: {
+                                            name: string;
+                                            /** @description The role; empty when TMDB has none */
+                                            character: string;
+                                            profileUrl: string | null;
+                                        }[];
+                                    };
                                 } | null;
                             };
                         };
@@ -440,6 +455,21 @@ export interface paths {
                                 voteAverage: number;
                                 /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                 logoUrl: string | null;
+                                /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                                credits: {
+                                    directors: string[];
+                                    /** @description Screenplay, Novel and Writer credits */
+                                    writers: string[];
+                                    /** @description Composers */
+                                    music: string[];
+                                    /** @description The top billed actors, in billing order */
+                                    cast: {
+                                        name: string;
+                                        /** @description The role; empty when TMDB has none */
+                                        character: string;
+                                        profileUrl: string | null;
+                                    }[];
+                                };
                             } | null;
                         };
                     };
@@ -582,6 +612,21 @@ export interface paths {
                                     voteAverage: number;
                                     /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                     logoUrl: string | null;
+                                    /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                                    credits: {
+                                        directors: string[];
+                                        /** @description Screenplay, Novel and Writer credits */
+                                        writers: string[];
+                                        /** @description Composers */
+                                        music: string[];
+                                        /** @description The top billed actors, in billing order */
+                                        cast: {
+                                            name: string;
+                                            /** @description The role; empty when TMDB has none */
+                                            character: string;
+                                            profileUrl: string | null;
+                                        }[];
+                                    };
                                 } | null;
                             };
                         };
@@ -773,6 +818,21 @@ export interface paths {
                                 voteAverage: number;
                                 /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                 logoUrl: string | null;
+                                /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                                credits: {
+                                    directors: string[];
+                                    /** @description Screenplay, Novel and Writer credits */
+                                    writers: string[];
+                                    /** @description Composers */
+                                    music: string[];
+                                    /** @description The top billed actors, in billing order */
+                                    cast: {
+                                        name: string;
+                                        /** @description The role; empty when TMDB has none */
+                                        character: string;
+                                        profileUrl: string | null;
+                                    }[];
+                                };
                             } | null;
                         };
                     };
@@ -894,6 +954,21 @@ export interface paths {
                                 voteAverage: number;
                                 /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                 logoUrl: string | null;
+                                /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                                credits: {
+                                    directors: string[];
+                                    /** @description Screenplay, Novel and Writer credits */
+                                    writers: string[];
+                                    /** @description Composers */
+                                    music: string[];
+                                    /** @description The top billed actors, in billing order */
+                                    cast: {
+                                        name: string;
+                                        /** @description The role; empty when TMDB has none */
+                                        character: string;
+                                        profileUrl: string | null;
+                                    }[];
+                                };
                             } | null;
                         };
                     };
@@ -999,6 +1074,21 @@ export interface paths {
                                 voteAverage: number;
                                 /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                 logoUrl: string | null;
+                                /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                                credits: {
+                                    directors: string[];
+                                    /** @description Screenplay, Novel and Writer credits */
+                                    writers: string[];
+                                    /** @description Composers */
+                                    music: string[];
+                                    /** @description The top billed actors, in billing order */
+                                    cast: {
+                                        name: string;
+                                        /** @description The role; empty when TMDB has none */
+                                        character: string;
+                                        profileUrl: string | null;
+                                    }[];
+                                };
                             } | null;
                         };
                     };
@@ -1104,6 +1194,21 @@ export interface paths {
                                 voteAverage: number;
                                 /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                 logoUrl: string | null;
+                                /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                                credits: {
+                                    directors: string[];
+                                    /** @description Screenplay, Novel and Writer credits */
+                                    writers: string[];
+                                    /** @description Composers */
+                                    music: string[];
+                                    /** @description The top billed actors, in billing order */
+                                    cast: {
+                                        name: string;
+                                        /** @description The role; empty when TMDB has none */
+                                        character: string;
+                                        profileUrl: string | null;
+                                    }[];
+                                };
                             } | null;
                         };
                     };
@@ -1241,6 +1346,21 @@ export interface paths {
                                 voteAverage: number;
                                 /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                 logoUrl: string | null;
+                                /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                                credits: {
+                                    directors: string[];
+                                    /** @description Screenplay, Novel and Writer credits */
+                                    writers: string[];
+                                    /** @description Composers */
+                                    music: string[];
+                                    /** @description The top billed actors, in billing order */
+                                    cast: {
+                                        name: string;
+                                        /** @description The role; empty when TMDB has none */
+                                        character: string;
+                                        profileUrl: string | null;
+                                    }[];
+                                };
                             } | null;
                         };
                     };
@@ -1368,6 +1488,21 @@ export interface paths {
                                 voteAverage: number;
                                 /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
                                 logoUrl: string | null;
+                                /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                                credits: {
+                                    directors: string[];
+                                    /** @description Screenplay, Novel and Writer credits */
+                                    writers: string[];
+                                    /** @description Composers */
+                                    music: string[];
+                                    /** @description The top billed actors, in billing order */
+                                    cast: {
+                                        name: string;
+                                        /** @description The role; empty when TMDB has none */
+                                        character: string;
+                                        profileUrl: string | null;
+                                    }[];
+                                };
                             } | null;
                             approvals: number;
                             members: number;

@@ -18,6 +18,7 @@ const movie = (id: number) => ({
   posterUrl: null,
   voteAverage: 7.25,
   logoUrl: null as string | null,
+  credits: { directors: [] as string[], writers: [] as string[], music: [] as string[], cast: [] as Array<{ name: string; character: string; profileUrl: string | null }> },
 });
 
 const member = { id: 'm1', nickname: 'Rudy', language: 'en-US', isHost: true };
@@ -183,6 +184,31 @@ describe('voting', () => {
     const main = document.querySelector('main')!;
     await waitFor(() => expect(main.style.getPropertyValue('--accent')).toBe('#ff8800'));
     expect(main.style.getPropertyValue('--ink')).toBe('#ffc488');
+  });
+
+  it("shows the movie's cast and crew", async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    const credits = {
+      directors: ['Greta Gerwig'],
+      writers: ['Greta Gerwig', 'Noah Baumbach'],
+      music: [],
+      cast: [{ name: 'Margot Robbie', character: 'Barbie', profileUrl: 'https://image.tmdb.org/margot.jpg' }],
+    };
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView(),
+      'GET /sessions/{code}/current': () => ({ status: 'movie', movie: { ...movie(1), credits } }),
+    });
+    open('/ABCD');
+
+    await screen.findByRole('heading', { name: 'Movie 1' });
+    expect(screen.getByText('Director').nextElementSibling?.textContent).toBe('Greta Gerwig');
+    expect(screen.getByText('Writer').nextElementSibling?.textContent).toBe('Greta Gerwig, Noah Baumbach');
+    expect(screen.queryByText('Music')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Cast' })).toBeTruthy();
+    const actor = screen.getByText('Margot Robbie').closest('li')!;
+    expect(actor.textContent).toContain('Barbie');
+    expect(actor.querySelector('img')?.getAttribute('src')).toBe('https://image.tmdb.org/margot.jpg');
   });
 
   it('asks before leaving and only leaves once confirmed', async () => {

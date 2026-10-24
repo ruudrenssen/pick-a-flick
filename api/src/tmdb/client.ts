@@ -10,6 +10,12 @@ const TMDB_MAX_PAGE = 500;
 const IMAGE_BASE = 'https://image.tmdb.org/t/p/w780';
 // Logos show at most about 18rem wide, so w500 is sharp on 3x screens.
 const LOGO_BASE = 'https://image.tmdb.org/t/p/w500';
+// Cast portraits show small, so w185 is plenty.
+const PROFILE_BASE = 'https://image.tmdb.org/t/p/w185';
+/** The top billed actors; the rest of a cast list is extras. */
+export const CAST_SIZE = 12;
+const WRITER_JOBS = ['Screenplay', 'Novel', 'Writer'];
+const MUSIC_JOBS = ['Original Music Composer', 'Music', 'Composer'];
 
 export interface MovieBatch {
   movies: Movie[];
@@ -53,10 +59,28 @@ export interface MovieImage {
   voteCount: number;
 }
 
+export interface CastMember {
+  name: string;
+  character: string;
+  profileUrl: string | null;
+}
+
+/** Who made the movie. Each crew list holds names in TMDB's order, without duplicates. */
+export interface Credits {
+  directors: string[];
+  /** Screenplay, Novel and Writer credits. */
+  writers: string[];
+  /** Composers. */
+  music: string[];
+  /** The top billed actors, in billing order. */
+  cast: CastMember[];
+}
+
 /** A movie in one language, with its images in that language, English and without text. */
 export interface MovieDetails extends MovieTranslation {
   posters: MovieImage[];
   logos: MovieImage[];
+  credits: Credits;
 }
 
 export interface Certification {
@@ -75,7 +99,7 @@ export interface MovieSource {
   languages(): Promise<Language[]>;
   /**
    * A movie's title and overview in one language, plus its posters and logos
-   * in that language, in English and without text.
+   * in that language, in English and without text, and its cast and crew.
    */
   details(movieId: number, language: string): Promise<MovieDetails>;
   /** TMDB's movie certifications per country, in `order`. */
@@ -189,9 +213,10 @@ export class TmdbClient implements MovieSource {
       title?: string;
       overview?: string;
       images?: { posters?: Image[]; logos?: Image[] };
+      credits?: TmdbCredits;
     }>(`/movie/${movieId}`, {
       language,
-      append_to_response: 'images',
+      append_to_response: 'images,credits',
       // Without this TMDB only appends images in `language` itself.
       include_image_language: [...new Set([language.split('-')[0], 'en', 'null'])].join(','),
     });
@@ -207,6 +232,7 @@ export class TmdbClient implements MovieSource {
       overview: data.overview ?? '',
       posters: toImages(data.images?.posters, IMAGE_BASE),
       logos: toImages(data.images?.logos, LOGO_BASE),
+      credits: toCredits(data.credits),
     };
   }
 
@@ -242,6 +268,30 @@ export class TmdbClient implements MovieSource {
     }
     return (await response.json()) as T;
   }
+}
+
+interface TmdbCredits {
+  cast?: Array<{ name: string; character?: string; profile_path: string | null; order: number }>;
+  crew?: Array<{ name: string; job: string }>;
+}
+
+export function toCredits(credits: TmdbCredits | undefined): Credits {
+  const crew = (jobs: string[]) => [
+    ...new Set((credits?.crew ?? []).filter((c) => jobs.includes(c.job)).map((c) => c.name)),
+  ];
+  return {
+    directors: crew(['Director']),
+    writers: crew(WRITER_JOBS),
+    music: crew(MUSIC_JOBS),
+    cast: [...(credits?.cast ?? [])]
+      .sort((a, b) => a.order - b.order)
+      .slice(0, CAST_SIZE)
+      .map((c) => ({
+        name: c.name,
+        character: c.character ?? '',
+        profileUrl: c.profile_path ? `${PROFILE_BASE}${c.profile_path}` : null,
+      })),
+  };
 }
 
 function discoverParams(settings: Settings, page: number): Record<string, string> {

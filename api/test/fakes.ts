@@ -1,5 +1,5 @@
 import type { Movie, Settings } from '../src/domain/session.js';
-import { BATCH_SIZE, type MovieBatch, type MovieDetails, type MovieImage, type MovieSource } from '../src/tmdb/client.js';
+import { BATCH_SIZE, type Credits, type MovieBatch, type MovieDetails, type MovieImage, type MovieSource } from '../src/tmdb/client.js';
 
 export function movie(id: number): Movie {
   return { id, title: `Movie ${id}`, overview: '', releaseDate: null, posterUrl: null, voteAverage: 7 };
@@ -32,6 +32,7 @@ export class FakeMovieSource implements MovieSource {
 
   translations = new Map<string, { title: string; overview: string }>();
   images = new Map<number, Pick<MovieDetails, 'posters' | 'logos'>>();
+  credits = new Map<number, Credits>();
   detailCalls: string[] = [];
 
   async details(movieId: number, language: string): Promise<MovieDetails> {
@@ -45,6 +46,7 @@ export class FakeMovieSource implements MovieSource {
       ...(this.translations.get(`${movieId}:${language}`) ?? { title: '', overview: '' }),
       posters: shown(images.posters),
       logos: shown(images.logos),
+      credits: this.credits.get(movieId) ?? { directors: [], writers: [], music: [], cast: [] },
     };
   }
 

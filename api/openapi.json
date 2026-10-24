@@ -453,7 +453,8 @@
                             "releaseDate",
                             "posterUrl",
                             "voteAverage",
-                            "logoUrl"
+                            "logoUrl",
+                            "credits"
                           ],
                           "properties": {
                             "id": {
@@ -481,6 +482,63 @@
                               "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                               "type": "string",
                               "nullable": true
+                            },
+                            "credits": {
+                              "type": "object",
+                              "required": [
+                                "directors",
+                                "writers",
+                                "music",
+                                "cast"
+                              ],
+                              "properties": {
+                                "directors": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "writers": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "description": "Screenplay, Novel and Writer credits"
+                                },
+                                "music": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "description": "Composers"
+                                },
+                                "cast": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "required": [
+                                      "name",
+                                      "character",
+                                      "profileUrl"
+                                    ],
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "character": {
+                                        "type": "string",
+                                        "description": "The role; empty when TMDB has none"
+                                      },
+                                      "profileUrl": {
+                                        "type": "string",
+                                        "nullable": true
+                                      }
+                                    }
+                                  },
+                                  "description": "The top billed actors, in billing order"
+                                }
+                              },
+                              "description": "Cast and crew. All lists are empty when TMDB could not be reached."
                             }
                           },
                           "nullable": true
@@ -741,7 +799,8 @@
                         "releaseDate",
                         "posterUrl",
                         "voteAverage",
-                        "logoUrl"
+                        "logoUrl",
+                        "credits"
                       ],
                       "properties": {
                         "id": {
@@ -769,6 +828,63 @@
                           "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                           "type": "string",
                           "nullable": true
+                        },
+                        "credits": {
+                          "type": "object",
+                          "required": [
+                            "directors",
+                            "writers",
+                            "music",
+                            "cast"
+                          ],
+                          "properties": {
+                            "directors": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "writers": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Screenplay, Novel and Writer credits"
+                            },
+                            "music": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Composers"
+                            },
+                            "cast": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "name",
+                                  "character",
+                                  "profileUrl"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "character": {
+                                    "type": "string",
+                                    "description": "The role; empty when TMDB has none"
+                                  },
+                                  "profileUrl": {
+                                    "type": "string",
+                                    "nullable": true
+                                  }
+                                }
+                              },
+                              "description": "The top billed actors, in billing order"
+                            }
+                          },
+                          "description": "Cast and crew. All lists are empty when TMDB could not be reached."
                         }
                       },
                       "nullable": true
@@ -1040,7 +1156,8 @@
                             "releaseDate",
                             "posterUrl",
                             "voteAverage",
-                            "logoUrl"
+                            "logoUrl",
+                            "credits"
                           ],
                           "properties": {
                             "id": {
@@ -1068,6 +1185,63 @@
                               "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                               "type": "string",
                               "nullable": true
+                            },
+                            "credits": {
+                              "type": "object",
+                              "required": [
+                                "directors",
+                                "writers",
+                                "music",
+                                "cast"
+                              ],
+                              "properties": {
+                                "directors": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "writers": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "description": "Screenplay, Novel and Writer credits"
+                                },
+                                "music": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "description": "Composers"
+                                },
+                                "cast": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "required": [
+                                      "name",
+                                      "character",
+                                      "profileUrl"
+                                    ],
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "character": {
+                                        "type": "string",
+                                        "description": "The role; empty when TMDB has none"
+                                      },
+                                      "profileUrl": {
+                                        "type": "string",
+                                        "nullable": true
+                                      }
+                                    }
+                                  },
+                                  "description": "The top billed actors, in billing order"
+                                }
+                              },
+                              "description": "Cast and crew. All lists are empty when TMDB could not be reached."
                             }
                           },
                           "nullable": true
@@ -1329,7 +1503,8 @@
                         "releaseDate",
                         "posterUrl",
                         "voteAverage",
-                        "logoUrl"
+                        "logoUrl",
+                        "credits"
                       ],
                       "properties": {
                         "id": {
@@ -1357,6 +1532,63 @@
                           "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                           "type": "string",
                           "nullable": true
+                        },
+                        "credits": {
+                          "type": "object",
+                          "required": [
+                            "directors",
+                            "writers",
+                            "music",
+                            "cast"
+                          ],
+                          "properties": {
+                            "directors": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "writers": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Screenplay, Novel and Writer credits"
+                            },
+                            "music": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Composers"
+                            },
+                            "cast": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "name",
+                                  "character",
+                                  "profileUrl"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "character": {
+                                    "type": "string",
+                                    "description": "The role; empty when TMDB has none"
+                                  },
+                                  "profileUrl": {
+                                    "type": "string",
+                                    "nullable": true
+                                  }
+                                }
+                              },
+                              "description": "The top billed actors, in billing order"
+                            }
+                          },
+                          "description": "Cast and crew. All lists are empty when TMDB could not be reached."
                         }
                       },
                       "nullable": true
@@ -1668,7 +1900,8 @@
                         "releaseDate",
                         "posterUrl",
                         "voteAverage",
-                        "logoUrl"
+                        "logoUrl",
+                        "credits"
                       ],
                       "properties": {
                         "id": {
@@ -1696,6 +1929,63 @@
                           "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                           "type": "string",
                           "nullable": true
+                        },
+                        "credits": {
+                          "type": "object",
+                          "required": [
+                            "directors",
+                            "writers",
+                            "music",
+                            "cast"
+                          ],
+                          "properties": {
+                            "directors": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "writers": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Screenplay, Novel and Writer credits"
+                            },
+                            "music": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Composers"
+                            },
+                            "cast": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "name",
+                                  "character",
+                                  "profileUrl"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "character": {
+                                    "type": "string",
+                                    "description": "The role; empty when TMDB has none"
+                                  },
+                                  "profileUrl": {
+                                    "type": "string",
+                                    "nullable": true
+                                  }
+                                }
+                              },
+                              "description": "The top billed actors, in billing order"
+                            }
+                          },
+                          "description": "Cast and crew. All lists are empty when TMDB could not be reached."
                         }
                       },
                       "nullable": true
@@ -1871,7 +2161,8 @@
                         "releaseDate",
                         "posterUrl",
                         "voteAverage",
-                        "logoUrl"
+                        "logoUrl",
+                        "credits"
                       ],
                       "properties": {
                         "id": {
@@ -1899,6 +2190,63 @@
                           "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                           "type": "string",
                           "nullable": true
+                        },
+                        "credits": {
+                          "type": "object",
+                          "required": [
+                            "directors",
+                            "writers",
+                            "music",
+                            "cast"
+                          ],
+                          "properties": {
+                            "directors": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "writers": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Screenplay, Novel and Writer credits"
+                            },
+                            "music": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Composers"
+                            },
+                            "cast": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "name",
+                                  "character",
+                                  "profileUrl"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "character": {
+                                    "type": "string",
+                                    "description": "The role; empty when TMDB has none"
+                                  },
+                                  "profileUrl": {
+                                    "type": "string",
+                                    "nullable": true
+                                  }
+                                }
+                              },
+                              "description": "The top billed actors, in billing order"
+                            }
+                          },
+                          "description": "Cast and crew. All lists are empty when TMDB could not be reached."
                         }
                       },
                       "nullable": true
@@ -2089,7 +2437,8 @@
                         "releaseDate",
                         "posterUrl",
                         "voteAverage",
-                        "logoUrl"
+                        "logoUrl",
+                        "credits"
                       ],
                       "properties": {
                         "id": {
@@ -2117,6 +2466,63 @@
                           "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                           "type": "string",
                           "nullable": true
+                        },
+                        "credits": {
+                          "type": "object",
+                          "required": [
+                            "directors",
+                            "writers",
+                            "music",
+                            "cast"
+                          ],
+                          "properties": {
+                            "directors": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "writers": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Screenplay, Novel and Writer credits"
+                            },
+                            "music": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Composers"
+                            },
+                            "cast": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "name",
+                                  "character",
+                                  "profileUrl"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "character": {
+                                    "type": "string",
+                                    "description": "The role; empty when TMDB has none"
+                                  },
+                                  "profileUrl": {
+                                    "type": "string",
+                                    "nullable": true
+                                  }
+                                }
+                              },
+                              "description": "The top billed actors, in billing order"
+                            }
+                          },
+                          "description": "Cast and crew. All lists are empty when TMDB could not be reached."
                         }
                       },
                       "nullable": true
@@ -2376,7 +2782,8 @@
                         "releaseDate",
                         "posterUrl",
                         "voteAverage",
-                        "logoUrl"
+                        "logoUrl",
+                        "credits"
                       ],
                       "properties": {
                         "id": {
@@ -2404,6 +2811,63 @@
                           "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                           "type": "string",
                           "nullable": true
+                        },
+                        "credits": {
+                          "type": "object",
+                          "required": [
+                            "directors",
+                            "writers",
+                            "music",
+                            "cast"
+                          ],
+                          "properties": {
+                            "directors": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "writers": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Screenplay, Novel and Writer credits"
+                            },
+                            "music": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Composers"
+                            },
+                            "cast": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "name",
+                                  "character",
+                                  "profileUrl"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "character": {
+                                    "type": "string",
+                                    "description": "The role; empty when TMDB has none"
+                                  },
+                                  "profileUrl": {
+                                    "type": "string",
+                                    "nullable": true
+                                  }
+                                }
+                              },
+                              "description": "The top billed actors, in billing order"
+                            }
+                          },
+                          "description": "Cast and crew. All lists are empty when TMDB could not be reached."
                         }
                       },
                       "nullable": true
@@ -2595,7 +3059,8 @@
                         "releaseDate",
                         "posterUrl",
                         "voteAverage",
-                        "logoUrl"
+                        "logoUrl",
+                        "credits"
                       ],
                       "properties": {
                         "id": {
@@ -2623,6 +3088,63 @@
                           "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                           "type": "string",
                           "nullable": true
+                        },
+                        "credits": {
+                          "type": "object",
+                          "required": [
+                            "directors",
+                            "writers",
+                            "music",
+                            "cast"
+                          ],
+                          "properties": {
+                            "directors": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "writers": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Screenplay, Novel and Writer credits"
+                            },
+                            "music": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Composers"
+                            },
+                            "cast": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "name",
+                                  "character",
+                                  "profileUrl"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "character": {
+                                    "type": "string",
+                                    "description": "The role; empty when TMDB has none"
+                                  },
+                                  "profileUrl": {
+                                    "type": "string",
+                                    "nullable": true
+                                  }
+                                }
+                              },
+                              "description": "The top billed actors, in billing order"
+                            }
+                          },
+                          "description": "Cast and crew. All lists are empty when TMDB could not be reached."
                         }
                       },
                       "nullable": true
