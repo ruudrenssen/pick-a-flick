@@ -156,9 +156,7 @@ fieldset {
   text-align: left;
 }
 
-label select {
-  margin-inline: -.825ch -.725ch;
-}
+
 
 legend {
   display: contents;

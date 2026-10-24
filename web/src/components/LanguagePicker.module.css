@@ -4,5 +4,6 @@
 
     select {
         font-size: var(--size-s1);
+        color: var(--muted);
     }
 }
