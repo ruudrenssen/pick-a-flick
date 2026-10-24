@@ -2,6 +2,8 @@ import { Show, type Accessor } from 'solid-js';
 import { t } from '../i18n';
 import { Member, SessionView } from '../api/client';
 import { MemberList } from './MemberList';
+import { Title } from './Title';
+import { TITLES } from '../assets/titles';
 
 /** The lobby: share the invite, or start voting when this Member is the Host. */
 export function Lobby(props: {
@@ -16,7 +18,11 @@ export function Lobby(props: {
 }) {
     return (
         <>
+
+
             <MemberList members={() => props.members()} you={() => props.you()} />
+
+            <Title text={t('join.title')} art={TITLES.join} />
 
             <div>
                 <span>{t('session.code')}</span>

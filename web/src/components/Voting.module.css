@@ -9,5 +9,5 @@
     --progress: attr(data-progress type(<percentage>));
     width: attr(data-progress type(<percentage>));
     height: 2px;
-    background-color: red;
+    background-color: var(--accent);
 }
