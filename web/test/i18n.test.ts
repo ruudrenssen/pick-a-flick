@@ -44,13 +44,13 @@ describe('t', () => {
   it('uses the chosen language once its file has loaded', async () => {
     setLanguage('nl-NL');
     expect(language()).toBe('nl-NL');
-    await waitFor(() => expect(t('home.create')).toBe('Nieuwe sessie aanmaken'));
+    await waitFor(() => expect(t('home.create')).toBe('Nieuwe sessie'));
   });
 
   it("follows the API's fallback chain to a related language", async () => {
     setFallbackChains({ fy: ['nl', 'en-US'] });
     setLanguage('fy');
-    await waitFor(() => expect(t('home.create')).toBe('Nieuwe sessie aanmaken'));
+    await waitFor(() => expect(t('home.create')).toBe('Nieuwe sessie'));
   });
 
   it('falls back to English when no language in the chain has the label', () => {

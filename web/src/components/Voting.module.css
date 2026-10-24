@@ -1,0 +1,13 @@
+.progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+.progress-bar {
+    --progress: attr(data-progress type(<percentage>));
+    width: attr(data-progress type(<percentage>));
+    height: 2px;
+    background-color: red;
+}

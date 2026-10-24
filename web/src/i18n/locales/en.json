@@ -6,6 +6,8 @@
   "common.backHome": "Go to homepage",
   "language.label": "Language",
   "home.create": "Create a session",
+  "home.create.description": "Or create a session and invite family and friends!",
+  "home.create.cta": "Create a session",
   "home.join.title": "Join a session",
   "home.join.code": "Code",
   "home.join.submit": "Join",

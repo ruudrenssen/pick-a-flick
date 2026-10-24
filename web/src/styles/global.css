@@ -16,6 +16,7 @@
 
 html,
 body {
+  position: relative;
   display: grid;
   color-scheme: dark;
   height: 100%;

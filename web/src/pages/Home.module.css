@@ -11,4 +11,12 @@
 
 .join-with-code {
     place-self: center;
+    margin-block: 4lh;
+}
+
+.create-description {
+    text-align: center;
+    padding: 1ex;
+    font-weight: 200;
+    font-size: var(--size-s1);
 }

@@ -24,9 +24,12 @@ export function Home() {
         <JoinForm onJoin={(code) => navigate(`/${code}`)} />
       </div>
 
-      <p>
-        <A href="/create" tabIndex={0}>{t('home.create')}</A>
-      </p>
+      <div class={styles['create']}>
+        <div class={styles['create-description']}>
+          {t('home.create.description')}
+        </div>
+        <A href="/create" tabIndex={0}>{t('home.create.cta')}</A>
+      </div>
     </main>
   );
 }

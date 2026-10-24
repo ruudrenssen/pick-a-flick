@@ -1,3 +1,28 @@
 .join-form {
+    display: grid;
     max-width: 280px;
+    gap: 1ex;
+
+    .join-form-label-container {
+        padding-inline: 12.5%;
+        display: flex;
+        flex-flow: column;
+        align-items: center;
+
+        &:has(> :focus-visible) {
+            outline: none;
+        }
+    }
+
+    .join-form-label {
+        text-transform: uppercase;
+    }
+
+    .join-form-input {
+        font-family: var(--font-mono);
+        text-align: left;
+        width: 6ch;
+        font-size: var(--size-l3);
+        padding-inline: 1ch;
+    }
 }

@@ -17,14 +17,16 @@ export function JoinForm(props: {
                 props.onJoin(code().toUpperCase());
             }}
         >
-            <label>
-                {t('home.join.code')}{' '}
+            <label class={styles['join-form-label-container']}>
+                <span class={styles['join-form-label']}>{t('home.join.code')}</span>
                 <input
+                    class={styles['join-form-input']}
                     value={code()}
                     onInput={(e) => setCode(e.currentTarget.value.trim())}
                     required
                     pattern="[A-Za-z]{4}"
                     maxLength={4}
+                    size="4"
                     autocapitalize="characters"
                     autocomplete="off"
                     placeholder='____'
