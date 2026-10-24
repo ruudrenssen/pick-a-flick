@@ -232,7 +232,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 24,
-                    "example": "Rudy"
+                    "example": "Batman"
                   },
                   "language": {
                     "type": "string",
@@ -470,6 +470,7 @@
                               "nullable": true
                             },
                             "posterUrl": {
+                              "description": "The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork.",
                               "type": "string",
                               "nullable": true
                             },
@@ -477,7 +478,7 @@
                               "type": "number"
                             },
                             "logoUrl": {
-                              "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                              "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                               "type": "string",
                               "nullable": true
                             }
@@ -757,6 +758,7 @@
                           "nullable": true
                         },
                         "posterUrl": {
+                          "description": "The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork.",
                           "type": "string",
                           "nullable": true
                         },
@@ -764,7 +766,7 @@
                           "type": "number"
                         },
                         "logoUrl": {
-                          "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                          "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                           "type": "string",
                           "nullable": true
                         }
@@ -844,7 +846,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 24,
-                    "example": "Rudy"
+                    "example": "Batman"
                   },
                   "language": {
                     "type": "string",
@@ -1055,6 +1057,7 @@
                               "nullable": true
                             },
                             "posterUrl": {
+                              "description": "The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork.",
                               "type": "string",
                               "nullable": true
                             },
@@ -1062,7 +1065,7 @@
                               "type": "number"
                             },
                             "logoUrl": {
-                              "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                              "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                               "type": "string",
                               "nullable": true
                             }
@@ -1343,6 +1346,7 @@
                           "nullable": true
                         },
                         "posterUrl": {
+                          "description": "The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork.",
                           "type": "string",
                           "nullable": true
                         },
@@ -1350,7 +1354,7 @@
                           "type": "number"
                         },
                         "logoUrl": {
-                          "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                          "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                           "type": "string",
                           "nullable": true
                         }
@@ -1681,6 +1685,7 @@
                           "nullable": true
                         },
                         "posterUrl": {
+                          "description": "The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork.",
                           "type": "string",
                           "nullable": true
                         },
@@ -1688,7 +1693,7 @@
                           "type": "number"
                         },
                         "logoUrl": {
-                          "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                          "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                           "type": "string",
                           "nullable": true
                         }
@@ -1883,6 +1888,7 @@
                           "nullable": true
                         },
                         "posterUrl": {
+                          "description": "The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork.",
                           "type": "string",
                           "nullable": true
                         },
@@ -1890,7 +1896,7 @@
                           "type": "number"
                         },
                         "logoUrl": {
-                          "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                          "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                           "type": "string",
                           "nullable": true
                         }
@@ -2100,6 +2106,7 @@
                           "nullable": true
                         },
                         "posterUrl": {
+                          "description": "The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork.",
                           "type": "string",
                           "nullable": true
                         },
@@ -2107,7 +2114,7 @@
                           "type": "number"
                         },
                         "logoUrl": {
-                          "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                          "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                           "type": "string",
                           "nullable": true
                         }
@@ -2386,6 +2393,7 @@
                           "nullable": true
                         },
                         "posterUrl": {
+                          "description": "The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork.",
                           "type": "string",
                           "nullable": true
                         },
@@ -2393,7 +2401,7 @@
                           "type": "number"
                         },
                         "logoUrl": {
-                          "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                          "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                           "type": "string",
                           "nullable": true
                         }
@@ -2604,6 +2612,7 @@
                           "nullable": true
                         },
                         "posterUrl": {
+                          "description": "The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork.",
                           "type": "string",
                           "nullable": true
                         },
@@ -2611,7 +2620,7 @@
                           "type": "number"
                         },
                         "logoUrl": {
-                          "description": "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+                          "description": "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
                           "type": "string",
                           "nullable": true
                         }

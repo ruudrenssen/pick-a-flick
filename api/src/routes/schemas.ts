@@ -39,10 +39,12 @@ export const Movie = Type.Object({
   title: Type.String(),
   overview: Type.String(),
   releaseDate: Type.Union([Type.String(), Type.Null()]),
-  posterUrl: Type.Union([Type.String(), Type.Null()]),
+  posterUrl: Type.Union([Type.String(), Type.Null()], {
+    description: "The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork.",
+  }),
   voteAverage: Type.Number(),
   logoUrl: Type.Union([Type.String(), Type.Null()], {
-    description: "The movie's logo in your language, or a logo without text. Vote and Match take their colours from it.",
+    description: "The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it.",
   }),
 });
 
