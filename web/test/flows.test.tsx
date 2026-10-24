@@ -47,7 +47,7 @@ describe('home', () => {
     expect(document.body.dataset.theme).toBe('home');
     expect(screen.getByRole('link', { name: 'Create a session' }).getAttribute('href')).toBe('/create');
 
-    await userEvent.type(screen.getByLabelText('Session code'), 'abcd');
+    await userEvent.type(screen.getByLabelText('Code'), 'abcd');
     fakeApi({
       'GET /catalog/languages': () => languages,
       'POST /sessions/{code}/members': () => new Response('{}', { status: 404 }),

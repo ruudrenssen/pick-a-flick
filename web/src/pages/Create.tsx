@@ -67,7 +67,7 @@ export function Create() {
           <p>
             <label>
               {t('create.nickname')}{' '}
-              <input value={nickname()} onInput={(e) => setNickname(e.currentTarget.value)} required maxLength={24} placeholder={t('create.nicknameDefault')} />
+              <input name='name' value={nickname()} onInput={(e) => setNickname(e.currentTarget.value)} required maxLength={24} placeholder={t('create.nicknameDefault')} />
             </label>
           </p>
 

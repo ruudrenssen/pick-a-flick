@@ -22,7 +22,7 @@
    --radius-control: var(--size-base);
    --pad-card: var(--size-s5);
    --radius-card: calc(var(--radius-control) + var(--pad-card));
-   --pad-screen: var(--size-s4);
+   --pad-screen: var(--size-s1);
    --radius-screen: calc(var(--radius-card) + var(--pad-screen));
    --radius-thumb: var(--size-s4);
    --pad-toggle: var(--size-s5);

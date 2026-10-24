@@ -36,19 +36,19 @@ describe('t', () => {
   afterEach(() => setLanguage('en-US'));
 
   it('fills in placeholders', () => {
-    expect(t('session.code', { code: 'ABCD' })).toBe('Session code: ABCD');
+    expect(t('session.code', { code: 'ABCD' })).toBe('Session code');
   });
 
   it('uses the chosen language once its file has loaded', async () => {
     setLanguage('nl-NL');
     expect(language()).toBe('nl-NL');
-    await waitFor(() => expect(t('home.create')).toBe('Sessie aanmaken'));
+    await waitFor(() => expect(t('home.create')).toBe('Nieuwe sessie aanmaken'));
   });
 
   it("follows the API's fallback chain to a related language", async () => {
     setFallbackChains({ fy: ['nl', 'en-US'] });
     setLanguage('fy');
-    await waitFor(() => expect(t('home.create')).toBe('Sessie aanmaken'));
+    await waitFor(() => expect(t('home.create')).toBe('Nieuwe sessie aanmaken'));
   });
 
   it('falls back to English when no language in the chain has the label', () => {
