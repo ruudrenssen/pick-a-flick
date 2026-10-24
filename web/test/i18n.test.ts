@@ -36,7 +36,9 @@ describe('t', () => {
   afterEach(() => setLanguage('en-US'));
 
   it('fills in placeholders', () => {
-    expect(t('session.code', { code: 'ABCD' })).toBe('Session code');
+    expect(t('join.notFound', { code: 'ABCD' })).toBe(
+      'There is no session with code ABCD. It may have expired.',
+    );
   });
 
   it('uses the chosen language once its file has loaded', async () => {

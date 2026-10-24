@@ -76,8 +76,9 @@ describe('create', () => {
     });
     open('/create');
 
-    await userEvent.type(screen.getByLabelText('Your name'), 'Rudy');
-    await userEvent.click(await screen.findByLabelText('Netflix'));
+    // The form shows once the regions and services have loaded.
+    await userEvent.type(await screen.findByLabelText('Your name'), 'Rudy');
+    await userEvent.click(screen.getByLabelText('Netflix'));
     await userEvent.click(screen.getByLabelText('Yes'));
     await userEvent.click(screen.getByRole('button', { name: 'Create session' }));
 
