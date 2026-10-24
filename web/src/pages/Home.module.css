@@ -1,0 +1,22 @@
+.home {
+    display: grid;
+}
+
+.home-header {
+    display: grid;
+    grid-auto-rows: min-content;
+    gap: 1ex;
+    text-align: center;
+}
+
+.join-with-code {
+    place-self: center;
+    margin-block: 4lh;
+}
+
+.create-description {
+    text-align: center;
+    padding: 1ex;
+    font-weight: 200;
+    font-size: var(--size-s1);
+}

@@ -1,6 +1,7 @@
 import { waitFor } from '@solidjs/testing-library';
 import { afterEach, describe, expect, it } from 'vitest';
-import { language, normalizeLanguage, setFallbackChains, setLanguage, t } from '../src/i18n';
+import { languageOptions, language, normalizeLanguage, setFallbackChains, setLanguage, t } from '../src/i18n';
+import { languages } from './fakeApi';
 
 describe('normalizeLanguage', () => {
   it('turns browser codes into TMDB codes', () => {
@@ -12,23 +13,44 @@ describe('normalizeLanguage', () => {
   });
 });
 
+describe('languageOptions', () => {
+  it('offers one option per language, preferring the bare base code', () => {
+    expect(languageOptions(languages, 'en-US').map((l) => l.code)).toEqual(['en', 'nl']);
+  });
+
+  it('keeps the selected region when it is a listed variant', () => {
+    expect(languageOptions(languages, 'nl-NL').map((l) => l.code)).toEqual(['en', 'nl-NL']);
+  });
+
+  it('skips languages without labels', () => {
+    const all = [
+      ...languages,
+      { code: 'de', englishName: 'German', nativeName: 'Deutsch', fallbacks: ['en-US'] },
+      { code: 'de-DE', englishName: 'German', nativeName: 'Deutsch', fallbacks: ['de', 'en-US'] },
+    ];
+    expect(languageOptions(all, 'en-US').map((l) => l.code)).toEqual(['en', 'nl']);
+  });
+});
+
 describe('t', () => {
   afterEach(() => setLanguage('en-US'));
 
   it('fills in placeholders', () => {
-    expect(t('session.code', { code: 'ABCD' })).toBe('Session code: ABCD');
+    expect(t('join.notFound', { code: 'ABCD' })).toBe(
+      'There is no session with code ABCD. It may have expired.',
+    );
   });
 
   it('uses the chosen language once its file has loaded', async () => {
     setLanguage('nl-NL');
     expect(language()).toBe('nl-NL');
-    await waitFor(() => expect(t('home.create')).toBe('Sessie aanmaken'));
+    await waitFor(() => expect(t('home.create')).toBe('Nieuwe sessie'));
   });
 
   it("follows the API's fallback chain to a related language", async () => {
     setFallbackChains({ fy: ['nl', 'en-US'] });
     setLanguage('fy');
-    await waitFor(() => expect(t('home.create')).toBe('Sessie aanmaken'));
+    await waitFor(() => expect(t('home.create')).toBe('Nieuwe sessie'));
   });
 
   it('falls back to English when no language in the chain has the label', () => {

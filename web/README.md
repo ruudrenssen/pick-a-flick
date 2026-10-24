@@ -43,7 +43,7 @@ Member tokens are stored per session code in `localStorage`, so a refresh rejoin
 
 ## Translations
 
-App labels live in `src/i18n/locales/`. `en.json` is the source of truth and holds every key. To add a language, add a file named by its code (`de.json`, or `pt-BR.json` for a regional variant) with any subset of the keys. Missing keys fall back along the chain from `GET /catalog/languages` (for example `pt-BR` → `pt` → English). The language picker offers every TMDB language; the chosen language also sets the movie language through the API.
+App labels live in `src/i18n/locales/`. `en.json` is the source of truth and holds every key. To add a language, add a file named by its code (`de.json`, or `pt-BR.json` for a regional variant) with any subset of the keys. Missing keys fall back along the chain from `GET /catalog/languages` (for example `pt-BR` → `pt` → English). The language picker offers only the languages that have labels in `src/i18n/locales`; the chosen language also sets the movie language through the API.
 
 ## Configuration
 

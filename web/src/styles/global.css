@@ -1,79 +1,149 @@
 /* The global stylesheet. It styles the app's semantic HTML directly; the only
    class is .primary, for a main action that isn't a form's submit button. */
 
-*, *::before, *::after { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+::placeholder {
+  color: currentColor;
+  opacity: .35;
+}
+
+html,
+body {
+  position: relative;
+  display: grid;
+  color-scheme: dark;
+  height: 100%;
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+}
 
 body {
   margin: 0;
-  min-height: 100dvh;
-  padding: max(var(--pad-screen), env(safe-area-inset-top)) var(--pad-screen)
-    max(var(--pad-screen), env(safe-area-inset-bottom));
+  padding: max(var(--pad-screen), env(safe-area-inset-top)) var(--pad-screen) max(var(--pad-screen), env(safe-area-inset-bottom));
   background: var(--page);
   color: var(--ink);
   font: 400 var(--size-base)/1.4 var(--font-ui);
 }
 
 #root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--size-s2);
-  max-width: 26rem;
-  max-height: 39rem;
-  height: 100%;
+  display: grid;
+  grid-template-rows: min-content 1fr;
   margin-inline: auto;
+  overflow: hidden;
+  width: 100%;
+  text-align: -webkit-center;
 }
 
-header { display: flex; justify-content: center; }
 
 main {
   position: relative;
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: var(--size-s2);
+  display: grid;
+  grid-template-rows: 1fr min-content;
+  justify-content: flex-start;
   padding: var(--pad-card);
   border-radius: var(--radius-card);
+  overflow: auto;
+  width: 100%;
+  scrollbar-width: none;
+  text-align: left;
+
   /* Repeated here so colours the screen sets on itself (Vote and Match) reach its text. */
   color: var(--ink);
+
   /* The artwork fills the top of the screen and fades into the controls. */
-  background:
-    linear-gradient(to bottom, transparent 35%, var(--screen) 80%),
-    var(--art) top / 100% auto no-repeat,
-    var(--screen);
+  background: linear-gradient(to bottom, transparent 35%, var(--screen) 100%), var(--art) center, var(--screen);
+  background-size: cover;
   box-shadow: var(--shadow-card);
+
+  @media (orientation: landscape) {
+    max-width: 66dvh;
+  }
 }
 
-form, section, article, [role='alert'] { display: flex; flex-direction: column; gap: var(--size-s2); }
+form,
+section,
+article,
+[role='alert'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-card);
+}
 
-h1, h2, p, ul { margin: 0; }
-h1 { font-size: var(--size-l3); line-height: 1.1; text-align: center; }
-h2 { font-size: var(--size-l1); line-height: 1.2; }
-ul { list-style: none; }
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--size-l3);
+  line-height: 1.1;
+  text-align: center;
+}
+
+h2 {
+  font-size: var(--size-l1);
+  line-height: 1.2;
+}
+
+ul {
+  list-style: none;
+}
 
 /* Text lines up with the text inside the field cards. */
-main :is(h1, h2, ul), main p:not(:has(> button, > a, > label)), [role='alert'] > p { padding-inline: var(--size-s1); }
+main :is(h1, h2, ul),
+main p:not(:has(> button, > a, > label)),
+[role='alert']>p {
+  padding-inline: var(--size-s1);
+}
 
 /* A row of buttons, such as Decline and Approve, shares the width. */
-main p:has(> button) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-s2); }
-main p:has(> button) > button { flex: 1; }
+main p:has(> button) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-s2);
+}
 
-img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-control); }
-h1 img { width: min(80%, 18rem); margin-inline: auto; border-radius: 0; }
+main p:has(> button)>button {
+  flex: 1;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-control);
+}
+
+h1 img {
+  width: min(80%, 18rem);
+  margin-inline: auto;
+  border-radius: 0;
+}
+
 /* A movie's logo replaces its title text. */
-h2 img { max-width: min(80%, 18rem); max-height: 8rem; border-radius: 0; }
+h2 img {
+  max-width: min(80%, 18rem);
+  max-height: 8rem;
+  border-radius: 0;
+}
 
 /* Field cards: a label with its text control, and fieldsets of options. */
 main label:has(> input:not([type='checkbox'], [type='radio']), > select),
 fieldset {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: var(--size-s5);
-  min-height: var(--size-l5);
-  margin: 0;
-  padding: var(--size-s2) var(--size-s1);
+  grid-auto-rows: min-content;
   border: 0;
   border-radius: var(--radius-control);
   background: var(--field);
@@ -81,12 +151,25 @@ fieldset {
   color: var(--ink-label);
   font-size: var(--size-s1);
   font-weight: 500;
+  backdrop-filter: blur(2px);
+  padding: var(--radius-toggle);
+  text-align: left;
 }
 
-legend { float: left; padding: 0; }
-legend + * { clear: left; }
+label select {
+  margin-inline: -.825ch -.725ch;
+}
 
-input, select {
+legend {
+  display: contents;
+}
+
+legend+* {
+  clear: left;
+}
+
+input,
+select {
   min-width: 0;
   padding: 0;
   border: 0;
@@ -94,12 +177,21 @@ input, select {
   color: var(--ink);
   font: 400 var(--size-base)/1.4 var(--font-ui);
 }
-input:focus, select:focus { outline: none; }
 
-fieldset label { display: inline-flex; align-items: center; gap: var(--size-s3); color: var(--ink); }
+input:focus,
+select:focus {
+  outline: none;
+}
+
+fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-s3);
+  color: var(--ink);
+}
 
 /* A checkbox on its own, such as Shuffle, is a one-line field card. */
-main p > label:has(> input[type='checkbox']) {
+main p>label:has(> input[type='checkbox']) {
   display: flex;
   align-items: center;
   gap: var(--size-s3);
@@ -109,7 +201,11 @@ main p > label:has(> input[type='checkbox']) {
   background: var(--field);
   box-shadow: var(--shadow-field);
 }
-input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent);
+}
 
 /* The language picker stays small and out of the way. */
 header label {
@@ -122,14 +218,18 @@ header label {
   color: var(--ink-label);
   font-size: var(--size-s1);
 }
-header select { font-size: var(--size-s1); }
+
+header select {
+  font-size: var(--size-s1);
+}
 
 /* Buttons, and links that act as buttons. Secondary by default. */
-button, main > p > a, main > a {
+button,
+:not(p) a {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--size-l4);
+  min-height: var(--size-l3);
   padding-inline: var(--size-s1);
   border: 0;
   border-radius: var(--radius-control);
@@ -139,18 +239,20 @@ button, main > p > a, main > a {
   color: var(--ink);
   font: 400 var(--size-s1)/1 var(--font-ui);
   letter-spacing: 0.09em;
+  text-transform: uppercase;
   text-decoration: none;
+  font-variation-settings: "wdth" 75;
   cursor: pointer;
 }
-button[type='submit'], .primary {
+
+button[type='submit'],
+.primary {
   background: var(--button-sheen), var(--accent);
   color: var(--on-accent);
 }
-button:disabled { cursor: default; opacity: 0.5; }
-button:not(:disabled):active { transform: scale(0.98); }
 
 /* Leave session sits small in the card's top right corner. */
-main > button[aria-haspopup='dialog'] {
+main>button[aria-haspopup='dialog'] {
   position: absolute;
   top: var(--pad-card);
   right: var(--pad-card);
@@ -172,13 +274,60 @@ dialog {
   color: var(--ink);
   box-shadow: var(--shadow-card), 0 8px 24px rgb(0 0 0 / 0.5);
 }
-dialog[open] { display: flex; }
-dialog::backdrop { background: rgb(0 0 0 / 0.6); }
-dialog h2 { text-align: center; }
 
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-label:has(> :focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+dialog[open] {
+  display: flex;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+dialog h2 {
+  text-align: center;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+label:has(> :focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+button:not(:disabled):active {
+  transform: translateY(3px);
+}
+
+label:has(> :focus-visible),
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Utils */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

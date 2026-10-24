@@ -47,7 +47,7 @@ describe('home', () => {
     expect(document.body.dataset.theme).toBe('home');
     expect(screen.getByRole('link', { name: 'Create a session' }).getAttribute('href')).toBe('/create');
 
-    await userEvent.type(screen.getByLabelText('Session code'), 'abcd');
+    await userEvent.type(screen.getByLabelText('Code'), 'abcd');
     fakeApi({
       'GET /catalog/languages': () => languages,
       'POST /sessions/{code}/members': () => new Response('{}', { status: 404 }),
@@ -76,8 +76,9 @@ describe('create', () => {
     });
     open('/create');
 
-    await userEvent.type(screen.getByLabelText('Your name'), 'Rudy');
-    await userEvent.click(await screen.findByLabelText('Netflix'));
+    // The form shows once the regions and services have loaded.
+    await userEvent.type(await screen.findByLabelText('Your name'), 'Rudy');
+    await userEvent.click(screen.getByLabelText('Netflix'));
     await userEvent.click(screen.getByLabelText('Yes'));
     await userEvent.click(screen.getByRole('button', { name: 'Create session' }));
 

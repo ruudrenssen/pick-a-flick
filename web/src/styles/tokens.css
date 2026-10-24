@@ -2,56 +2,109 @@
    "Pick a Flick design tokens" doc for where each one is used. */
 
 :root {
-  /* Size scale: --base-size * exp(n * --base-exp), five steps each way. */
-  --base-size: 1rem;
-  --base-exp: 0.28402542;
-  --size-s5: calc(var(--base-size) * exp(-5 * var(--base-exp)));
-  --size-s4: calc(var(--base-size) * exp(-4 * var(--base-exp)));
-  --size-s3: calc(var(--base-size) * exp(-3 * var(--base-exp)));
-  --size-s2: calc(var(--base-size) * exp(-2 * var(--base-exp)));
-  --size-s1: calc(var(--base-size) * exp(-1 * var(--base-exp)));
-  --size-base: var(--base-size);
-  --size-l1: calc(var(--base-size) * exp(1 * var(--base-exp)));
-  --size-l2: calc(var(--base-size) * exp(2 * var(--base-exp)));
-  --size-l3: calc(var(--base-size) * exp(3 * var(--base-exp)));
-  --size-l4: calc(var(--base-size) * exp(4 * var(--base-exp)));
-  --size-l5: calc(var(--base-size) * exp(5 * var(--base-exp)));
+   /* Size scale: --base-size * exp(n * --base-exp), five steps each way. */
+   --base-size: clamp(1rem, 1.875vh, 2rem);
+   --base-exp: 0.28402542;
+   --size-s5: calc(var(--base-size) * exp(-5 * var(--base-exp)));
+   --size-s4: calc(var(--base-size) * exp(-4 * var(--base-exp)));
+   --size-s3: calc(var(--base-size) * exp(-3 * var(--base-exp)));
+   --size-s2: calc(var(--base-size) * exp(-2 * var(--base-exp)));
+   --size-s1: calc(var(--base-size) * exp(-1 * var(--base-exp)));
+   --size-base: var(--base-size);
+   --size-l1: calc(var(--base-size) * exp(1 * var(--base-exp)));
+   --size-l2: calc(var(--base-size) * exp(2 * var(--base-exp)));
+   --size-l3: calc(var(--base-size) * exp(3 * var(--base-exp)));
+   --size-l4: calc(var(--base-size) * exp(4 * var(--base-exp)));
+   --size-l5: calc(var(--base-size) * exp(5 * var(--base-exp)));
 
-  /* Nested radii: a parent's radius is its child's radius plus the padding
+   /* Nested radii: a parent's radius is its child's radius plus the padding
      between them, so the curves stay parallel. */
-  --radius-control: var(--size-base);
-  --pad-card: var(--size-s5);
-  --radius-card: calc(var(--radius-control) + var(--pad-card));
-  --pad-screen: var(--size-s4);
-  --radius-screen: calc(var(--radius-card) + var(--pad-screen));
-  --radius-thumb: var(--size-s4);
-  --pad-toggle: var(--size-s5);
-  --radius-toggle: calc(var(--radius-thumb) + var(--pad-toggle));
+   --radius-control: var(--size-base);
+   --pad-card: var(--size-s5);
+   --radius-card: calc(var(--radius-control) + var(--pad-card));
+   --pad-screen: var(--size-s1);
+   --radius-screen: calc(var(--radius-card) + var(--pad-screen));
+   --radius-thumb: var(--size-s4);
+   --pad-toggle: var(--size-s5);
+   --radius-toggle: calc(var(--radius-thumb) + var(--pad-toggle));
 
-  --font-ui: 'IBM Plex Sans', system-ui, sans-serif;
+   --font-ui: 'IBM Plex Sans', system-ui, sans-serif;
+   --font-mono: 'IBM Plex Mono', monospace;
 
-  /* Shared colours and effects. */
-  --page: #06060a;
-  --screen: #010509;
-  --field: rgb(23 23 24 / 0.83);
-  --secondary: #1a181a;
-  --on-accent: #18181c;
-  --shadow-button: 0 2px 4px rgb(0 0 0 / 0.25);
-  --shadow-field: inset 0 4px 4px -2px rgb(0 0 0 / 0.25), inset 0 -1px 3px rgb(0 0 0 / 0.25);
-  --shadow-card: inset 0 -4px 4px -2px rgb(0 0 0 / 0.25);
-  --button-sheen: linear-gradient(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.2));
+   /* Shared colours and effects. */
+   --page: #06060a;
+   --screen: #08121d;
+   --field: lch(from var(--page) l c h / .65);
+   --secondary: #1a181a;
+   --on-accent: #18181c;
+   --shadow-button: 0 2px 4px rgb(0 0 0 / 0.25);
+   --shadow-field: inset 0 4px 4px -2px rgb(0 0 0 / 0.25), inset 0 -1px 3px rgb(0 0 0 / 0.25);
+   --shadow-card: inset 0 -4px 4px -2px rgb(0 0 0 / 0.25);
+   --button-sheen: linear-gradient(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.2));
 }
 
 /* Screen themes: --accent fills the primary button, --ink-label colours field
    labels, --ink colours values and secondary buttons. */
 :root,
-[data-theme='home'] { --accent: #dfbfa4; --ink-label: #e0c6a0; --ink: #dfbfa4; }
-[data-theme='create'] { --accent: #b2cddf; --ink-label: #b2cddf; --ink: #b2cddf; }
+[data-theme='home'] {
+   --page: #06060a;
+   --screen: #2f2c28;
+   --accent: #dfbfa4;
+   --ink-label: #e0c6a0;
+   --ink: #dfbfa4;
+}
+
+[data-theme='create'] {
+   --page: #111213;
+   --screen: #1b3545;
+   --accent: #b2cddf;
+   --ink-label: #9ce2f2;
+   --ink: #b2cddf;
+}
+
 /* Vote and Match use Home's colours until the movie's logo colours load, or when it has none. */
-[data-theme='vote'] { --accent: #dfbfa4; --ink-label: #e0c6a0; --ink: #dfbfa4; }
-[data-theme='join'] { --accent: #89efd2; --ink-label: #89efd2; --ink: #e4f7f1; }
-[data-theme='nomatch'] { --accent: #f2a1b0; --ink-label: #dfbfd1; --ink: #dfbfd1; }
-[data-theme='e401'] { --accent: #e8ce3d; --ink-label: #eaca01; --ink: #eaca01; }
-[data-theme='e404'] { --accent: #ffb0b4; --ink-label: #cfe5f1; --ink: #cfe5f1; }
-[data-theme='e408'] { --accent: #aec6d6; --ink-label: #aec6d6; --ink: #aec6d6; }
-[data-theme='e500'] { --accent: #ffb0b4; --ink-label: #acdff3; --ink: #acdff3; }
+[data-theme='vote'] {
+   --page: #111213;
+   --screen: #1b3545;
+   --accent: #dfbfa4;
+   --ink-label: #e0c6a0;
+   --ink: #dfbfa4;
+}
+
+[data-theme='join'] {
+   --page: #111213;
+   --screen: #262752;
+   --accent: #89efd2;
+   --ink-label: #89efd2;
+   --ink: #e4f7f1;
+}
+
+[data-theme='nomatch'] {
+   --accent: #f2a1b0;
+   --ink-label: #dfbfd1;
+   --ink: #dfbfd1;
+}
+
+[data-theme='e401'] {
+   --accent: #e8ce3d;
+   --ink-label: #eaca01;
+   --ink: #eaca01;
+}
+
+[data-theme='e404'] {
+   --accent: #ffb0b4;
+   --ink-label: #cfe5f1;
+   --ink: #cfe5f1;
+}
+
+[data-theme='e408'] {
+   --accent: #aec6d6;
+   --ink-label: #aec6d6;
+   --ink: #aec6d6;
+}
+
+[data-theme='e500'] {
+   --accent: #ffb0b4;
+   --ink-label: #acdff3;
+   --ink: #acdff3;
+}

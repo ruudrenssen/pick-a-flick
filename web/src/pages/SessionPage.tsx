@@ -10,14 +10,19 @@ import {
   type SessionView,
   type Turn,
 } from '../api/client';
-import { ErrorMessage } from '../components/ErrorMessage';
+import { Exhausted } from '../components/Exhausted';
+import { Lobby } from '../components/Lobby';
+import { Matched } from '../components/Matched';
+import { MemberList } from '../components/MemberList';
 import { MovieCard } from '../components/MovieCard';
+import { Voting } from '../components/Voting';
 import { Title } from '../components/Title';
 import { TITLES } from '../assets/titles';
 import { language, t } from '../i18n';
 import { logoColours } from '../logoColours';
 import { forgetToken, getToken, saveToken } from '../session/tokens';
 import { useTheme, type Theme } from '../theme';
+import { ErrorMessage } from '../components/ErrorMessage';
 
 const SESSION_EVENTS = [
   'member_joined',
@@ -187,7 +192,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
         await unwrap(api.PATCH('/sessions/{code}/members/me', { ...path, body: { language: lang } }));
         await refresh();
       }),
-    { defer: true }),
+      { defer: true }),
   );
 
   // On Vote and Match the movie's TMDB poster is the screen's artwork and its
@@ -212,7 +217,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
   async function share() {
     const url = inviteUrl();
     if (navigator.share) {
-      await navigator.share({ title: document.title, text: t('session.shareText', { url }), url }).catch(() => {});
+      await navigator.share({ title: document.title, text: t('session.shareText', { url }), url }).catch(() => { });
     } else {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -242,109 +247,62 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
       <Show when={session()} fallback={<p>{t('common.loading')}</p>}>
         {(s) => (
           <>
-            <p>{t('session.code', { code: s().code })}</p>
 
             <Switch>
               <Match when={s().status === 'lobby'}>
-                <p>
-                  <button type="button" onClick={share}>
-                    {t('session.share')}
-                  </button>{' '}
-                  <Show when={copied()}>
-                    <span role="status">{t('session.copied')}</span>
-                  </Show>
-                </p>
-                <Show when={isHost()} fallback={<p>{t('lobby.waitingForHost')}</p>}>
-                  <button type="button" class="primary" disabled={busy()} onClick={() => run(async () => {
-                    setSession(await unwrap(api.POST('/sessions/{code}/start', path)));
-                    setTurn(await unwrap(api.GET('/sessions/{code}/current', path)));
-                  })}>
-                    {t('lobby.start')}
-                  </button>
-                </Show>
+                <Lobby
+                  isHost={isHost}
+                  busy={busy}
+                  code={s().code}
+                  members={() => s().members}
+                  you={() => s().you}
+                  copied={copied}
+                  onShare={share}
+                  onStart={() =>
+                    run(async () => {
+                      setSession(await unwrap(api.POST('/sessions/{code}/start', path)));
+                      setTurn(await unwrap(api.GET('/sessions/{code}/current', path)));
+                    })
+                  }
+                />
               </Match>
 
               <Match when={s().status === 'voting'}>
-                <p>{t('vote.moviesLeft', { count: s().moviesLeft })}</p>
-                <Show when={turn()?.movie} fallback={<p role="status">{t('vote.waiting')}</p>}>
-                  {(movie) => (
-                    <>
-                      <MovieCard movie={movie()} poster={false} />
-                      <p>
-                        <button type="button" disabled={busy()} onClick={() => vote(movie().id, 'decline')}>
-                          {t('vote.decline')}
-                        </button>{' '}
-                        <button type="button" class="primary" disabled={busy()} onClick={() => vote(movie().id, 'approve')}>
-                          {t('vote.approve')}
-                        </button>
-                      </p>
-                    </>
-                  )}
-                </Show>
+                <Voting
+                  turn={turn}
+                  moviesLeft={() => s().moviesLeft}
+                  busy={busy}
+                  onVote={vote}
+                />
               </Match>
 
               <Match when={s().status === 'matched' && s().match}>
-                {(match) => (
-                  <>
-                    <h1>{t('match.title')}</h1>
-                    <p>{t('match.intro')}</p>
-                    <MovieCard movie={match()} poster={false} />
-                  </>
-                )}
+                <Matched match={s().match!} />
               </Match>
 
               <Match when={s().status === 'exhausted'}>
-                <Title text={t('exhausted.title')} art={TITLES.nomatch} />
-                <p>{t('exhausted.intro')}</p>
-                <Show
-                  when={isHost()}
-                  fallback={<Show when={s().canLoadMore}><p>{t('exhausted.waitingForHost')}</p></Show>}
-                >
-                  <Show when={s().canLoadMore} fallback={<p>{t('exhausted.noMore')}</p>}>
-                    <button type="button" class="primary" disabled={busy()} onClick={() => run(async () => {
+                <Exhausted
+                  isHost={isHost}
+                  canLoadMore={() => s().canLoadMore}
+                  busy={busy}
+                  closest={closest}
+                  onLoadMore={() =>
+                    run(async () => {
                       await unwrap(api.POST('/sessions/{code}/load-more', path));
                       setClosest(undefined);
                       await refresh();
-                    })}>
-                      {t('exhausted.loadMore')}
-                    </button>
-                  </Show>
-                </Show>{' '}
-                <button type="button" disabled={busy()} onClick={() => run(async () => {
-                  setClosest(await unwrap(api.GET('/sessions/{code}/closest', path)));
-                })}>
-                  {t('exhausted.closest')}
-                </button>
-                <Show when={closest()}>
-                  {(c) => (
-                    <section>
-                      <h2>{t('closest.title')}</h2>
-                      <Show when={c().movie} fallback={<p>{t('closest.none')}</p>}>
-                        {(movie) => (
-                          <>
-                            <p>{t('closest.approvals', { approvals: c().approvals, members: c().members })}</p>
-                            <MovieCard movie={movie()} />
-                          </>
-                        )}
-                      </Show>
-                    </section>
-                  )}
-                </Show>
+                    })
+                  }
+                  onClosest={() =>
+                    run(async () => {
+                      setClosest(await unwrap(api.GET('/sessions/{code}/closest', path)));
+                    })
+                  }
+                />
               </Match>
             </Switch>
 
-            <section>
-              <h2>{t('session.members')}</h2>
-              <ul>
-                <For each={s().members}>
-                  {(m) => (
-                    <li>
-                      {m.nickname} {m.isHost ? t('session.host') : ''} {m.id === s().you.id ? t('session.you') : ''}
-                    </li>
-                  )}
-                </For>
-              </ul>
-            </section>
+
 
             <Show when={s().status !== 'matched'}>
               <button type="button" aria-haspopup="dialog" disabled={busy()} onClick={() => leaveDialog?.showModal()}>

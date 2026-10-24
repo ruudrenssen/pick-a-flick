@@ -1,0 +1,8 @@
+.language-picker {
+    background: none;
+    margin-block: 1rex;
+
+    select {
+        font-size: var(--size-s1);
+    }
+}

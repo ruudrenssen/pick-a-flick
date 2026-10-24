@@ -6,7 +6,7 @@ import { buildApp } from '../src/app.js';
 import { EventBus } from '../src/events/bus.js';
 import { SessionStore } from '../src/store/sessionStore.js';
 import { MovieLocalizer } from '../src/tmdb/localizer.js';
-import { FakeMovieSource } from './fakes.js';
+import { FakeMovieSource, movie } from './fakes.js';
 
 const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379/15';
 let redis: Redis;
@@ -248,15 +248,15 @@ describe('API', () => {
       tmdb.translations.set('1:pt', { title: '', overview: 'Um filme' });
       const { current } = await votingSession('pt-BR');
       expect((await current()).movie).toMatchObject({ title: 'Movie 1', overview: 'Um filme' });
-      expect(tmdb.translateCalls).toEqual(['1:pt-BR', '1:pt']);
+      expect(tmdb.detailCalls).toEqual(['1:pt-BR', '1:pt']);
     });
 
-    it('caches translations in Redis', async () => {
+    it('caches translations and images in Redis', async () => {
       tmdb.translations.set('1:nl-NL', { title: 'Film 1', overview: 'Een film' });
       const { current } = await votingSession('nl-NL');
       await current();
-      await current();
-      expect(tmdb.translateCalls).toEqual(['1:nl-NL']);
+      expect((await current()).movie).toMatchObject({ title: 'Film 1', logoUrl: null, posterUrl: null });
+      expect(tmdb.detailCalls).toEqual(['1:nl-NL']);
     });
 
     it('shows English when TMDB fails, without blocking the vote', async () => {
@@ -264,10 +264,10 @@ describe('API', () => {
       expect(await current()).toMatchObject({ status: 'movie', movie: { title: 'Movie 1' } });
     });
 
-    it('never calls TMDB for English', async () => {
+    it('calls TMDB for English only once, for the images', async () => {
       const { current } = await votingSession('en-US');
       await current();
-      expect(tmdb.translateCalls).toEqual([]);
+      expect(tmdb.detailCalls).toEqual(['1:en-US']);
     });
 
     it('lets a Member change language', async () => {
@@ -283,22 +283,42 @@ describe('API', () => {
       expect((await current()).movie.title).toBe('Film eins');
     });
 
-    it("shows the logo in the Member's language, then one without text", async () => {
-      tmdb.logoSets.set(1, [
-        { language: 'en', url: 'https://img/en.png' },
-        { language: null, url: 'https://img/plain.png' },
-        { language: 'pt', url: 'https://img/pt.png' },
-      ]);
-      expect((await (await votingSession('pt-BR')).current()).movie.logoUrl).toBe('https://img/pt.png');
-      expect((await (await votingSession('en-US')).current()).movie.logoUrl).toBe('https://img/en.png');
-      expect((await (await votingSession('nl-NL')).current()).movie.logoUrl).toBe('https://img/plain.png');
+    const image = (language: string | null, score: number, voteCount = 1) => ({
+      language,
+      url: `https://img/${language}-${score}-${voteCount}.png`,
+      score,
+      voteCount,
     });
 
-    it('caches logos in Redis and shows none when TMDB has none', async () => {
-      const { current } = await votingSession('nl-NL');
-      await current();
-      expect((await current()).movie.logoUrl).toBeNull();
-      expect(tmdb.logoCalls).toEqual([1]);
+    it("shows the logo in the Member's language, then English, best scored first", async () => {
+      tmdb.images.set(1, {
+        posters: [],
+        logos: [image('en', 9), image(null, 10), image('pt', 5), image('pt', 6, 1), image('pt', 6, 3)],
+      });
+      expect((await (await votingSession('pt-BR')).current()).movie.logoUrl).toBe('https://img/pt-6-3.png');
+      expect((await (await votingSession('en-US')).current()).movie.logoUrl).toBe('https://img/en-9-1.png');
+      expect((await (await votingSession('nl-NL')).current()).movie.logoUrl).toBe('https://img/en-9-1.png');
+    });
+
+    it('falls back to a logo without text when there is no logo in the language or English', async () => {
+      tmdb.images.set(1, { posters: [], logos: [image(null, 3), image(null, 4)] });
+      expect((await (await votingSession('nl-NL')).current()).movie.logoUrl).toBe('https://img/null-4-1.png');
+    });
+
+    it("shows a poster without text, then one in the Member's language, then any", async () => {
+      tmdb.images.set(1, { posters: [image('en', 9), image('nl', 8), image(null, 2), image(null, 4)], logos: [] });
+      expect((await (await votingSession('nl-NL')).current()).movie.posterUrl).toBe('https://img/null-4-1.png');
+
+      tmdb.images.set(2, { posters: [image('en', 9), image('nl', 8), image('nl', 7)], logos: [] });
+      tmdb.images.set(3, { posters: [image('en', 5), image('en', 6)], logos: [] });
+      const show = (id: number) => new MovieLocalizer(tmdb, redis).localize(movie(id), 'nl-NL');
+      expect((await show(2)).posterUrl).toBe('https://img/nl-8-1.png');
+      expect((await show(3)).posterUrl).toBe('https://img/en-6-1.png');
+    });
+
+    it('keeps the discovered poster when TMDB has no images', async () => {
+      const shown = await new MovieLocalizer(tmdb, redis).localize({ ...movie(4), posterUrl: 'https://img/discover.png' }, 'nl-NL');
+      expect(shown).toMatchObject({ posterUrl: 'https://img/discover.png', logoUrl: null });
     });
 
     it('rejects a malformed language', async () => {

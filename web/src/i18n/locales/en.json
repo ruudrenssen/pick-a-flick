@@ -5,12 +5,14 @@
   "common.retry": "Try again",
   "common.backHome": "Go to homepage",
   "language.label": "Language",
-
   "home.create": "Create a session",
+  "home.create.description": "Or create a session and invite family and friends!",
+  "home.create.cta": "Create a session",
   "home.join.title": "Join a session",
-  "home.join.code": "Session code",
+  "home.join.code": "Code",
   "home.join.submit": "Join",
-
+  "create.services.showAll": "Show all",
+  "create.services.showLess": "Show fewer",
   "create.title": "Create a session",
   "create.nickname": "Your name",
   "create.region": "Watching in",
@@ -22,14 +24,13 @@
   "create.no": "No",
   "create.shuffle": "Shuffle movies instead of most popular first",
   "create.submit": "Create session",
-
   "join.title": "Join our session",
   "join.nickname": "Your name",
+  "create.nicknameDefault": "The creator",
   "join.submit": "Join session",
   "join.started": "This session has already started, so nobody can join anymore.",
   "join.notFound": "There is no session with code {code}. It may have expired.",
-
-  "session.code": "Session code: {code}",
+  "session.code": "Session code",
   "session.share": "Share invite link",
   "session.copied": "Link copied",
   "session.shareText": "Pick a movie with us: {url}",
@@ -37,16 +38,13 @@
   "session.host": "(host)",
   "session.you": "(you)",
   "session.leave": "Leave session",
-
   "leave.title": "Leave this session?",
   "leave.intro": "You can join again with the session code while the host hasn't started voting.",
   "leave.introLocked": "Voting has started, so you can't join this session again.",
   "leave.stay": "Stay",
   "leave.confirm": "Leave",
-
   "lobby.start": "Start voting",
   "lobby.waitingForHost": "Waiting for the host to start.",
-
   "vote.approve": "Approve",
   "vote.decline": "Decline",
   "vote.waiting": "Waiting for the others to vote on the remaining movies.",
@@ -54,21 +52,17 @@
   "movie.released": "Released {date}",
   "movie.rating": "Rating {rating} / 10",
   "movie.poster": "Poster for {title}",
-
   "match.title": "It's a match!",
   "match.intro": "Everybody approved this one:",
-
   "exhausted.title": "No match yet",
   "exhausted.intro": "You've voted on every movie without a match.",
   "exhausted.loadMore": "Load the next 250 movies",
   "exhausted.closest": "See the closest call",
   "exhausted.waitingForHost": "The host can load more movies.",
   "exhausted.noMore": "There are no more movies for these settings.",
-
   "closest.title": "Closest call",
   "closest.approvals": "{approvals} of {members} approved",
   "closest.none": "Nobody approved any movie.",
-
   "notFound.title": "Not found!",
   "unauthorized.title": "Unauthorized!",
   "unauthorized.intro": "You're not a member of this session anymore."

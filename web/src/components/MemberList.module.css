@@ -1,0 +1,14 @@
+.members {
+    display: flex;
+    flex-flow: row wrap;
+    gap: 1ch 1ex;
+    font-weight: 300;
+}
+
+.active {
+    color: var(--ink-label);
+}
+
+.host {
+    font-weight: 600;
+}

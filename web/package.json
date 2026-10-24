@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Pick a Flick progressive web app",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host",
     "generate:api": "openapi-typescript ../api/openapi.json -o src/api/schema.d.ts",
     "build": "vite build",
     "preview": "vite preview",

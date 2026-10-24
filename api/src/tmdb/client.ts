@@ -44,10 +44,19 @@ export interface MovieTranslation {
   overview: string;
 }
 
-export interface MovieLogo {
-  /** ISO 639-1 language of the logo's text, null for a logo without text. */
+export interface MovieImage {
+  /** ISO 639-1 language of the image's text, null for an image without text. */
   language: string | null;
   url: string;
+  /** TMDB's vote average for the image. */
+  score: number;
+  voteCount: number;
+}
+
+/** A movie in one language, with its images in that language, English and without text. */
+export interface MovieDetails extends MovieTranslation {
+  posters: MovieImage[];
+  logos: MovieImage[];
 }
 
 export interface Certification {
@@ -64,10 +73,11 @@ export interface MovieSource {
   providers(region: string): Promise<Provider[]>;
   /** TMDB's languages plus its regional variants (primary translations). */
   languages(): Promise<Language[]>;
-  /** A movie's title and overview in one language. */
-  translate(movieId: number, language: string): Promise<MovieTranslation>;
-  /** A movie's logos in every language, best voted first. */
-  logos(movieId: number): Promise<MovieLogo[]>;
+  /**
+   * A movie's title and overview in one language, plus its posters and logos
+   * in that language, in English and without text.
+   */
+  details(movieId: number, language: string): Promise<MovieDetails>;
   /** TMDB's movie certifications per country, in `order`. */
   certifications(): Promise<Record<string, Certification[]>>;
 }
@@ -173,19 +183,31 @@ export class TmdbClient implements MovieSource {
     return this.languageCache;
   }
 
-  async translate(movieId: number, language: string): Promise<MovieTranslation> {
-    const data = await this.get<{ title?: string; overview?: string }>(`/movie/${movieId}`, { language });
-    return { title: data.title ?? '', overview: data.overview ?? '' };
-  }
-
-  async logos(movieId: number): Promise<MovieLogo[]> {
-    const data = await this.get<{ logos?: Array<{ iso_639_1: string | null; file_path: string; vote_average: number }> }>(
-      `/movie/${movieId}/images`,
-      {},
-    );
-    return (data.logos ?? [])
-      .sort((a, b) => b.vote_average - a.vote_average)
-      .map((l) => ({ language: l.iso_639_1 || null, url: `${LOGO_BASE}${l.file_path}` }));
+  async details(movieId: number, language: string): Promise<MovieDetails> {
+    type Image = { iso_639_1: string | null; file_path: string; vote_average: number; vote_count: number };
+    const data = await this.get<{
+      title?: string;
+      overview?: string;
+      images?: { posters?: Image[]; logos?: Image[] };
+    }>(`/movie/${movieId}`, {
+      language,
+      append_to_response: 'images',
+      // Without this TMDB only appends images in `language` itself.
+      include_image_language: [...new Set([language.split('-')[0], 'en', 'null'])].join(','),
+    });
+    const toImages = (images: Image[] | undefined, base: string) =>
+      (images ?? []).map((i) => ({
+        language: i.iso_639_1 || null,
+        url: `${base}${i.file_path}`,
+        score: i.vote_average,
+        voteCount: i.vote_count,
+      }));
+    return {
+      title: data.title ?? '',
+      overview: data.overview ?? '',
+      posters: toImages(data.images?.posters, IMAGE_BASE),
+      logos: toImages(data.images?.logos, LOGO_BASE),
+    };
   }
 
   async certifications(): Promise<Record<string, Certification[]>> {
