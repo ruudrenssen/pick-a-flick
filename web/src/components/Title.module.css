@@ -1,0 +1,9 @@
+.title {
+    display: grid;
+    place-items: center;
+}
+
+.title-gfx {
+    display: inline-block;
+    max-width: 50%;
+}

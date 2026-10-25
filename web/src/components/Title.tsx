@@ -23,7 +23,7 @@ export function Title(props: { text: string; art?: TitleArt }) {
     <h1 class={styles['title']}>
       <Show when={art()} fallback={props.text}>
         {(art) => (
-          <picture>
+          <picture class={styles['title-gfx']}>
             <source type="image/avif" srcset={art().avif} />
             <img src={art().webp} alt={props.text} />
           </picture>

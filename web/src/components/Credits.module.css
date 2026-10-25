@@ -21,6 +21,8 @@
 
 .cast {
     gap: var(--size-s3);
+    margin-inline: calc(-1 * var(--size-s3));
+    padding: 0 calc(var(--size-s1) - var(--size-s3));
 }
 
 .cast h3 {

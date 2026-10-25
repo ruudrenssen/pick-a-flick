@@ -250,6 +250,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
               <button class={styles['session-leave']} type="button" aria-haspopup="dialog" disabled={busy()} onClick={() => leaveDialog?.showModal()}>
                 {t('session.leave')}
               </button>
+              
               <dialog ref={leaveDialog} aria-labelledby="leave-title">
                 <h2 id="leave-title">{t('leave.title')}</h2>
                 <p>{t(s().status === 'lobby' ? 'leave.intro' : 'leave.introLocked')}</p>

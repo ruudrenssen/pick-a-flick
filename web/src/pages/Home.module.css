@@ -9,9 +9,14 @@
     text-align: center;
 }
 
+.home-tagline {
+    font-weight: 200;
+    font-size: var(--size-s1);
+}
+
 .join-with-code {
     place-self: center;
-    margin-block: 4lh;
+    margin-block: 2lh;
 }
 
 .create-description {

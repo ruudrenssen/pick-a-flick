@@ -85,6 +85,11 @@ ul {
   margin: 0;
 }
 
+p {
+  text-align: left;
+  font-size: var(--size-s1);
+}
+
 h1 {
   font-size: var(--size-l3);
   line-height: 1.1;
@@ -124,17 +129,18 @@ img {
   max-width: 100%;
   height: auto;
   border-radius: var(--radius-control);
+  object-fit: contain;
+  object-position: 50% 0%;
+  width: 100%;
 }
 
 h1 img {
-  width: min(80%, 18rem);
   margin-inline: auto;
   border-radius: 0;
 }
 
 /* A movie's logo replaces its title text. */
 h2 img {
-  max-width: min(80%, 18rem);
   max-height: 8rem;
   border-radius: 0;
 }
@@ -267,10 +273,12 @@ dialog {
 
 dialog[open] {
   display: flex;
+  place-self: center;
 }
 
 dialog::backdrop {
   background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(3px);
 }
 
 dialog h2 {
