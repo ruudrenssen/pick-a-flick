@@ -12,6 +12,7 @@
 .home-tagline {
     font-weight: 200;
     font-size: var(--size-s1);
+    text-align: center;
 }
 
 .join-with-code {
