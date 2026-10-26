@@ -4,6 +4,7 @@ import {
   api,
   ApiError,
   API_EVENTS_URL,
+  readableLogoUrl,
   setMemberToken,
   unwrap,
   type Closest,
@@ -200,7 +201,10 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
     const s = session();
     return s?.status === 'voting' ? turn()?.movie : s?.status === 'matched' ? s.match : null;
   };
-  const [colours] = createResource(() => shown()?.logoUrl, logoColours);
+  const [colours] = createResource(
+    () => shown()?.logoUrl,
+    (url) => logoColours(readableLogoUrl(url)),
+  );
   const screenStyle = () => {
     const style: JSX.CSSProperties = {};
     const movie = shown();

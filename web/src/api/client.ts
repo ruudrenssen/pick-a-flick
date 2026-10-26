@@ -22,6 +22,12 @@ const baseUrl = new URL(API_BASE_URL, globalThis.location?.origin).href.replace(
 /** The Server-Sent Events stream; EventSource can't use the typed client. */
 export const API_EVENTS_URL = (code: string) => `${baseUrl}/sessions/${encodeURIComponent(code)}/events`;
 
+/**
+ * A logo's URL through the API, whose copy a canvas may read: TMDB's image
+ * server doesn't reliably allow cross-origin reads.
+ */
+export const readableLogoUrl = (logoUrl: string) => `${baseUrl}/images/logos/${logoUrl.split('/').pop()}`;
+
 /** Typed client generated from api/openapi.json (`npm run generate:api`). */
 export const api = createClient<paths>({
   baseUrl,

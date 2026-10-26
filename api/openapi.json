@@ -210,6 +210,32 @@
         }
       }
     },
+    "/images/logos/{file}": {
+      "get": {
+        "summary": "A movie logo, readable by a canvas",
+        "tags": [
+          "Images"
+        ],
+        "description": "The logo from a Movie's `logoUrl`, by its file name. Use it to read the logo's colours: TMDB's own image server does not allow cross-origin reads.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+\\.(png|svg|jpg|webp)$"
+            },
+            "example": "qGDzHi6wnMNwXz5Hj0EeQjTYxOl.png",
+            "in": "path",
+            "name": "file",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/sessions": {
       "post": {
         "summary": "Create a Session",

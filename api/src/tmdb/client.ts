@@ -9,7 +9,7 @@ const TMDB_MAX_PAGE = 500;
 // w780 covers a full phone-width poster on 2x screens.
 const IMAGE_BASE = 'https://image.tmdb.org/t/p/w780';
 // Logos show at most about 18rem wide, so w500 is sharp on 3x screens.
-const LOGO_BASE = 'https://image.tmdb.org/t/p/w500';
+export const LOGO_BASE = 'https://image.tmdb.org/t/p/w500';
 // Cast portraits show small, so w185 is plenty.
 const PROFILE_BASE = 'https://image.tmdb.org/t/p/w185';
 /** The top billed actors; the rest of a cast list is extras. */

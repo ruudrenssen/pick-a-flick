@@ -16,6 +16,8 @@ export interface Deps {
   localizer: MovieLocalizer;
   now?: () => number;
   random?: () => number;
+  /** Fetches TMDB images for the logo proxy; tests swap in a fake. */
+  fetchImage?: typeof fetch;
 }
 
 export interface MemberView {
