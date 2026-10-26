@@ -7,11 +7,12 @@ import { Create } from './pages/Create';
 import { Home } from './pages/Home';
 import { SessionPage } from './pages/SessionPage';
 import { useTheme } from './theme';
+import styles from './App.module.css'
 
 function Layout(props: RouteSectionProps) {
   return (
     <>
-      <header>
+      <header class={styles['app-header']}>
         <LanguagePicker />
       </header>
       {props.children}
