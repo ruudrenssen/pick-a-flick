@@ -10,6 +10,13 @@ import type { Language } from '../api/client';
 export type MessageKey = keyof typeof en;
 type Messages = Partial<Record<MessageKey, string>>;
 
+// The Japanese and Korean @font-face rules are hundreds of slices, too much CSS
+// to ship to everyone, so they load with the language.
+const cjkFonts: Record<string, () => Promise<unknown>> = {
+  ja: () => import('../styles/fonts-jp.css'),
+  ko: () => import('../styles/fonts-kr.css'),
+};
+
 const STORAGE_KEY = 'pick-a-flick:language';
 const LANGUAGE = /^[a-z]{2}(-[A-Z]{2})?$/;
 export const DEFAULT_LANGUAGE = 'en-US';
@@ -86,6 +93,7 @@ const state = createRoot(() => {
 
   createEffect(() => {
     document.documentElement.lang = language();
+    void cjkFonts[language().split('-')[0]]?.();
   });
 
   return { language, setLanguageSignal, chain, loaded, setChains };
