@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { contrast, pickColours } from '../src/logoColours';
+import { describe, expect, it, vi } from 'vitest';
+import { contrast, logoColours, pickColours } from '../src/logoColours';
 
 /** A logo made of [colour, pixel count] runs, plus transparent pixels. */
 function logo(...runs: Array<[[number, number, number, number], number]>) {
@@ -29,5 +29,55 @@ describe('pickColours', () => {
 
   it('gives up on a fully transparent logo', () => {
     expect(pickColours(logo([[0, 0, 0, 0], 10]))).toBeNull();
+  });
+});
+
+describe('logoColours', () => {
+  // A canvas that hands back a solid red logo, and records what was drawn.
+  function stubCanvas() {
+    const drawn: unknown[] = [];
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage: (image: unknown) => drawn.push(image),
+      getImageData: (_x: number, _y: number, w: number, h: number) => ({
+        data: new Uint8ClampedArray(Array.from({ length: w * h }, () => [220, 30, 30, 255]).flat()),
+      }),
+    } as unknown as CanvasRenderingContext2D);
+    return drawn;
+  }
+
+  // Every logo load fails, the way a CORS load of a copy cached without CORS does.
+  function failImageLoads() {
+    vi.stubGlobal('Image', class {
+      crossOrigin = '';
+      src = '';
+      decode = () => Promise.reject(new DOMException('The source image cannot be decoded.', 'EncodingError'));
+    });
+  }
+
+  it("refetches with CORS when the browser's copy of the logo can't be read", async () => {
+    const drawn = stubCanvas();
+    // The <img> request cached the logo without CORS, so this load fails.
+    failImageLoads();
+    const bitmap = { width: 500, height: 200 };
+    const fetchMock = vi.fn(async () => new Response('png'));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('createImageBitmap', async () => bitmap);
+
+    const colours = await logoColours('https://image.tmdb.org/l1.png');
+
+    expect(fetchMock).toHaveBeenCalledWith('https://image.tmdb.org/l1.png', { mode: 'cors', cache: 'reload' });
+    expect(drawn).toEqual([bitmap]);
+    const [r, g] = hexToRgb(colours!.accent);
+    expect(r).toBeGreaterThan(g);
+    vi.restoreAllMocks();
+  });
+
+  it('falls back to the default theme when the logo is unreadable either way', async () => {
+    stubCanvas();
+    failImageLoads();
+    vi.stubGlobal('fetch', async () => { throw new TypeError('CORS'); });
+
+    expect(await logoColours('https://image.tmdb.org/l1.png')).toBeNull();
+    vi.restoreAllMocks();
   });
 });

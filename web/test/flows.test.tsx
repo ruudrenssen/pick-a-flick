@@ -207,7 +207,11 @@ describe('voting', () => {
     open('/ABCD');
 
     const heading = await screen.findByRole('heading', { name: 'Movie 1' });
-    expect(heading.querySelector('img')?.getAttribute('src')).toBe('https://image.tmdb.org/l1.png');
+    const logo = heading.querySelector('img')!;
+    expect(logo.getAttribute('src')).toBe('https://image.tmdb.org/l1.png');
+    // The colours read the same logo with CORS; a plain <img> request for it
+    // would leave the browser a cached copy the canvas can't read.
+    expect(logo.getAttribute('crossorigin')).toBe('anonymous');
     const main = document.querySelector('main')!;
     await waitFor(() => expect(main.style.getPropertyValue('--accent')).toBe('#ff8800'));
     expect(main.style.getPropertyValue('--ink')).toBe('#ffc488');
