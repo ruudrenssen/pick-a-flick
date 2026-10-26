@@ -17,7 +17,6 @@
   font-weight: 500;
   backdrop-filter: blur(2px);
   padding: var(--radius-toggle);
-  place-self: center;
 }
 
 .code-title {

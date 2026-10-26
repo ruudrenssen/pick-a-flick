@@ -48,7 +48,10 @@ main {
   flex: 1;
   display: grid;
   grid-template-rows: 1fr min-content;
-  justify-content: flex-start;
+  /* One column that spans the card inside its padding, so every child stretches
+     from edge to edge. minmax(0, …) keeps wide content, such as the cast row,
+     from widening it. */
+  grid-template-columns: minmax(0, 1fr);
   padding: var(--pad-card);
   border-radius: var(--radius-card);
   overflow: auto;
