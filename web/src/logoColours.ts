@@ -49,22 +49,41 @@ export function pickColours(pixels: Uint8ClampedArray): ThemeColours | null {
 /** Loads a logo and picks its colours; null when it can't be loaded or read. */
 export async function logoColours(url: string): Promise<ThemeColours | null> {
   try {
-    const image = new Image();
-    // Reading pixels needs the image server to allow cross-origin reads.
-    image.crossOrigin = 'anonymous';
-    image.src = url;
-    await image.decode();
-    const scale = SAMPLE_SIZE / Math.max(image.naturalWidth, image.naturalHeight, 1);
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-    const context = canvas.getContext('2d');
-    if (!context) return null;
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return pickColours(context.getImageData(0, 0, canvas.width, canvas.height).data);
+    return pickColours(readPixels(await loadImage(url)));
   } catch {
-    return null;
+    // A copy cached without CORS (an <img> that asked first) can't be read;
+    // fetch a fresh one with CORS instead.
+    try {
+      const response = await fetch(url, { mode: 'cors', cache: 'reload' });
+      if (!response.ok) return null;
+      return pickColours(readPixels(await createImageBitmap(await response.blob())));
+    } catch {
+      return null;
+    }
   }
+}
+
+async function loadImage(url: string): Promise<HTMLImageElement> {
+  const image = new Image();
+  // Reading pixels needs the image server to allow cross-origin reads.
+  image.crossOrigin = 'anonymous';
+  image.src = url;
+  await image.decode();
+  return image;
+}
+
+/** Draws an image small and returns its pixels; throws when the canvas is tainted. */
+function readPixels(image: HTMLImageElement | ImageBitmap): Uint8ClampedArray {
+  const width = image instanceof HTMLImageElement ? image.naturalWidth : image.width;
+  const height = image instanceof HTMLImageElement ? image.naturalHeight : image.height;
+  const scale = SAMPLE_SIZE / Math.max(width, height, 1);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('No 2D canvas');
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return context.getImageData(0, 0, canvas.width, canvas.height).data;
 }
 
 function saturation([r, g, b]: Rgb): number {

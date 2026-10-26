@@ -21,7 +21,8 @@ export function MovieCard(props: { movie: Movie; poster?: boolean }) {
       
       <h2 class={styles['movie-card-title']}>
         <Show when={props.movie.logoUrl} fallback={props.movie.title}>
-          {(logo) => <img src={logo()} alt={props.movie.title} />}
+          {/* CORS like logoColours, so both share one cached copy the canvas can read. */}
+          {(logo) => <img src={logo()} alt={props.movie.title} crossorigin="anonymous" />}
         </Show>
       </h2>
       
