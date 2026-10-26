@@ -1,5 +1,5 @@
 import { Show } from 'solid-js';
-import type { Movie } from '../api/client';
+import { readableLogoUrl, type Movie } from '../api/client';
 import { language, t } from '../i18n';
 import { Credits } from './Credits';
 import { Facts } from './Facts';
@@ -22,7 +22,7 @@ export function MovieCard(props: { movie: Movie; poster?: boolean }) {
       <h2 class={styles['movie-card-title']}>
         <Show when={props.movie.logoUrl} fallback={props.movie.title}>
           {/* CORS like logoColours, so both share one cached copy the canvas can read. */}
-          {(logo) => <img src={logo()} alt={props.movie.title} crossorigin="anonymous" />}
+          {(logo) => <img src={readableLogoUrl(logo())} alt={props.movie.title} crossorigin="anonymous" />}
         </Show>
       </h2>
       

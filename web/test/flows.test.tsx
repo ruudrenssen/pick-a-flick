@@ -208,7 +208,8 @@ describe('voting', () => {
 
     const heading = await screen.findByRole('heading', { name: 'Movie 1' });
     const logo = heading.querySelector('img')!;
-    expect(logo.getAttribute('src')).toBe('https://image.tmdb.org/l1.png');
+    // Through the API, since TMDB's image server doesn't reliably allow CORS.
+    expect(new URL(logo.getAttribute('src')!).pathname).toBe('/api/images/logos/l1.png');
     // The colours read the same logo with CORS; a plain <img> request for it
     // would leave the browser a cached copy the canvas can't read.
     expect(logo.getAttribute('crossorigin')).toBe('anonymous');

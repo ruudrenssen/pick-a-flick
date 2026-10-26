@@ -4,6 +4,7 @@ import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import Fastify from 'fastify';
 import { DomainError } from './domain/errors.js';
 import { catalogRoutes } from './routes/catalog.js';
+import { imageRoutes } from './routes/images.js';
 import { sessionRoutes } from './routes/sessions.js';
 import { SessionService, type Deps } from './service.js';
 
@@ -42,6 +43,7 @@ export async function buildApp(deps: Deps, options: { logger?: boolean } = {}) {
 
   app.get('/health', { schema: { hide: true } }, async () => ({ ok: true }));
   await app.register(catalogRoutes(deps.movies));
+  await app.register(imageRoutes(deps.fetchImage));
   await app.register(sessionRoutes(new SessionService(deps)));
   return app;
 }

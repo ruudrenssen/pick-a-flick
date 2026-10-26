@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { api, setMemberToken } from '../src/api/client';
+import { api, readableLogoUrl, setMemberToken } from '../src/api/client';
 
 describe('api client', () => {
   afterEach(() => {
@@ -17,5 +17,11 @@ describe('api client', () => {
     const request = fetch.mock.calls[0][0];
     expect(new URL(request.url).pathname).toBe('/api/sessions/ABCD');
     expect(request.headers.get('Authorization')).toBe('Bearer secret');
+  });
+});
+
+describe('readableLogoUrl', () => {
+  it('loads a TMDB logo through the API', () => {
+    expect(new URL(readableLogoUrl('https://image.tmdb.org/t/p/w500/abc123.png')).pathname).toBe('/api/images/logos/abc123.png');
   });
 });
