@@ -120,7 +120,7 @@ function JoinForm(props: { code: string; onJoined: (token: string) => void }) {
   return (
     <main>
       <Title text={t('join.title')} art={TITLES.join} />
-      <p>{t('session.code', { code: props.code })}</p>
+      <p>{t('join.code', { code: props.code })}</p>
       <form onSubmit={submit}>
         <label>
           {t('join.nickname')}{' '}
