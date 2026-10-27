@@ -10,9 +10,6 @@
     background: none;
     box-shadow: none;
     color: var(--muted);
+    background: none;
 }
 
-/* The facts sit centred at the top of the voting screen, above the rating. */
-.session-facts ul {
-    justify-content: center;
-}

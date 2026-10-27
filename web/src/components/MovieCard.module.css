@@ -1,6 +1,6 @@
 .movie-card {
     display: grid;
-    gap: 1rem;
+    gap: 1ex;
 }
 
 
@@ -9,7 +9,7 @@
 }
 
 .movie-card-genres {
-    text-align: center;
+    color: var(--ink-label)
 }
 
 .movie-card-title {
@@ -20,6 +20,7 @@
     width: 100%;
     padding: 0 var(--size-l5) var(--size-l3);
 }
+
 
 
 
