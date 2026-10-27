@@ -57,4 +57,4 @@ App labels live in `src/i18n/locales/`. `en.json` is the source of truth and hol
 
 ## Scripts
 
-`npm run typecheck`, `npm test` (vitest with jsdom) and `npm run build` are what CI runs.
+`npm run typecheck`, `npm test` (vitest with jsdom) and `npm run build` are what CI runs. The end-to-end tests, in real browsers against the real API, are in [e2e/](../e2e/).

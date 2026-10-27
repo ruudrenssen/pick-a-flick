@@ -31,6 +31,7 @@ movie data from [TMDB](https://www.themoviedb.org) and Redis for sessions
 # Contributing
 - [api/README.md](api/README.md): running and testing the API
 - [web/README.md](web/README.md): running the web app and regenerating its API client
+- [e2e/README.md](e2e/README.md): running the end-to-end tests
 - [docs/branching-and-releases.md](docs/branching-and-releases.md): branches, merging, releases and hotfixes
 - [CONTEXT.md](CONTEXT.md): the domain glossary
 
@@ -41,7 +42,8 @@ Every folder has a README.md saying what it holds.
 | --- | --- |
 | [api/](api/) | The session API: TypeScript, Fastify, Redis and TMDB |
 | [web/](web/) | The progressive web app: SolidJS and Vite |
+| [e2e/](e2e/) | End-to-end tests: Playwright against the real API, with TMDB faked |
 | [docs/](docs/) | Project docs, such as branching and releases |
-| [.github/workflows/](.github/workflows/) | CI for the API and the web app |
+| [.github/workflows/](.github/workflows/) | CI for the API, the web app and the end-to-end tests |
 
 At the root: `docker-compose.yml` runs Redis and the API locally, `.env.example` shows the `TMDB_TOKEN` it needs, and [CONTEXT.md](CONTEXT.md) is the glossary every README uses. The original artwork lives in `artwork/`, which is gitignored; optimised copies are in `web/src/assets/art/`.
