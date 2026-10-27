@@ -73,6 +73,10 @@ export const Movie = Type.Object({
     description: 'ISO 639-1 code of the language the movie was made in, for the client to name in your language',
     examples: ['en'],
   }),
+  certification: Type.Union([Type.String(), Type.Null()], {
+    description: "The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.",
+    examples: ['12'],
+  }),
 });
 
 const MemberView = Type.Object({

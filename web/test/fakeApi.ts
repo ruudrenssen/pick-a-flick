@@ -44,6 +44,7 @@ export const movie = (id: number) => ({
   genres: [] as string[],
   originCountries: [] as string[],
   originalLanguage: null as string | null,
+  certification: null as string | null,
 });
 
 export const member = { id: 'm1', nickname: 'Rudy', language: 'en-US', isHost: true };

@@ -39,6 +39,7 @@ test('the movie card shows what TMDB knows about the movie', async ({ page }) =>
   await expect(movieTitle(page)).toHaveText('Movie 1');
   await expect(page.getByText('The story of movie 1.')).toBeVisible();
   await expect(page.getByText('2024', { exact: true })).toBeVisible();
+  await expect(page.getByText('PG-13', { exact: true })).toBeVisible();
   await expect(page.locator('dt', { hasText: 'Director' }).locator('+ dd')).toHaveText('Director 1');
   await expect(page.getByText('Comedy', { exact: true })).toBeVisible();
   await expect(page.locator('dt', { hasText: 'Genre' })).toHaveCount(0);

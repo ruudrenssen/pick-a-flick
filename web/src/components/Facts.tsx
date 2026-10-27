@@ -12,13 +12,14 @@ function displayName(type: 'region' | 'language', code: string, locale: string):
     }
 }
 
-/** Release year, country of origin and original language, as values without labels. */
+/** Release year, country of origin, original language and age certification, as values without labels. */
 export function Facts(props: { movie: Movie }) {
     const facts = (): string[][] => [
         // TMDB dates are YYYY-MM-DD, so the year is the first four characters.
         props.movie.releaseDate ? [props.movie.releaseDate.slice(0, 4)] : [],
         props.movie.originCountries.map((code) => displayName('region', code, language())),
         props.movie.originalLanguage ? [displayName('language', props.movie.originalLanguage, language())] : [],
+        props.movie.certification ? [props.movie.certification] : [],
     ];
 
     return (

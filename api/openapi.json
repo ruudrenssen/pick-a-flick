@@ -483,7 +483,8 @@
                             "credits",
                             "genres",
                             "originCountries",
-                            "originalLanguage"
+                            "originalLanguage",
+                            "certification"
                           ],
                           "properties": {
                             "id": {
@@ -592,6 +593,12 @@
                               "type": "string",
                               "nullable": true,
                               "example": "en"
+                            },
+                            "certification": {
+                              "description": "The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.",
+                              "type": "string",
+                              "nullable": true,
+                              "example": "12"
                             }
                           },
                           "nullable": true
@@ -856,7 +863,8 @@
                         "credits",
                         "genres",
                         "originCountries",
-                        "originalLanguage"
+                        "originalLanguage",
+                        "certification"
                       ],
                       "properties": {
                         "id": {
@@ -965,6 +973,12 @@
                           "type": "string",
                           "nullable": true,
                           "example": "en"
+                        },
+                        "certification": {
+                          "description": "The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.",
+                          "type": "string",
+                          "nullable": true,
+                          "example": "12"
                         }
                       },
                       "nullable": true
@@ -1240,7 +1254,8 @@
                             "credits",
                             "genres",
                             "originCountries",
-                            "originalLanguage"
+                            "originalLanguage",
+                            "certification"
                           ],
                           "properties": {
                             "id": {
@@ -1349,6 +1364,12 @@
                               "type": "string",
                               "nullable": true,
                               "example": "en"
+                            },
+                            "certification": {
+                              "description": "The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.",
+                              "type": "string",
+                              "nullable": true,
+                              "example": "12"
                             }
                           },
                           "nullable": true
@@ -1614,7 +1635,8 @@
                         "credits",
                         "genres",
                         "originCountries",
-                        "originalLanguage"
+                        "originalLanguage",
+                        "certification"
                       ],
                       "properties": {
                         "id": {
@@ -1723,6 +1745,12 @@
                           "type": "string",
                           "nullable": true,
                           "example": "en"
+                        },
+                        "certification": {
+                          "description": "The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.",
+                          "type": "string",
+                          "nullable": true,
+                          "example": "12"
                         }
                       },
                       "nullable": true
@@ -2038,7 +2066,8 @@
                         "credits",
                         "genres",
                         "originCountries",
-                        "originalLanguage"
+                        "originalLanguage",
+                        "certification"
                       ],
                       "properties": {
                         "id": {
@@ -2147,6 +2176,12 @@
                           "type": "string",
                           "nullable": true,
                           "example": "en"
+                        },
+                        "certification": {
+                          "description": "The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.",
+                          "type": "string",
+                          "nullable": true,
+                          "example": "12"
                         }
                       },
                       "nullable": true
@@ -2326,7 +2361,8 @@
                         "credits",
                         "genres",
                         "originCountries",
-                        "originalLanguage"
+                        "originalLanguage",
+                        "certification"
                       ],
                       "properties": {
                         "id": {
@@ -2435,6 +2471,12 @@
                           "type": "string",
                           "nullable": true,
                           "example": "en"
+                        },
+                        "certification": {
+                          "description": "The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.",
+                          "type": "string",
+                          "nullable": true,
+                          "example": "12"
                         }
                       },
                       "nullable": true
@@ -2629,7 +2671,8 @@
                         "credits",
                         "genres",
                         "originCountries",
-                        "originalLanguage"
+                        "originalLanguage",
+                        "certification"
                       ],
                       "properties": {
                         "id": {
@@ -2738,6 +2781,12 @@
                           "type": "string",
                           "nullable": true,
                           "example": "en"
+                        },
+                        "certification": {
+                          "description": "The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.",
+                          "type": "string",
+                          "nullable": true,
+                          "example": "12"
                         }
                       },
                       "nullable": true
@@ -3001,7 +3050,8 @@
                         "credits",
                         "genres",
                         "originCountries",
-                        "originalLanguage"
+                        "originalLanguage",
+                        "certification"
                       ],
                       "properties": {
                         "id": {
@@ -3110,6 +3160,12 @@
                           "type": "string",
                           "nullable": true,
                           "example": "en"
+                        },
+                        "certification": {
+                          "description": "The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.",
+                          "type": "string",
+                          "nullable": true,
+                          "example": "12"
                         }
                       },
                       "nullable": true
@@ -3305,7 +3361,8 @@
                         "credits",
                         "genres",
                         "originCountries",
-                        "originalLanguage"
+                        "originalLanguage",
+                        "certification"
                       ],
                       "properties": {
                         "id": {
@@ -3414,6 +3471,12 @@
                           "type": "string",
                           "nullable": true,
                           "example": "en"
+                        },
+                        "certification": {
+                          "description": "The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.",
+                          "type": "string",
+                          "nullable": true,
+                          "example": "12"
                         }
                       },
                       "nullable": true

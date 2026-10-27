@@ -91,6 +91,8 @@ export interface MovieDetails extends MovieTranslation, MovieFacts {
   posters: MovieImage[];
   logos: MovieImage[];
   credits: Credits;
+  /** Age certification per ISO 3166-1 country, only for countries that have one. */
+  certifications: Record<string, string>;
 }
 
 export interface Certification {
@@ -109,8 +111,9 @@ export interface MovieSource {
   languages(): Promise<Language[]>;
   /**
    * A movie's title and overview in one language, plus its posters and logos
-   * in that language, in English and without text, its cast and crew, and
-   * its genres, countries of origin and original language.
+   * in that language, in English and without text, its cast and crew, its
+   * genres, countries of origin and original language, and its age
+   * certification per country.
    */
   details(movieId: number, language: string): Promise<MovieDetails>;
   /** TMDB's movie certifications per country, in `order`. */
@@ -225,9 +228,10 @@ export class TmdbClient implements MovieSource {
       overview?: string;
       images?: { posters?: Image[]; logos?: Image[] };
       credits?: TmdbCredits;
+      release_dates?: TmdbReleaseDates;
     } & TmdbFacts>(`/movie/${movieId}`, {
       language,
-      append_to_response: 'images,credits',
+      append_to_response: 'images,credits,release_dates',
       // Without this TMDB only appends images in `language` itself.
       include_image_language: [...new Set([language.split('-')[0], 'en', 'null'])].join(','),
     });
@@ -245,6 +249,7 @@ export class TmdbClient implements MovieSource {
       logos: toImages(data.images?.logos, LOGO_BASE),
       credits: toCredits(data.credits),
       ...toFacts(data),
+      certifications: toCertifications(data.release_dates),
     };
   }
 
@@ -323,6 +328,25 @@ export function toFacts(data: TmdbFacts): MovieFacts {
     // `xx` is TMDB's "no language".
     originalLanguage: data.original_language && data.original_language !== 'xx' ? data.original_language : null,
   };
+}
+
+interface TmdbReleaseDates {
+  results?: Array<{ iso_3166_1: string; release_dates?: Array<{ certification?: string; type: number }> }>;
+}
+
+// TMDB release types: 1 premiere, 2 limited theatrical, 3 theatrical, 4 digital, 5 physical, 6 TV.
+const THEATRICAL = 3;
+
+/** One certification per country: the theatrical release's, else the earliest release type that has one. */
+export function toCertifications(data: TmdbReleaseDates | undefined): Record<string, string> {
+  const certifications: Record<string, string> = {};
+  for (const country of data?.results ?? []) {
+    const [first] = (country.release_dates ?? [])
+      .filter((r) => r.certification?.trim())
+      .sort((a, b) => Number(b.type === THEATRICAL) - Number(a.type === THEATRICAL) || a.type - b.type);
+    if (first) certifications[country.iso_3166_1] = first.certification!.trim();
+  }
+  return certifications;
 }
 
 function discoverParams(settings: Settings, page: number): Record<string, string> {

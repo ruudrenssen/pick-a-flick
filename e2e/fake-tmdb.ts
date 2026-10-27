@@ -47,6 +47,12 @@ function details(id: number, language: string) {
     genres: [{ id: 35, name: dutch ? 'Komedie' : 'Comedy' }],
     origin_country: ['US'],
     original_language: 'en',
+    release_dates: {
+      results: [
+        { iso_3166_1: 'US', release_dates: [{ certification: 'PG-13', type: 3 }] },
+        { iso_3166_1: 'NL', release_dates: [{ certification: '12', type: 3 }] },
+      ],
+    },
   };
 }
 

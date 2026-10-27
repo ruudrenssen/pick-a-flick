@@ -204,7 +204,7 @@ describe('details', () => {
     await client().details(7, 'nl-NL');
     expect(Object.fromEntries(requests[0].url.searchParams)).toEqual({
       language: 'nl-NL',
-      append_to_response: 'images,credits',
+      append_to_response: 'images,credits,release_dates',
       include_image_language: 'nl,en,null',
     });
   });
@@ -228,6 +228,7 @@ describe('details', () => {
         genres: [{ id: 18, name: 'Drama' }],
         origin_country: ['NL'],
         original_language: 'nl',
+        release_dates: { results: [{ iso_3166_1: 'NL', release_dates: [{ certification: '12', type: 3 }] }] },
       }),
     });
     expect(await client().details(7, 'nl-NL')).toEqual({
@@ -239,6 +240,7 @@ describe('details', () => {
       genres: ['Drama'],
       originCountries: ['NL'],
       originalLanguage: 'nl',
+      certifications: { NL: '12' },
     });
   });
 
