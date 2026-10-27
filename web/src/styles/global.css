@@ -63,9 +63,16 @@ main {
   color: var(--ink);
 
   /* The artwork fills the top of the screen and fades into the controls. */
-  background: linear-gradient(to bottom, transparent 35%, var(--screen) 100%), var(--art) center, var(--screen);
+  background: var(--veil, none), linear-gradient(to bottom, transparent 35%, var(--screen) 100%), var(--art) center, var(--screen);
   background-size: cover;
   box-shadow: var(--shadow-card);
+
+  /* A movie's poster gets a veil in the screen colour, lighter in the middle,
+     so the text on it reads. Set here, not in tokens.css, so it uses the
+     colour the screen sets on itself. */
+  &[data-poster] {
+    --veil: radial-gradient(ellipse at center, lch(from var(--screen) l c h / .4), lch(from var(--screen) l c h / .8));
+  }
 
   @media (orientation: landscape) {
     max-width: 66dvh;

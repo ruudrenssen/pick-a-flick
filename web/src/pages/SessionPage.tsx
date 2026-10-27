@@ -244,7 +244,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
     });
 
   return (
-    <main style={screenStyle()} class={styles['wrapper']}>
+    <main style={screenStyle()} class={styles['wrapper']} data-poster={shown()?.posterUrl ? '' : undefined}>
       <Show when={error()}>{(err) => <ErrorMessage error={err()} onRetry={refresh} />}</Show>
 
       <Show when={session()} fallback={<p>{t('common.loading')}</p>}>
