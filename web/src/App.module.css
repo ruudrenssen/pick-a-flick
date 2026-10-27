@@ -1,6 +1,13 @@
 .app-header {
-    display: grid;
-    place-items: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--size-s1);
+}
+
+/* Holds a screen's own actions; adds no gap while empty. */
+.app-header-actions {
+    display: contents;
 }
 
 main {

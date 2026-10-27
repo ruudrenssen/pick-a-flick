@@ -40,6 +40,9 @@ test('the movie card shows what TMDB knows about the movie', async ({ page }) =>
   await expect(page.getByText('The story of movie 1.')).toBeVisible();
   await expect(page.getByText('2024', { exact: true })).toBeVisible();
   await expect(page.getByText('PG-13', { exact: true })).toBeVisible();
+  // While voting the facts sit at the top of the screen, above the card, and Leave session sits in the header.
+  await expect(page.locator('article').getByText('2024', { exact: true })).toHaveCount(0);
+  await expect(page.locator('header').getByRole('button', { name: 'Leave session' })).toBeVisible();
   await expect(page.locator('dt', { hasText: 'Director' }).locator('+ dd')).toHaveText('Director 1');
   await expect(page.getByText('Comedy', { exact: true })).toBeVisible();
   await expect(page.locator('dt', { hasText: 'Genre' })).toHaveCount(0);
@@ -58,9 +61,14 @@ test('the movie card shows what TMDB knows about the movie', async ({ page }) =>
   expect(Math.abs(stars.x + stars.width / 2 - (title.x + title.width / 2))).toBeLessThan(2);
 
   // Decline and Approve keep a button's own height, however short the card.
-  const leave = (await page.getByRole('button', { name: 'Leave session' }).boundingBox())!;
+  const buttonHeight = await page.locator('main').evaluate((main) => {
+    const button = main.appendChild(document.createElement('button'));
+    const height = button.getBoundingClientRect().height;
+    button.remove();
+    return height;
+  });
   for (const name of ['Decline', 'Approve']) {
-    expect((await page.getByRole('button', { name }).boundingBox())!.height).toBeCloseTo(leave.height, 0);
+    expect((await page.getByRole('button', { name }).boundingBox())!.height).toBeCloseTo(buttonHeight, 0);
   }
 });
 

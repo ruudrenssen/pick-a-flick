@@ -3,8 +3,16 @@
     grid-auto-rows: min-content;
 }
 
+/* In the app header next to the language picker, as quiet as it is. */
 .session-leave {
+    min-height: auto;
+    padding-block: var(--size-s4);
     background: none;
-    text-shadow: var(--txt-shadow);
     box-shadow: none;
+    color: var(--muted);
+}
+
+/* The facts sit centred at the top of the voting screen, above the rating. */
+.session-facts ul {
+    justify-content: center;
 }

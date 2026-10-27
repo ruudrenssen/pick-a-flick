@@ -6,8 +6,11 @@ import { Facts } from './Facts';
 import styles from './MovieCard.module.css';
 import { StarRating } from './StarRating';
 
-/** A movie's details; `poster={false}` when the screen already shows the poster as its artwork. */
-export function MovieCard(props: { movie: Movie; poster?: boolean }) {
+/**
+ * A movie's details; `poster={false}` when the screen already shows the poster
+ * as its artwork, `facts={false}` when the screen shows the facts elsewhere.
+ */
+export function MovieCard(props: { movie: Movie; poster?: boolean; facts?: boolean }) {
   return (
     <article class={styles['movie-card']}>
       <Show when={props.poster !== false && props.movie.posterUrl}>
@@ -29,7 +32,9 @@ export function MovieCard(props: { movie: Movie; poster?: boolean }) {
         <p class={styles['movie-card-genres']}>{props.movie.genres.join(', ')}</p>
       </Show>
 
-      <Facts movie={props.movie} />
+      <Show when={props.facts !== false}>
+        <Facts movie={props.movie} />
+      </Show>
 
       <p>{props.movie.overview}</p>
 
