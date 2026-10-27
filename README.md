@@ -33,3 +33,15 @@ movie data from [TMDB](https://www.themoviedb.org) and Redis for sessions
 - [web/README.md](web/README.md): running the web app and regenerating its API client
 - [docs/branching-and-releases.md](docs/branching-and-releases.md): branches, merging, releases and hotfixes
 - [CONTEXT.md](CONTEXT.md): the domain glossary
+
+## What's where
+Every folder has a README.md saying what it holds.
+
+| Folder | What it holds |
+| --- | --- |
+| [api/](api/) | The session API: TypeScript, Fastify, Redis and TMDB |
+| [web/](web/) | The progressive web app: SolidJS and Vite |
+| [docs/](docs/) | Project docs, such as branching and releases |
+| [.github/workflows/](.github/workflows/) | CI for the API and the web app |
+
+At the root: `docker-compose.yml` runs Redis and the API locally, `.env.example` shows the `TMDB_TOKEN` it needs, and [CONTEXT.md](CONTEXT.md) is the glossary every README uses. The original artwork lives in `artwork/`, which is gitignored; optimised copies are in `web/src/assets/art/`.

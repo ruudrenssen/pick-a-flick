@@ -9,6 +9,8 @@ The progressive web app for Pick a Flick, built with SolidJS and Vite. Styling i
 - Title lettering lives in `src/assets/titles/` and is shown by the `Title` component. Most lettering is drawn in English, so other languages get the translated text (the app logo, marked `anyLanguage`, shows everywhere), and the heading's accessible name is always the translated text.
 - The font is IBM Plex Sans, self-hosted from `src/assets/fonts` (loaded by `src/styles/fonts.css`). It's split per script, and the service worker keeps the files a device has used.
 
+Each folder has its own README, starting at [src/](src/) and [test/](test/).
+
 ## Run it
 
 Start the API first (see [api/README.md](../api/README.md)), then:
