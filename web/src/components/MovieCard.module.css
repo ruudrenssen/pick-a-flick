@@ -1,3 +1,9 @@
+.movie-card {
+    display: grid;
+    gap: 1rem;
+}
+
+
 .movie-card-rating {
     text-align: center;
 }
