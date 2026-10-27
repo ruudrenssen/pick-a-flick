@@ -1,5 +1,5 @@
 import { A, useNavigate, useParams } from '@solidjs/router';
-import { createEffect, createResource, createSignal, For, Match, on, onCleanup, Show, Switch, type JSX } from 'solid-js';
+import { createEffect, createMemo, createResource, createSignal, For, Match, on, onCleanup, Show, Switch, type JSX } from 'solid-js';
 import {
   api,
   ApiError,
@@ -205,6 +205,21 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
     () => shown()?.logoUrl,
     (url) => logoColours(readableLogoUrl(url)),
   );
+  // The poster fades in once it and the logo the title shows have loaded, so
+  // neither pops in halfway. Keyed by URL, so a refreshed session that shows
+  // the same movie doesn't start over.
+  const artKey = createMemo(() => {
+    const movie = shown();
+    return movie?.posterUrl ? JSON.stringify([movie.posterUrl, movie.logoUrl]) : null;
+  });
+  const [loadedArt, setLoadedArt] = createSignal<string>();
+  createEffect(on(artKey, (key) => {
+    if (!key) return;
+    const [poster, logo] = JSON.parse(key) as [string, string | null];
+    Promise.all([preload(poster), logo && preload(readableLogoUrl(logo), true)]).then(() => setLoadedArt(key));
+  }));
+  const posterState = () => (artKey() ? (loadedArt() === artKey() ? 'ready' : 'loading') : undefined);
+
   const screenStyle = () => {
     const style: JSX.CSSProperties = {};
     const movie = shown();
@@ -244,7 +259,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
     });
 
   return (
-    <main style={screenStyle()} class={styles['wrapper']} data-poster={shown()?.posterUrl ? '' : undefined}>
+    <main style={screenStyle()} class={styles['wrapper']} data-poster={posterState()}>
       <Show when={error()}>{(err) => <ErrorMessage error={err()} onRetry={refresh} />}</Show>
 
       <Show when={session()} fallback={<p>{t('common.loading')}</p>}>
@@ -331,4 +346,14 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
       </Show>
     </main>
   );
+}
+
+/** Resolves once the image has loaded or failed. `cors` matches an <img crossorigin>, so both share one cached copy. */
+function preload(src: string, cors = false): Promise<void> {
+  return new Promise((done) => {
+    const img = new Image();
+    if (cors) img.crossOrigin = 'anonymous';
+    img.onload = img.onerror = () => done();
+    img.src = src;
+  });
 }
