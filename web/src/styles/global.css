@@ -71,7 +71,18 @@ main {
      so the text on it reads. Set here, not in tokens.css, so it uses the
      colour the screen sets on itself. */
   &[data-poster] {
-    --veil: radial-gradient(ellipse at center, lch(from var(--screen) l c h / .4), lch(from var(--screen) l c h / .8));
+    --veil: linear-gradient(lch(from var(--screen) l c h / var(--cover)) 0 0),
+      radial-gradient(ellipse at center, lch(from var(--screen) l c h / .4), lch(from var(--screen) l c h / .8));
+  }
+
+  /* The poster is covered in the screen colour until it has loaded, then fades
+     in; the movie's title follows it (MovieCard.module.css). */
+  &[data-poster='loading'] {
+    --cover: 1;
+  }
+
+  &[data-poster='ready'] {
+    animation: uncover var(--fade) ease-out;
   }
 
   @media (orientation: landscape) {
@@ -332,6 +343,17 @@ label:has(> :focus-visible),
   border: 0;
 }
 
+
+/* Registered so it animates; the poster's cover on Vote and Match. */
+@property --cover {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes uncover {
+  from { --cover: 1; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * {
