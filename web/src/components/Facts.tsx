@@ -12,9 +12,11 @@ function displayName(type: 'region' | 'language', code: string, locale: string):
     }
 }
 
-/** Genre, country of origin and original language, as labelled lines like the crew. */
+/** Release year, genre, country of origin and original language, as labelled lines like the crew. */
 export function Facts(props: { movie: Movie }) {
     const facts = (): Array<[MessageKey, string[]]> => [
+        // TMDB dates are YYYY-MM-DD, so the year is the first four characters.
+        ['movie.released', props.movie.releaseDate ? [props.movie.releaseDate.slice(0, 4)] : []],
         ['movie.genre', props.movie.genres],
         ['movie.country', props.movie.originCountries.map((code) => displayName('region', code, language()))],
         [

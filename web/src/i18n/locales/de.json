@@ -50,7 +50,7 @@
   "vote.decline": "Dagegen",
   "vote.waiting": "Warten, bis die anderen über die restlichen Filme abgestimmt haben.",
   "vote.moviesLeft": "Noch {count} Filme",
-  "movie.released": "Erschienen am {date}",
+  "movie.released": "Erschienen",
   "movie.rating": "Bewertung {rating} / 10",
   "movie.poster": "Plakat von {title}",
   "movie.genre": "Genre",

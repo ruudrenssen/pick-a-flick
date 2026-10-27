@@ -50,7 +50,7 @@
   "vote.decline": "Refuser",
   "vote.waiting": "En attente des votes des autres sur les films restants.",
   "vote.moviesLeft": "Plus que {count} films",
-  "movie.released": "Sortie le {date}",
+  "movie.released": "Sortie",
   "movie.rating": "Note {rating} / 10",
   "movie.poster": "Affiche de {title}",
   "movie.genre": "Genre",

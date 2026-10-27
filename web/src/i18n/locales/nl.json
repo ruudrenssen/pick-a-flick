@@ -50,7 +50,7 @@
   "vote.decline": "Nee",
   "vote.waiting": "Wachten tot de anderen op de overgebleven films hebben gestemd.",
   "vote.moviesLeft": "Nog {count} films",
-  "movie.released": "Uitgebracht {date}",
+  "movie.released": "Uitgebracht",
   "movie.rating": "Score {rating} / 10",
   "movie.poster": "Poster van {title}",
   "movie.genre": "Genre",
