@@ -2,6 +2,7 @@ import { A, Route, Router, type RouteSectionProps } from '@solidjs/router';
 import { TITLES } from './assets/titles';
 import { LanguagePicker } from './components/LanguagePicker';
 import { Title } from './components/Title';
+import { setHeaderSlot } from './headerSlot';
 import { t } from './i18n';
 import { Create } from './pages/Create';
 import { Home } from './pages/Home';
@@ -14,6 +15,7 @@ function Layout(props: RouteSectionProps) {
     <>
       <header class={styles['app-header']}>
         <LanguagePicker />
+        <div ref={setHeaderSlot} class={styles['app-header-actions']} />
       </header>
       {props.children}
     </>

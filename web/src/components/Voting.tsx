@@ -37,7 +37,7 @@ export function Voting(props: {
             <Show when={movie()} fallback={<p role="status">{t('vote.waiting')}</p>}>
                 {(movie) => (
                     <>
-                        <MovieCard movie={movie()} poster={false} />
+                        <MovieCard movie={movie()} poster={false} facts={false} />
 
                         <div class={styles['vote-btns']}>
                             <button type="button" disabled={props.busy()} onClick={() => props.onVote(movie().id, 'decline')}>

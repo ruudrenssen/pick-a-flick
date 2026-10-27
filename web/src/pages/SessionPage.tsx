@@ -1,5 +1,6 @@
 import { A, useNavigate, useParams } from '@solidjs/router';
 import { createEffect, createMemo, createResource, createSignal, For, Match, on, onCleanup, Show, Switch, type JSX } from 'solid-js';
+import { Portal } from 'solid-js/web';
 import {
   api,
   ApiError,
@@ -22,6 +23,8 @@ import { logoColours } from '../logoColours';
 import { forgetToken, getToken, saveToken } from '../session/tokens';
 import { useTheme, type Theme } from '../theme';
 import { ErrorMessage } from '../components/ErrorMessage';
+import { Facts } from '../components/Facts';
+import { headerSlot } from '../headerSlot';
 import styles from './SessionPage.module.css'
 
 const SESSION_EVENTS = [
@@ -266,25 +269,36 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
         {(s) => (
           <>
             <Show when={s().status !== 'matched'}>
-              <button class={styles['session-leave']} type="button" aria-haspopup="dialog" disabled={busy()} onClick={() => leaveDialog?.showModal()}>
-                {t('session.leave')}
-              </button>
-              
-              <dialog ref={leaveDialog} aria-labelledby="leave-title">
-                <h2 id="leave-title">{t('leave.title')}</h2>
-                <p>{t(s().status === 'lobby' ? 'leave.intro' : 'leave.introLocked')}</p>
-                <p>
-                  <button type="button" autofocus onClick={() => leaveDialog?.close()}>
-                    {t('leave.stay')}
-                  </button>
-                  <button type="button" class="primary" disabled={busy()} onClick={() => {
-                    leaveDialog?.close();
-                    void leave();
-                  }}>
-                    {t('leave.confirm')}
-                  </button>
-                </p>
-              </dialog>
+              {/* The first row of the screen: the facts while voting, empty otherwise. */}
+              <div class={styles['session-facts']}>
+                <Show when={s().status === 'voting' && turn()?.movie}>{(movie) => <Facts movie={movie()} />}</Show>
+              </div>
+
+              <Show when={headerSlot()}>
+                {(slot) => (
+                  <Portal mount={slot()}>
+                    <button class={styles['session-leave']} type="button" aria-haspopup="dialog" disabled={busy()} onClick={() => leaveDialog?.showModal()}>
+                      {t('session.leave')}
+                    </button>
+
+                    <dialog ref={leaveDialog} aria-labelledby="leave-title">
+                      <h2 id="leave-title">{t('leave.title')}</h2>
+                      <p>{t(s().status === 'lobby' ? 'leave.intro' : 'leave.introLocked')}</p>
+                      <p>
+                        <button type="button" autofocus onClick={() => leaveDialog?.close()}>
+                          {t('leave.stay')}
+                        </button>
+                        <button type="button" class="primary" disabled={busy()} onClick={() => {
+                          leaveDialog?.close();
+                          void leave();
+                        }}>
+                          {t('leave.confirm')}
+                        </button>
+                      </p>
+                    </dialog>
+                  </Portal>
+                )}
+              </Show>
             </Show>
 
             <Switch>
