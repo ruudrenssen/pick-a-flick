@@ -33,10 +33,12 @@ export function Voting(props: {
                 <div class={styles['progress-bar']}></div>
                 <span class='sr-only'>{t('vote.moviesLeft', { count: props.moviesLeft() })}</span>
             </div>
+
             <Show when={movie()} fallback={<p role="status">{t('vote.waiting')}</p>}>
                 {(movie) => (
                     <>
                         <MovieCard movie={movie()} poster={false} />
+
                         <div class={styles['vote-btns']}>
                             <button type="button" disabled={props.busy()} onClick={() => props.onVote(movie().id, 'decline')}>
                                 {t('vote.decline')}
