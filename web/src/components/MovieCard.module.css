@@ -1,5 +1,7 @@
 .movie-card-title {
     align-items: center;
+    text-align: center;
+    font-size: var(--size-l3);
     aspect-ratio: 3/2;
     width: 100%;
     padding: 0 var(--size-l5) var(--size-l3);
@@ -15,5 +17,7 @@
 }
 
 @keyframes fade-in {
-    from { opacity: 0; }
+    from {
+        opacity: 0;
+    }
 }
