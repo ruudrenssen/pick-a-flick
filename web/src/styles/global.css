@@ -7,7 +7,6 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  transition: all .3s linear;
 }
 
 ::placeholder {
@@ -23,6 +22,15 @@ body {
   height: 100%;
   overflow: hidden;
   -webkit-text-size-adjust: 100%;
+}
+
+/* A new theme fades its colours in. The theme colours are registered (below),
+   so only the elements that set them transition, and everything else follows
+   by inheritance. A transition on every element made Safari slow down with
+   each movie. */
+body,
+main {
+  transition: --page .3s linear, --screen .3s linear, --accent .3s linear, --ink-label .3s linear, --ink .3s linear;
 }
 
 body {
@@ -347,6 +355,37 @@ label:has(> :focus-visible),
   syntax: '<number>';
   inherits: false;
   initial-value: 0;
+}
+
+/* Registered so the theme colours transition; see body, main. Initial values are Home's. */
+@property --page {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #06060a;
+}
+
+@property --screen {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2f2c28;
+}
+
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #dfbfa4;
+}
+
+@property --ink-label {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e0c6a0;
+}
+
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #dfbfa4;
 }
 
 @keyframes uncover {
