@@ -37,6 +37,8 @@ Live events: `curl -N "http://localhost:3000/sessions/{code}/events?token=…"`.
 - `src/events/bus.ts`: Redis pub/sub feeding the Server-Sent Events endpoint.
 - `src/service.ts`: connects the pieces. `src/routes/`: the HTTP layer and the schemas Swagger is built from.
 
+Each folder has its own README: [src/](src/), [test/](test/), and [scripts/](scripts/), which writes `openapi.json`, the contract the clients are generated from.
+
 ## Packages
 
 | Package | Why |
