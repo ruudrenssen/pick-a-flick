@@ -21,6 +21,8 @@
     padding: 0 var(--size-l5) var(--size-l3);
 }
 
+
+
 /* On Vote and Match the rating and title wait for the poster to fade in, then follow.
    Hidden is the resting state and only the animation shows it, so a new
    movie's logo never shows before its fade. */
