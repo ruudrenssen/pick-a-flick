@@ -13,10 +13,12 @@
     background-color: var(--accent);
 }
 
-
+/* The buttons keep their own height at the bottom of the screen, even when a
+   short movie card leaves their grid row taller. */
 .vote-btns {
     position: sticky;
     bottom: 0;
+    align-self: end;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: var(--size-s5);

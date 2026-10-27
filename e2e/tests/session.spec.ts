@@ -54,6 +54,12 @@ test('the movie card shows what TMDB knows about the movie', async ({ page }) =>
   const title = (await movieTitle(page).boundingBox())!;
   expect(stars.y + stars.height).toBeLessThanOrEqual(title.y);
   expect(Math.abs(stars.x + stars.width / 2 - (title.x + title.width / 2))).toBeLessThan(2);
+
+  // Decline and Approve keep a button's own height, however short the card.
+  const leave = (await page.getByRole('button', { name: 'Leave session' }).boundingBox())!;
+  for (const name of ['Decline', 'Approve']) {
+    expect((await page.getByRole('button', { name }).boundingBox())!.height).toBeCloseTo(leave.height, 0);
+  }
 });
 
 test('a reload keeps you in your Session', async ({ page }) => {
