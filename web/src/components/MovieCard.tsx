@@ -18,19 +18,19 @@ export function MovieCard(props: { movie: Movie; poster?: boolean }) {
       <Show when={props.poster !== false && props.movie.posterUrl}>
         {(url) => <img src={url()} alt={t('movie.poster', { title: props.movie.title })} width="250" />}
       </Show>
-      
+
+      <div class={styles['movie-card-rating']}>
+        <StarRating value={props.movie.voteAverage} />
+      </div>
+
       <h2 class={styles['movie-card-title']}>
         <Show when={props.movie.logoUrl} fallback={props.movie.title}>
           {/* CORS like logoColours, so both share one cached copy the canvas can read. */}
           {(logo) => <img src={readableLogoUrl(logo())} alt={props.movie.title} crossorigin="anonymous" />}
         </Show>
       </h2>
-      
-      <Show when={released()}>{(date) => <p>{t('movie.released', { date: date() })}</p>}</Show>
 
-      <div>
-        <StarRating value={props.movie.voteAverage} />
-      </div>
+      <Show when={released()}>{(date) => <p>{t('movie.released', { date: date() })}</p>}</Show>
 
       <Facts movie={props.movie} />
 

@@ -177,6 +177,12 @@ describe('MovieCard', () => {
     expect(screen.queryByText(/Released/)).toBeNull();
     expect(document.querySelector('dt')).toBeNull();
   });
+
+  it('puts the star rating directly above the title', () => {
+    render(() => <MovieCard movie={{ ...movie(1), voteAverage: 9 }} />);
+    const title = screen.getByRole('heading', { name: 'Movie 1' });
+    expect(title.previousElementSibling?.textContent).toBe('★★★★★');
+  });
 });
 
 describe('Facts', () => {

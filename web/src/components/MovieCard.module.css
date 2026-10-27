@@ -1,3 +1,7 @@
+.movie-card-rating {
+    text-align: center;
+}
+
 .movie-card-title {
     align-items: center;
     text-align: center;
@@ -7,14 +11,14 @@
     padding: 0 var(--size-l5) var(--size-l3);
 }
 
-/* On Vote and Match the title waits for the poster to fade in, then follows.
+/* On Vote and Match the rating and title wait for the poster to fade in, then follow.
    Hidden is the resting state and only the animation shows it, so a new
    movie's logo never shows before its fade. */
-:global(main[data-poster]) .movie-card-title {
+:global(main[data-poster]) :is(.movie-card-rating, .movie-card-title) {
     opacity: 0;
 }
 
-:global(main[data-poster='ready']) .movie-card-title {
+:global(main[data-poster='ready']) :is(.movie-card-rating, .movie-card-title) {
     animation: fade-in var(--fade) ease-out var(--fade) forwards;
 }
 
@@ -24,7 +28,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    :global(main[data-poster='ready']) .movie-card-title {
+    :global(main[data-poster='ready']) :is(.movie-card-rating, .movie-card-title) {
         opacity: 1;
     }
 }
