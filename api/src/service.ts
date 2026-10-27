@@ -113,24 +113,26 @@ export class SessionService {
   async current(code: string, token: string): Promise<TurnView> {
     let turn!: session.Turn;
     let member!: Member;
+    let region!: string;
     await this.deps.store.update(code, (state) => {
       member = session.findMemberByToken(state, token);
       turn = session.currentTurn(state, member.id);
+      region = state.settings.region;
     });
-    return this.turnView(turn, member);
+    return this.turnView(turn, member, region);
   }
 
   async vote(code: string, token: string, movieId: number, vote: Vote): Promise<TurnView> {
     let turn!: session.Turn;
     let voter!: Member;
-    await this.mutateAsMember(code, token, (state, member) => {
+    const view = await this.mutateAsMember(code, token, (state, member) => {
       voter = member;
       const events = session.castVote(state, member.id, movieId, vote, this.now());
       // Hand out the next movie in the same write, so a vote never leaves you empty-handed.
       turn = state.status === 'voting' ? session.currentTurn(state, member.id) : statusTurn(state);
       return events;
     });
-    return this.turnView(turn, voter);
+    return this.turnView(turn, voter, view.settings.region);
   }
 
   async loadMore(code: string, token: string): Promise<SessionView> {
@@ -159,7 +161,7 @@ export class SessionService {
     if (state.status === 'lobby') throw new DomainError('conflict', 'Voting has not started yet');
     const result = session.closestResult(state);
     return {
-      movie: result ? await this.deps.localizer.localize(result.movie, languageOf(member)) : null,
+      movie: result ? await this.deps.localizer.localize(result.movie, languageOf(member), state.settings.region) : null,
       approvals: result?.approvals ?? 0,
       members: state.members.length,
     };
@@ -197,11 +199,14 @@ export class SessionService {
 
   private async view(state: SessionState, viewer: Member): Promise<SessionView> {
     const { match, ...result } = view(state, viewer);
-    return { ...result, match: match && (await this.deps.localizer.localize(match, result.you.language)) };
+    return {
+      ...result,
+      match: match && (await this.deps.localizer.localize(match, result.you.language, state.settings.region)),
+    };
   }
 
-  private async turnView(turn: session.Turn, member: Member): Promise<TurnView> {
-    const movie = 'movie' in turn ? await this.deps.localizer.localize(turn.movie, languageOf(member)) : null;
+  private async turnView(turn: session.Turn, member: Member, region: string): Promise<TurnView> {
+    const movie = 'movie' in turn ? await this.deps.localizer.localize(turn.movie, languageOf(member), region) : null;
     return { status: turn.kind, movie };
   }
 

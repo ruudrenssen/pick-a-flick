@@ -25,6 +25,10 @@ export function MovieCard(props: { movie: Movie; poster?: boolean }) {
         </Show>
       </h2>
 
+      <Show when={props.movie.genres.length > 0}>
+        <p class={styles['movie-card-genres']}>{props.movie.genres.join(', ')}</p>
+      </Show>
+
       <Facts movie={props.movie} />
 
       <p>{props.movie.overview}</p>

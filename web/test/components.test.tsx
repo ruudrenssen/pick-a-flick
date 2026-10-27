@@ -175,16 +175,15 @@ describe('MovieCard', () => {
   it('shows the poster, release year among the facts and overview', async () => {
     render(() => <MovieCard movie={{ ...movie(1), posterUrl: 'https://image.tmdb.org/p1.jpg' }} />);
     expect(screen.getByRole('img', { name: 'Poster for Movie 1' }).getAttribute('src')).toBe('https://image.tmdb.org/p1.jpg');
-    expect(screen.getByText('Released').tagName).toBe('DT');
-    expect(screen.getByText('Released').nextElementSibling?.textContent).toBe('2024');
+    expect(screen.getByText('2024', { selector: 'li' })).toBeTruthy();
     expect(screen.getByText('About movie 1')).toBeTruthy();
   });
 
   it('leaves out what the movie lacks', () => {
     render(() => <MovieCard movie={{ ...movie(1), releaseDate: null }} />);
     expect(screen.queryByRole('img')).toBeNull();
-    expect(screen.queryByText(/Released/)).toBeNull();
-    expect(document.querySelector('dt')).toBeNull();
+    expect(screen.queryByText('2024')).toBeNull();
+    expect(document.querySelector('dt, li')).toBeNull();
   });
 
   it('puts the star rating directly above the title', () => {
@@ -196,8 +195,9 @@ describe('MovieCard', () => {
 
 describe('Facts', () => {
   it('shows a code the browser cannot name as it is', () => {
-    render(() => <Facts movie={{ ...movie(1), originCountries: ['NL', '1'], originalLanguage: 'nl' }} />);
-    expect(screen.getByText('Country').nextElementSibling?.textContent).toBe('Netherlands, 1');
-    expect(screen.getByText('Language').nextElementSibling?.textContent).toBe('Dutch');
+    render(() => <Facts movie={{ ...movie(1), originCountries: ['NL', '1'], originalLanguage: 'nl', certification: 'PG-13' }} />);
+    expect(screen.getByText('PG-13', { selector: 'li' })).toBeTruthy();
+    expect(screen.getByText('Netherlands, 1', { selector: 'li' })).toBeTruthy();
+    expect(screen.getByText('Dutch', { selector: 'li' })).toBeTruthy();
   });
 });

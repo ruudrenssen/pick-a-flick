@@ -377,6 +377,11 @@ export interface paths {
                                      * @example en
                                      */
                                     originalLanguage: string | null;
+                                    /**
+                                     * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                                     * @example 12
+                                     */
+                                    certification: string | null;
                                 } | null;
                             };
                         };
@@ -540,6 +545,11 @@ export interface paths {
                                  * @example en
                                  */
                                 originalLanguage: string | null;
+                                /**
+                                 * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                                 * @example 12
+                                 */
+                                certification: string | null;
                             } | null;
                         };
                     };
@@ -712,6 +722,11 @@ export interface paths {
                                      * @example en
                                      */
                                     originalLanguage: string | null;
+                                    /**
+                                     * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                                     * @example 12
+                                     */
+                                    certification: string | null;
                                 } | null;
                             };
                         };
@@ -933,6 +948,11 @@ export interface paths {
                                  * @example en
                                  */
                                 originalLanguage: string | null;
+                                /**
+                                 * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                                 * @example 12
+                                 */
+                                certification: string | null;
                             } | null;
                         };
                     };
@@ -1084,6 +1104,11 @@ export interface paths {
                                  * @example en
                                  */
                                 originalLanguage: string | null;
+                                /**
+                                 * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                                 * @example 12
+                                 */
+                                certification: string | null;
                             } | null;
                         };
                     };
@@ -1219,6 +1244,11 @@ export interface paths {
                                  * @example en
                                  */
                                 originalLanguage: string | null;
+                                /**
+                                 * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                                 * @example 12
+                                 */
+                                certification: string | null;
                             } | null;
                         };
                     };
@@ -1354,6 +1384,11 @@ export interface paths {
                                  * @example en
                                  */
                                 originalLanguage: string | null;
+                                /**
+                                 * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                                 * @example 12
+                                 */
+                                certification: string | null;
                             } | null;
                         };
                     };
@@ -1521,6 +1556,11 @@ export interface paths {
                                  * @example en
                                  */
                                 originalLanguage: string | null;
+                                /**
+                                 * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                                 * @example 12
+                                 */
+                                certification: string | null;
                             } | null;
                         };
                     };
@@ -1678,6 +1718,11 @@ export interface paths {
                                  * @example en
                                  */
                                 originalLanguage: string | null;
+                                /**
+                                 * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                                 * @example 12
+                                 */
+                                certification: string | null;
                             } | null;
                             approvals: number;
                             members: number;

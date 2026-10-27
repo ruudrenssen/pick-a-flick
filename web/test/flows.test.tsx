@@ -229,9 +229,10 @@ describe('voting', () => {
     open('/ABCD');
 
     await screen.findByRole('heading', { name: 'Movie 1' });
-    expect(screen.getByText('Genre').nextElementSibling?.textContent).toBe('Comedy, Adventure');
-    expect(screen.getByText('Country').nextElementSibling?.textContent).toBe('United States, United Kingdom');
-    expect(screen.getByText('Language', { selector: 'dt' }).nextElementSibling?.textContent).toBe('French');
+    expect(screen.getByText('Comedy, Adventure').tagName).toBe('P');
+    expect(screen.queryByText('Genre')).toBeNull();
+    expect(screen.getByText('United States, United Kingdom', { selector: 'li' })).toBeTruthy();
+    expect(screen.getByText('French', { selector: 'li' })).toBeTruthy();
   });
 
   it('asks before leaving and only leaves once confirmed', async () => {
