@@ -41,7 +41,7 @@ export function pickColours(pixels: Uint8ClampedArray): ThemeColours | null {
 
   const accent = lightenUntil(best, (c) => contrast(c, ON_ACCENT) >= MIN_CONTRAST && contrast(c, FIELD) >= MIN_CONTRAST);
   // Values and secondary buttons read as a paler tint of the accent, like the drawn themes.
-  const ink = mix(accent, [255, 255, 255], 0.5);
+  const ink = mix(accent, [255, 255, 255], 0.875);
   const shade = mix(accent, [0, 0, 0], 0.95);
   return { shade: hex(shade), accent: hex(accent), inkLabel: hex(accent), ink: hex(ink) };
 }
