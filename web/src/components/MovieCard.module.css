@@ -5,15 +5,23 @@
     padding: 0 var(--size-l5) var(--size-l3);
 }
 
-/* On Vote and Match the title waits for the poster to fade in, then follows. */
-:global(main[data-poster='loading']) .movie-card-title {
+/* On Vote and Match the title waits for the poster to fade in, then follows.
+   Hidden is the resting state and only the animation shows it, so a new
+   movie's logo never shows before its fade. */
+:global(main[data-poster]) .movie-card-title {
     opacity: 0;
 }
 
 :global(main[data-poster='ready']) .movie-card-title {
-    animation: fade-in var(--fade) ease-out var(--fade) both;
+    animation: fade-in var(--fade) ease-out var(--fade) forwards;
 }
 
 @keyframes fade-in {
-    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :global(main[data-poster='ready']) .movie-card-title {
+        opacity: 1;
+    }
 }

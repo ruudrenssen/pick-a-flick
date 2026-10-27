@@ -71,18 +71,16 @@ main {
      so the text on it reads. Set here, not in tokens.css, so it uses the
      colour the screen sets on itself. */
   &[data-poster] {
+    --cover: 1;
     --veil: linear-gradient(lch(from var(--screen) l c h / var(--cover)) 0 0),
       radial-gradient(ellipse at center, lch(from var(--screen) l c h / .4), lch(from var(--screen) l c h / .8));
   }
 
   /* The poster is covered in the screen colour until it has loaded, then fades
-     in; the movie's title follows it (MovieCard.module.css). */
-  &[data-poster='loading'] {
-    --cover: 1;
-  }
-
+     in; the movie's title follows it (MovieCard.module.css). Covered is the
+     resting state and only the animation uncovers it, so nothing shows early. */
   &[data-poster='ready'] {
-    animation: uncover var(--fade) ease-out;
+    animation: uncover var(--fade) ease-out forwards;
   }
 
   @media (orientation: landscape) {
@@ -352,12 +350,17 @@ label:has(> :focus-visible),
 }
 
 @keyframes uncover {
-  from { --cover: 1; }
+  to { --cover: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
     animation: none !important;
+  }
+
+  /* Without the fade, a loaded poster shows at once. */
+  main[data-poster='ready'] {
+    --cover: 0;
   }
 }
