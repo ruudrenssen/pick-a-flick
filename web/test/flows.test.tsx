@@ -3,39 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App';
 import { setLanguage } from '../src/i18n';
-import { FakeEventSource, fakeApi, languages } from './fakeApi';
+import { FakeEventSource, fakeApi, languages, member, movie, sessionView } from './fakeApi';
 
 // jsdom can't decode images, so the logo's colours are stubbed.
 vi.mock('../src/logoColours', () => ({
   logoColours: async () => ({ accent: '#ff8800', inkLabel: '#ff8800', ink: '#ffc488' }),
 }));
-
-const movie = (id: number) => ({
-  id,
-  title: `Movie ${id}`,
-  overview: `About movie ${id}`,
-  releaseDate: '2024-05-01',
-  posterUrl: null,
-  voteAverage: 7.25,
-  logoUrl: null as string | null,
-  credits: { directors: [] as string[], writers: [] as string[], music: [] as string[], cast: [] as Array<{ name: string; character: string; profileUrl: string | null }> },
-  genres: [] as string[],
-  originCountries: [] as string[],
-  originalLanguage: null as string | null,
-});
-
-const member = { id: 'm1', nickname: 'Rudy', language: 'en-US', isHost: true };
-const sessionView = (overrides: object = {}) => ({
-  code: 'ABCD',
-  status: 'voting',
-  settings: { region: 'NL', providers: [8], kidsMode: false, shuffle: false },
-  you: member,
-  members: [member],
-  moviesLeft: 250,
-  canLoadMore: false,
-  match: null,
-  ...overrides,
-});
 
 function open(path: string) {
   setLanguage('en-US');
@@ -310,5 +283,303 @@ describe('voting', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Load the next 250 movies' }));
     expect(document.body.dataset.theme).toBe('nomatch');
     await waitFor(() => expect(calls.some((c) => c.route === 'POST /sessions/ABCD/load-more')).toBe(true));
+  });
+});
+
+describe('not found', () => {
+  it('shows the not found page for any other address', () => {
+    fakeApi({ 'GET /catalog/languages': () => languages });
+    open('/no/such/page');
+    expect(screen.getByRole('heading', { name: 'Not found!' })).toBeTruthy();
+    expect(document.body.dataset.theme).toBe('e404');
+    expect(screen.getByRole('link', { name: 'Go to homepage' }).getAttribute('href')).toBe('/');
+  });
+});
+
+describe('create, more', () => {
+  const regions = [
+    { code: 'US', name: 'United States', kidsMode: true },
+    { code: 'BR', name: 'Brazil', kidsMode: false },
+  ];
+
+  it('starts over with services and Kids Mode for a new region', async () => {
+    const calls = fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /catalog/regions': () => regions,
+      'GET /catalog/providers': (request) =>
+        new URL(request.url).searchParams.get('region') === 'BR'
+          ? [{ id: 99, name: 'Globoplay', logoUrl: null }]
+          : [{ id: 8, name: 'Netflix', logoUrl: null }],
+    });
+    open('/create');
+
+    await userEvent.click(await screen.findByLabelText('Netflix'));
+    const submit = screen.getByRole('button', { name: 'Create session' }) as HTMLButtonElement;
+    expect(submit.disabled).toBe(false);
+
+    await userEvent.selectOptions(screen.getByLabelText('Watching in'), 'BR');
+    expect(await screen.findByLabelText('Globoplay')).toBeTruthy();
+    expect(calls.map((c) => c.route)).toContain('GET /catalog/providers');
+    expect(submit.disabled).toBe(true);
+    expect((screen.getByRole('group', { name: 'Children watching?' }) as HTMLFieldSetElement).disabled).toBe(true);
+    expect(screen.getByText('Not available for this region yet.')).toBeTruthy();
+    expect((screen.getByLabelText('No') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('sends Shuffle and shows why creating failed', async () => {
+    const calls = fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /catalog/regions': () => regions,
+      'GET /catalog/providers': () => [{ id: 8, name: 'Netflix', logoUrl: null }],
+      'POST /sessions': () =>
+        Response.json({ error: 'unprocessable', message: 'No movies match these Session Settings' }, { status: 422 }),
+    });
+    open('/create');
+
+    await userEvent.type(await screen.findByLabelText('Your name'), '  Rudy  ');
+    await userEvent.click(screen.getByLabelText('Netflix'));
+    await userEvent.click(screen.getByLabelText('Shuffle movies instead of most popular first'));
+    await userEvent.click(screen.getByRole('button', { name: 'Create session' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('No movies match these Session Settings');
+    expect(location.pathname).toBe('/create');
+    expect(calls.find((c) => c.route === 'POST /sessions')?.body).toMatchObject({
+      nickname: 'Rudy',
+      settings: { shuffle: true },
+    });
+    expect((screen.getByRole('button', { name: 'Create session' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+});
+
+describe('join, more', () => {
+  it('joins with the chosen name and shows the lobby', async () => {
+    const guest = { id: 'm2', nickname: 'Sam', language: 'en-US', isHost: false };
+    const lobby = sessionView({ status: 'lobby', you: guest, members: [member, guest] });
+    const calls = fakeApi({
+      'GET /catalog/languages': () => languages,
+      'POST /sessions/{code}/members': () => ({ token: 'sam-token', session: lobby }),
+      'GET /sessions/{code}': () => lobby,
+    });
+    open('/abcd');
+
+    expect(screen.getByText('Session code: ABCD')).toBeTruthy();
+    await userEvent.type(screen.getByLabelText('Your name'), 'Sam');
+    await userEvent.click(screen.getByRole('button', { name: 'Join session' }));
+
+    expect(await screen.findByText('Waiting for the host to start.')).toBeTruthy();
+    expect(calls.find((c) => c.route === 'POST /sessions/ABCD/members')?.body).toEqual({ nickname: 'Sam', language: 'en-US' });
+    expect(localStorage.getItem('pick-a-flick:session:ABCD')).toBe('sam-token');
+    expect(calls.find((c) => c.route === 'GET /sessions/ABCD')?.authorization).toBe('Bearer sam-token');
+  });
+
+  it('explains that an unknown code may have expired', async () => {
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'POST /sessions/{code}/members': () => Response.json({ error: 'not_found', message: 'Session not found' }, { status: 404 }),
+    });
+    open('/WXYZ');
+    await userEvent.type(screen.getByLabelText('Your name'), 'Sam');
+    await userEvent.click(screen.getByRole('button', { name: 'Join session' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('There is no session with code WXYZ. It may have expired.');
+  });
+
+  it('shows any other failure as it is', async () => {
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'POST /sessions/{code}/members': () => Response.json({ error: 'conflict', message: 'That nickname is already taken' }, { status: 409 }),
+    });
+    open('/ABCD');
+    await userEvent.type(screen.getByLabelText('Your name'), 'Rudy');
+    await userEvent.click(screen.getByRole('button', { name: 'Join session' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('That nickname is already taken');
+  });
+});
+
+describe('lobby', () => {
+  it('lets the Host start, then shows the first movie', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    let started = false;
+    const calls = fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView({ status: started ? 'voting' : 'lobby' }),
+      'POST /sessions/{code}/start': () => {
+        started = true;
+        return sessionView();
+      },
+      'GET /sessions/{code}/current': () => ({ status: 'movie', movie: movie(1) }),
+    });
+    open('/ABCD');
+
+    expect(document.body.dataset.theme).toBe('join');
+    await userEvent.click(await screen.findByRole('button', { name: 'Start voting' }));
+    expect(await screen.findByRole('heading', { name: 'Movie 1' })).toBeTruthy();
+    expect(calls.map((c) => c.route)).toContain('POST /sessions/ABCD/start');
+    expect(document.body.dataset.theme).toBe('vote');
+  });
+
+  it('shows newcomers as soon as the stream says they joined', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    const members = [member];
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView({ status: 'lobby', members: [...members] }),
+    });
+    open('/ABCD');
+
+    await screen.findByText('Rudy');
+    members.push({ id: 'm2', nickname: 'Sam', language: 'en-US', isHost: false });
+    FakeEventSource.last!.emit('member_joined');
+    expect(await screen.findByText('Sam')).toBeTruthy();
+  });
+
+  it('copies the invite link where the browser cannot share', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView({ status: 'lobby' }),
+    });
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    open('/ABCD');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'invite via shared link' }));
+    expect(writeText).toHaveBeenCalledWith('http://localhost:3000/ABCD');
+    expect((await screen.findByRole('status')).textContent).toBe('Link copied');
+  });
+
+  it("opens the device's share sheet where it can", async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView({ status: 'lobby' }),
+    });
+    const share = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    open('/ABCD');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'invite via shared link' }));
+    expect(share).toHaveBeenCalledWith(expect.objectContaining({ url: 'http://localhost:3000/ABCD', text: 'Pick a movie with us: http://localhost:3000/ABCD' }));
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+  });
+
+  it('closes the event stream on leaving the screen', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView({ status: 'lobby' }),
+    });
+    const { unmount } = open('/ABCD');
+    await screen.findByRole('button', { name: 'Start voting' });
+    const stream = FakeEventSource.last!;
+    unmount();
+    expect(stream.closed).toBe(true);
+  });
+});
+
+describe('session, more', () => {
+  it('tells the API when the Member picks another language, and reloads', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    let lang = 'en-US';
+    const calls = fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView(),
+      'GET /sessions/{code}/current': () => ({ status: 'movie', movie: { ...movie(1), title: lang === 'nl' ? 'Film 1' : 'Movie 1' } }),
+      'PATCH /sessions/{code}/members/me': async (request) => {
+        lang = ((await request.json()) as { language: string }).language;
+        return sessionView();
+      },
+    });
+    open('/ABCD');
+
+    await screen.findByRole('heading', { name: 'Movie 1' });
+    await userEvent.selectOptions(screen.getByLabelText('Language'), 'nl');
+    expect(await screen.findByRole('heading', { name: 'Film 1' })).toBeTruthy();
+    expect(calls.find((c) => c.route === 'PATCH /sessions/ABCD/members/me')?.body).toEqual({ language: 'nl' });
+    expect(await screen.findByRole('button', { name: 'Ja' })).toBeTruthy();
+  });
+
+  it('shows a failed vote and lets the Member try again', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    let fail = true;
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView(),
+      'GET /sessions/{code}/current': () => ({ status: 'movie', movie: movie(1) }),
+      'POST /sessions/{code}/votes': () =>
+        fail ? Response.json({ error: 'internal', message: 'Something broke' }, { status: 500 }) : { status: 'movie', movie: movie(2) },
+    });
+    open('/ABCD');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Approve' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('Something broke');
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+
+    fail = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(await screen.findByRole('heading', { name: 'Movie 2' })).toBeTruthy();
+  });
+
+  it('says the lobby can be rejoined before the start, and not after', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView({ status: 'lobby' }),
+    });
+    open('/ABCD');
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave session' }));
+    expect(screen.getByText(/You can join again with the session code/)).toBeTruthy();
+  });
+
+  it('shows the Match without a way to leave', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView({ status: 'matched', match: movie(4) }),
+    });
+    open('/ABCD');
+    expect(await screen.findByRole('heading', { name: "It's a match!" })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Movie 4' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Leave session' })).toBeNull();
+    expect(document.body.dataset.theme).toBe('vote');
+  });
+
+  it('marks the poster ready once it has loaded', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    const loads: Array<() => void> = [];
+    vi.stubGlobal('Image', class {
+      crossOrigin = '';
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      set src(_url: string) {
+        loads.push(() => this.onload?.());
+      }
+    });
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView(),
+      'GET /sessions/{code}/current': () => ({ status: 'movie', movie: { ...movie(1), posterUrl: 'https://image.tmdb.org/p1.jpg' } }),
+    });
+    open('/ABCD');
+
+    await screen.findByRole('heading', { name: 'Movie 1' });
+    const main = document.querySelector('main')!;
+    expect(main.dataset.poster).toBe('loading');
+    loads.forEach((load) => load());
+    await waitFor(() => expect(main.dataset.poster).toBe('ready'));
+  });
+
+  it('shows the closest call when the pool ran out', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView({ status: 'exhausted' }),
+      'GET /sessions/{code}/closest': () => ({ movie: movie(5), approvals: 1, members: 2 }),
+    });
+    open('/ABCD');
+    await userEvent.click(await screen.findByRole('button', { name: 'See the closest call' }));
+    expect(await screen.findByText('1 of 2 approved')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Movie 5' })).toBeTruthy();
   });
 });
