@@ -1,0 +1,277 @@
+// The TMDB client against a stubbed fetch: which requests it sends and how it
+// reads the answers. TMDB itself is never called.
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DomainError } from '../src/domain/errors.js';
+import { TmdbClient } from '../src/tmdb/client.js';
+
+const settings = { region: 'NL', providers: [8, 337], kidsMode: false, shuffle: false };
+
+type Route = (url: URL) => unknown;
+
+/** Answers each request by path; records every URL and its headers. */
+function stubTmdb(routes: Record<string, Route>) {
+  const requests: Array<{ url: URL; headers: Headers }> = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: URL, init?: RequestInit) => {
+      const url = new URL(input);
+      requests.push({ url, headers: new Headers(init?.headers) });
+      const route = routes[url.pathname.replace(/^\/3/, '')];
+      if (!route) return new Response('not found', { status: 404 });
+      const result = route(url);
+      return result instanceof Response ? result : Response.json(result);
+    }),
+  );
+  return requests;
+}
+
+/** A discover endpoint over `total` movies with ids 1..total, 20 per page. */
+function discover(total: number) {
+  return (url: URL) => {
+    const page = Number(url.searchParams.get('page'));
+    const ids = Array.from({ length: 20 }, (_, i) => (page - 1) * 20 + i + 1).filter((id) => id <= total);
+    return {
+      page,
+      total_pages: Math.ceil(total / 20),
+      total_results: total,
+      results: ids.map((id) => ({
+        id,
+        title: `Movie ${id}`,
+        overview: '',
+        release_date: id === 1 ? '' : '2024-01-01',
+        poster_path: id === 1 ? null : `/p${id}.jpg`,
+        vote_average: 7,
+      })),
+    };
+  };
+}
+
+const client = () => new TmdbClient('secret', 'https://tmdb.test/3');
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('discover', () => {
+  it('sends the token and the Session Settings, most popular first', async () => {
+    const requests = stubTmdb({ '/discover/movie': discover(40) });
+    await client().discover(settings, 0, 5);
+
+    const [{ url, headers }] = requests;
+    expect(headers.get('Authorization')).toBe('Bearer secret');
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      page: '1',
+      language: 'en-US',
+      sort_by: 'popularity.desc',
+      include_adult: 'false',
+      watch_region: 'NL',
+      with_watch_providers: '8|337',
+      with_watch_monetization_types: 'flatrate',
+    });
+  });
+
+  it("caps the certification at the country's Kids Mode rating", async () => {
+    const requests = stubTmdb({ '/discover/movie': discover(40) });
+    await client().discover({ ...settings, kidsMode: true }, 0, 5);
+    expect(requests[0].url.searchParams.get('certification_country')).toBe('NL');
+    expect(requests[0].url.searchParams.get('certification.lte')).toBe('12');
+  });
+
+  it('starts mid-page at the offset and reads pages until the batch is full', async () => {
+    const requests = stubTmdb({ '/discover/movie': discover(100) });
+    const batch = await client().discover(settings, 30, 25);
+
+    expect(requests.map((r) => r.url.searchParams.get('page'))).toEqual(['2', '3']);
+    expect(batch.movies.map((m) => m.id)).toEqual(Array.from({ length: 25 }, (_, i) => 31 + i));
+    expect(batch).toMatchObject({ nextOffset: 55, exhausted: false });
+  });
+
+  it('reports exhausted once TMDB has nothing after the batch', async () => {
+    stubTmdb({ '/discover/movie': discover(30) });
+    const batch = await client().discover(settings, 0);
+    expect(batch.movies).toHaveLength(30);
+    expect(batch).toMatchObject({ nextOffset: 30, exhausted: true });
+  });
+
+  it('stops at an empty page even when TMDB promised more', async () => {
+    const requests = stubTmdb({
+      '/discover/movie': (url) => ({ ...discover(url.searchParams.get('page') === '1' ? 20 : 0)(url), total_results: 999 }),
+    });
+    const batch = await client().discover(settings, 0);
+    expect(requests).toHaveLength(2);
+    expect(batch).toMatchObject({ nextOffset: 20, exhausted: true });
+  });
+
+  it('never asks past page 500, the last one TMDB serves', async () => {
+    stubTmdb({ '/discover/movie': (url) => ({ ...discover(20_000)(url), total_results: 20_000 }) });
+    const batch = await client().discover(settings, 9_990, 250);
+    expect(batch.movies).toHaveLength(10);
+    expect(batch).toMatchObject({ nextOffset: 10_000, exhausted: true });
+  });
+
+  it('turns TMDB movies into Movies, with full poster URLs', async () => {
+    stubTmdb({ '/discover/movie': discover(2) });
+    const { movies } = await client().discover(settings, 0);
+    expect(movies).toEqual([
+      { id: 1, title: 'Movie 1', overview: '', releaseDate: null, posterUrl: null, voteAverage: 7 },
+      {
+        id: 2,
+        title: 'Movie 2',
+        overview: '',
+        releaseDate: '2024-01-01',
+        posterUrl: 'https://image.tmdb.org/t/p/w780/p2.jpg',
+        voteAverage: 7,
+      },
+    ]);
+  });
+});
+
+describe('catalog lookups', () => {
+  it('sorts regions by name and asks TMDB only once', async () => {
+    const requests = stubTmdb({
+      '/watch/providers/regions': () => ({
+        results: [
+          { iso_3166_1: 'NL', english_name: 'Netherlands' },
+          { iso_3166_1: 'BE', english_name: 'Belgium' },
+        ],
+      }),
+    });
+    const tmdb = client();
+    expect(await tmdb.regions()).toEqual([
+      { code: 'BE', name: 'Belgium' },
+      { code: 'NL', name: 'Netherlands' },
+    ]);
+    await tmdb.regions();
+    expect(requests).toHaveLength(1);
+  });
+
+  it("orders a region's services by TMDB's display priority there, caching per region", async () => {
+    const requests = stubTmdb({
+      '/watch/providers/movie': () => ({
+        results: [
+          { provider_id: 1, provider_name: 'Unranked', logo_path: null },
+          { provider_id: 8, provider_name: 'Netflix', logo_path: '/n.png', display_priorities: { NL: 2, US: 1 } },
+          { provider_id: 337, provider_name: 'Disney Plus', logo_path: '/d.png', display_priorities: { NL: 1 } },
+        ],
+      }),
+    });
+    const tmdb = client();
+    const providers = await tmdb.providers('NL');
+    expect(providers.map((p) => p.name)).toEqual(['Disney Plus', 'Netflix', 'Unranked']);
+    expect(providers[0].logoUrl).toBe('https://image.tmdb.org/t/p/w780/d.png');
+    expect(providers[2].logoUrl).toBeNull();
+    expect(requests[0].url.searchParams.get('watch_region')).toBe('NL');
+
+    await tmdb.providers('NL');
+    await tmdb.providers('US');
+    expect(requests).toHaveLength(2);
+  });
+
+  it('lists languages and the regional variants of known ones, without "no language"', async () => {
+    stubTmdb({
+      '/configuration/languages': () => [
+        { iso_639_1: 'nl', english_name: 'Dutch', name: 'Nederlands' },
+        { iso_639_1: 'xx', english_name: 'No Language', name: '' },
+        { iso_639_1: 'pt', english_name: 'Portuguese', name: 'Português' },
+      ],
+      '/configuration/primary_translations': () => ['nl-NL', 'pt-BR', 'zz-ZZ'],
+    });
+    expect(await client().languages()).toEqual([
+      { code: 'nl', englishName: 'Dutch', nativeName: 'Nederlands' },
+      { code: 'pt', englishName: 'Portuguese', nativeName: 'Português' },
+      { code: 'nl-NL', englishName: 'Dutch', nativeName: 'Nederlands' },
+      { code: 'pt-BR', englishName: 'Portuguese', nativeName: 'Português' },
+    ]);
+  });
+
+  it('sorts each country’s certifications from lowest to highest', async () => {
+    stubTmdb({
+      '/certification/movie/list': () => ({
+        certifications: {
+          NL: [
+            { certification: '12', meaning: 'Twelve', order: 4 },
+            { certification: 'AL', meaning: 'All', order: 1 },
+          ],
+        },
+      }),
+    });
+    const certifications = await client().certifications();
+    expect(certifications.NL.map((c) => c.certification)).toEqual(['AL', '12']);
+  });
+});
+
+describe('details', () => {
+  it('asks for images in the language, English and without text, with the credits', async () => {
+    const requests = stubTmdb({ '/movie/7': () => ({ title: 'Zeven', overview: 'Een film' }) });
+    await client().details(7, 'nl-NL');
+    expect(Object.fromEntries(requests[0].url.searchParams)).toEqual({
+      language: 'nl-NL',
+      append_to_response: 'images,credits',
+      include_image_language: 'nl,en,null',
+    });
+  });
+
+  it('does not ask for English images twice', async () => {
+    const requests = stubTmdb({ '/movie/7': () => ({}) });
+    await client().details(7, 'en-US');
+    expect(requests[0].url.searchParams.get('include_image_language')).toBe('en,null');
+  });
+
+  it('reads text, images, credits and facts', async () => {
+    stubTmdb({
+      '/movie/7': () => ({
+        title: 'Zeven',
+        overview: 'Een film',
+        images: {
+          posters: [{ iso_639_1: '', file_path: '/p.jpg', vote_average: 5.5, vote_count: 3 }],
+          logos: [{ iso_639_1: 'nl', file_path: '/l.png', vote_average: 4, vote_count: 1 }],
+        },
+        credits: { crew: [{ name: 'Someone', job: 'Director' }] },
+        genres: [{ id: 18, name: 'Drama' }],
+        origin_country: ['NL'],
+        original_language: 'nl',
+      }),
+    });
+    expect(await client().details(7, 'nl-NL')).toEqual({
+      title: 'Zeven',
+      overview: 'Een film',
+      posters: [{ language: null, url: 'https://image.tmdb.org/t/p/w780/p.jpg', score: 5.5, voteCount: 3 }],
+      logos: [{ language: 'nl', url: 'https://image.tmdb.org/t/p/w500/l.png', score: 4, voteCount: 1 }],
+      credits: { directors: ['Someone'], writers: [], music: [], cast: [] },
+      genres: ['Drama'],
+      originCountries: ['NL'],
+      originalLanguage: 'nl',
+    });
+  });
+
+  it('is empty, not undefined, where TMDB sends nothing', async () => {
+    stubTmdb({ '/movie/7': () => ({}) });
+    expect(await client().details(7, 'nl-NL')).toMatchObject({ title: '', overview: '', posters: [], logos: [] });
+  });
+});
+
+describe('errors', () => {
+  it('turns a failed TMDB answer into an upstream error', async () => {
+    stubTmdb({ '/watch/providers/regions': () => new Response('rate limited', { status: 429 }) });
+    const error = await client().regions().catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(DomainError);
+    expect(error).toMatchObject({ code: 'upstream', statusCode: 502 });
+    expect((error as Error).message).toMatch(/\/watch\/providers\/regions failed with 429: rate limited/);
+  });
+
+  it('turns an unreachable TMDB into an upstream error', async () => {
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('fetch failed');
+    });
+    await expect(client().languages()).rejects.toMatchObject({ code: 'upstream', message: /Could not reach TMDB: fetch failed/ });
+  });
+
+  it('does not cache a failed lookup', async () => {
+    let fail = true;
+    stubTmdb({
+      '/watch/providers/regions': () => (fail ? new Response('down', { status: 500 }) : { results: [] }),
+    });
+    const tmdb = client();
+    await expect(tmdb.regions()).rejects.toThrow();
+    fail = false;
+    expect(await tmdb.regions()).toEqual([]);
+  });
+});

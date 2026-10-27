@@ -5,8 +5,11 @@ import {
   closestResult,
   createSession,
   currentTurn,
+  findMemberByToken,
   loadMoreMovies,
+  MAX_MEMBERS,
   removeMember,
+  setLanguage,
   start,
   type Member,
   type SessionState,
@@ -17,6 +20,18 @@ const settings = { region: 'NL', providers: [8], kidsMode: false, shuffle: false
 
 function member(id: string, joinedAt = 0): Member {
   return { id, nickname: id, language: 'en-US', joinedAt, token: `token-${id}` };
+}
+
+function lobby(): SessionState {
+  return createSession({
+    code: 'ABCD',
+    host: member('host'),
+    settings,
+    movies: [movie(1), movie(2)],
+    tmdbOffset: 2,
+    tmdbExhausted: true,
+    now: 0,
+  });
 }
 
 function setup(memberIds: string[], movieCount = 5): SessionState {
@@ -73,10 +88,59 @@ describe('lobby', () => {
     expect(() => start(state, 'guest')).toThrow(/Only the Host/);
   });
 
+  it(`holds at most ${MAX_MEMBERS} Members`, () => {
+    const state = lobby();
+    for (let i = 1; i < MAX_MEMBERS; i++) addMember(state, member(`m${i}`));
+    expect(() => addMember(state, member('one-too-many'))).toThrow(/at most 20/);
+  });
+
+  it('announces who joined', () => {
+    expect(addMember(lobby(), member('sam'))).toEqual([{ type: 'member_joined', memberId: 'sam', nickname: 'sam' }]);
+  });
+
+  it('starts only once', () => {
+    const state = lobby();
+    expect(start(state, 'host')).toEqual([{ type: 'session_started' }]);
+    expect(() => start(state, 'host')).toThrow(/already started/);
+  });
+
+  it('has no movie to hand out before the start', () => {
+    expect(() => currentTurn(lobby(), 'host')).toThrow(/not started/);
+  });
+
+  it('keeps each movie once when TMDB repeats one', () => {
+    const state = createSession({
+      code: 'ABCD',
+      host: member('host'),
+      settings,
+      movies: [movie(1), movie(1), movie(2)],
+      tmdbOffset: 3,
+      tmdbExhausted: true,
+      now: 0,
+    });
+    expect(state.fresh).toEqual([1, 2]);
+  });
+
   it('refuses to create a Session without movies', () => {
     expect(() =>
       createSession({ code: 'ABCD', host: member('h'), settings, movies: [], tmdbOffset: 0, tmdbExhausted: true, now: 0 }),
     ).toThrow(/No movies/);
+  });
+});
+
+describe('members', () => {
+  it('finds a Member by token, and only in their own Session', () => {
+    const state = lobby();
+    expect(findMemberByToken(state, 'token-host').id).toBe('host');
+    expect(() => findMemberByToken(state, 'token-stranger')).toThrow(expect.objectContaining({ code: 'unauthorized' }));
+  });
+
+  it("changes one Member's language", () => {
+    const state = lobby();
+    addMember(state, member('sam'));
+    setLanguage(state, 'sam', 'nl-NL');
+    expect(state.members.map((m) => m.language)).toEqual(['en-US', 'nl-NL']);
+    expect(() => setLanguage(state, 'ghost', 'nl-NL')).toThrow(expect.objectContaining({ code: 'not_found' }));
   });
 });
 
@@ -100,6 +164,21 @@ describe('handing out movies', () => {
 });
 
 describe('Decline', () => {
+  it('empties the pool when the last movie is declined', () => {
+    const state = setup(['solo'], 1);
+    turn(state, 'solo');
+    expect(castVote(state, 'solo', 1, 'decline', 1)).toEqual([{ type: 'exhausted' }]);
+    expect(turn(state, 'solo')).toBe('exhausted');
+  });
+
+  it('does not count as exhausted while someone still holds a movie', () => {
+    const state = setup(['a', 'b'], 2);
+    turn(state, 'a'); // 1
+    turn(state, 'b'); // 2
+    expect(castVote(state, 'a', 1, 'decline', 1)).toEqual([]);
+    expect(state.status).toBe('voting');
+  });
+
   it('removes the movie for everyone', () => {
     const state = setup(['a', 'b'], 2);
     turn(state, 'a'); // 1
@@ -148,6 +227,19 @@ describe('Approve', () => {
     expect(currentTurn(state, 'a')).toMatchObject({ kind: 'matched', movie: { id: 1 } });
   });
 
+  it('passes the movie on with a pool_changed event', () => {
+    const state = setup(['a', 'b']);
+    turn(state, 'a');
+    expect(castVote(state, 'a', 1, 'approve', 1)).toEqual([{ type: 'pool_changed' }]);
+  });
+
+  it('accepts no votes after the Match', () => {
+    const state = setup(['solo']);
+    turn(state, 'solo');
+    castVote(state, 'solo', 1, 'approve', 1);
+    expect(() => castVote(state, 'solo', 2, 'approve', 2)).toThrow(/not open for voting/);
+  });
+
   it('a lone Member matches on their first Approve', () => {
     const state = setup(['solo']);
     turn(state, 'solo');
@@ -186,6 +278,40 @@ describe('running out of movies', () => {
     expect(state.status).toBe('voting');
     expect(turn(state, 'b')).toBe(3);
   });
+
+  it('only loads more once the pool is empty', () => {
+    const state = setup(['a']);
+    expect(() => loadMoreMovies(state, 'a', { movies: [movie(9)], tmdbOffset: 9, tmdbExhausted: true })).toThrow(
+      /once the Movie Pool is empty/,
+    );
+  });
+
+  it('refuses a batch with only movies the Session already has', () => {
+    const state = exhaust();
+    expect(() => loadMoreMovies(state, 'a', { movies: [movie(1), movie(2)], tmdbOffset: 4, tmdbExhausted: true })).toThrow(
+      /no more movies/,
+    );
+  });
+
+  it('has no Closest Result when nobody approved anything', () => {
+    const state = setup(['solo'], 1);
+    turn(state, 'solo');
+    castVote(state, 'solo', 1, 'decline', 1);
+    expect(closestResult(state)).toBeNull();
+  });
+
+  it('gives the Closest Result to the movie with the most Approves', () => {
+    const state = setup(['a', 'b', 'c'], 3);
+    turn(state, 'a'); // 1
+    castVote(state, 'a', 1, 'approve', 1);
+    turn(state, 'b'); // 1
+    castVote(state, 'b', 1, 'approve', 2);
+    turn(state, 'c'); // 1
+    castVote(state, 'c', 1, 'decline', 3);
+    turn(state, 'a'); // 2
+    castVote(state, 'a', 2, 'approve', 4);
+    expect(closestResult(state)).toEqual({ movie: movie(1), approvals: 2 });
+  });
 });
 
 describe('leaving', () => {
@@ -211,6 +337,31 @@ describe('leaving', () => {
     castVote(state, 'b', 1, 'approve', 2);
     const events = removeMember(state, 'c');
     expect(events).toContainEqual({ type: 'match', movieId: 1 });
+  });
+
+  it('puts an approved movie the leaver was holding back ahead of fresh ones', () => {
+    const state = setup(['a', 'b', 'c']);
+    turn(state, 'a'); // 1
+    castVote(state, 'a', 1, 'approve', 1);
+    turn(state, 'b'); // 1, approved by a
+    removeMember(state, 'b');
+    expect(turn(state, 'c')).toBe(1);
+  });
+
+  it('tells the others the pool changed, and keeps the Host when a guest leaves', () => {
+    const state = setup(['a', 'b', 'c']);
+    expect(removeMember(state, 'c')).toEqual([{ type: 'member_left', memberId: 'c' }, { type: 'pool_changed' }]);
+    expect(state.hostId).toBe('a');
+  });
+
+  it('only says who left while still in the lobby', () => {
+    const state = lobby();
+    addMember(state, member('sam'));
+    expect(removeMember(state, 'sam')).toEqual([{ type: 'member_left', memberId: 'sam' }]);
+  });
+
+  it('rejects someone who is not a Member', () => {
+    expect(() => removeMember(setup(['a']), 'ghost')).toThrow(/Not a Member/);
   });
 
   it('reports an empty Session when the last Member leaves', () => {

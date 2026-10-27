@@ -35,4 +35,18 @@ describe('logo proxy', () => {
     const app = await appWith((async () => new Response(null, { status: 404 })) as typeof fetch);
     expect((await app.inject('/images/logos/gone.png')).statusCode).toBe(404);
   });
+
+  it('answers 502 when TMDB fails to serve the logo', async () => {
+    const app = await appWith((async () => new Response(null, { status: 500 })) as typeof fetch);
+    const res = await app.inject('/images/logos/broken.png');
+    expect(res.statusCode).toBe(502);
+    expect(res.json()).toEqual({ error: 'image_unavailable', message: 'Logo not available' });
+  });
+
+  it('falls back to a generic content type and caches for a week', async () => {
+    const app = await appWith((async () => new Response(new Uint8Array([1]))) as typeof fetch);
+    const res = await app.inject('/images/logos/abc.webp');
+    expect(res.headers['content-type']).toBe('application/octet-stream');
+    expect(res.headers['cache-control']).toBe('public, max-age=604800, immutable');
+  });
 });
