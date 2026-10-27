@@ -50,7 +50,7 @@
   "vote.decline": "反対",
   "vote.waiting": "残りの映画に他の人が投票するのを待っています。",
   "vote.moviesLeft": "残り {count} 本",
-  "movie.released": "公開日 {date}",
+  "movie.released": "公開年",
   "movie.rating": "評価 {rating} / 10",
   "movie.poster": "{title} のポスター",
   "movie.genre": "ジャンル",

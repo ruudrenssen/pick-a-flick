@@ -172,10 +172,11 @@ describe('Lobby', () => {
 });
 
 describe('MovieCard', () => {
-  it("shows the poster, release date in the user's language and overview", async () => {
+  it('shows the poster, release year among the facts and overview', async () => {
     render(() => <MovieCard movie={{ ...movie(1), posterUrl: 'https://image.tmdb.org/p1.jpg' }} />);
     expect(screen.getByRole('img', { name: 'Poster for Movie 1' }).getAttribute('src')).toBe('https://image.tmdb.org/p1.jpg');
-    expect(screen.getByText('Released May 1, 2024')).toBeTruthy();
+    expect(screen.getByText('Released').tagName).toBe('DT');
+    expect(screen.getByText('Released').nextElementSibling?.textContent).toBe('2024');
     expect(screen.getByText('About movie 1')).toBeTruthy();
   });
 

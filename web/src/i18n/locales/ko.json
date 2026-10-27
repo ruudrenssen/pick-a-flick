@@ -50,7 +50,7 @@
   "vote.decline": "반대",
   "vote.waiting": "다른 사람들이 남은 영화에 투표하기를 기다리는 중입니다.",
   "vote.moviesLeft": "영화 {count}편 남음",
-  "movie.released": "개봉일 {date}",
+  "movie.released": "개봉 연도",
   "movie.rating": "평점 {rating} / 10",
   "movie.poster": "{title} 포스터",
   "movie.genre": "장르",

@@ -50,7 +50,7 @@
   "vote.decline": "Όχι",
   "vote.waiting": "Αναμονή για τις ψήφους των άλλων στις υπόλοιπες ταινίες.",
   "vote.moviesLeft": "Απομένουν {count} ταινίες",
-  "movie.released": "Κυκλοφορία {date}",
+  "movie.released": "Κυκλοφορία",
   "movie.rating": "Βαθμολογία {rating} / 10",
   "movie.poster": "Αφίσα της ταινίας {title}",
   "movie.genre": "Είδος",

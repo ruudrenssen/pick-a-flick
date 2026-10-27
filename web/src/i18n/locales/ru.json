@@ -50,7 +50,7 @@
   "vote.decline": "Против",
   "vote.waiting": "Ждём, пока остальные проголосуют за оставшиеся фильмы.",
   "vote.moviesLeft": "Осталось фильмов: {count}",
-  "movie.released": "Дата выхода: {date}",
+  "movie.released": "Год выхода",
   "movie.rating": "Рейтинг {rating} / 10",
   "movie.poster": "Постер фильма «{title}»",
   "movie.genre": "Жанр",

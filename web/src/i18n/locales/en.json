@@ -50,7 +50,7 @@
   "vote.decline": "Decline",
   "vote.waiting": "Waiting for the others to vote on the remaining movies.",
   "vote.moviesLeft": "{count} movies left",
-  "movie.released": "Released {date}",
+  "movie.released": "Released",
   "movie.rating": "Rating {rating} / 10",
   "movie.poster": "Poster for {title}",
   "movie.genre": "Genre",
