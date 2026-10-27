@@ -1,0 +1,6 @@
+.star-rating {
+    font-size: var(--size-s1);
+    font-family: sans-serif;
+    letter-spacing: .35ch;
+    margin-bottom: 1ex;
+}
