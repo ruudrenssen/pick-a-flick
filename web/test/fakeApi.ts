@@ -31,6 +31,35 @@ export const languages = [
   { code: 'nl-NL', englishName: 'Dutch', nativeName: 'Nederlands', fallbacks: ['nl', 'en-US'] },
 ];
 
+/** A Movie as the API sends it, with no artwork, credits or facts. */
+export const movie = (id: number) => ({
+  id,
+  title: `Movie ${id}`,
+  overview: `About movie ${id}`,
+  releaseDate: '2024-05-01',
+  posterUrl: null,
+  voteAverage: 7.25,
+  logoUrl: null as string | null,
+  credits: { directors: [] as string[], writers: [] as string[], music: [] as string[], cast: [] as Array<{ name: string; character: string; profileUrl: string | null }> },
+  genres: [] as string[],
+  originCountries: [] as string[],
+  originalLanguage: null as string | null,
+});
+
+export const member = { id: 'm1', nickname: 'Rudy', language: 'en-US', isHost: true };
+/** A one-Member Session that is voting, unless overridden. */
+export const sessionView = (overrides: object = {}) => ({
+  code: 'ABCD',
+  status: 'voting',
+  settings: { region: 'NL', providers: [8], kidsMode: false, shuffle: false },
+  you: member,
+  members: [member],
+  moviesLeft: 250,
+  canLoadMore: false,
+  match: null,
+  ...overrides,
+});
+
 /** Stands in for EventSource, which jsdom lacks; tests fire events by hand. */
 export class FakeEventSource {
   static last: FakeEventSource | null = null;

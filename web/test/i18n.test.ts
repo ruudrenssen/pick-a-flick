@@ -1,6 +1,6 @@
 import { waitFor } from '@solidjs/testing-library';
 import { afterEach, describe, expect, it } from 'vitest';
-import { languageOptions, language, normalizeLanguage, setFallbackChains, setLanguage, t } from '../src/i18n';
+import { defaultChain, hasLabels, languageOptions, language, normalizeLanguage, setFallbackChains, setLanguage, t } from '../src/i18n';
 import { languages } from './fakeApi';
 import en from '../src/i18n/locales/en.json';
 
@@ -11,6 +11,23 @@ describe('normalizeLanguage', () => {
     expect(normalizeLanguage('NL')).toBe('nl');
     expect(normalizeLanguage('klingon')).toBeNull();
     expect(normalizeLanguage(undefined)).toBeNull();
+  });
+});
+
+describe('defaultChain', () => {
+  it('goes from region to base language to English, once each', () => {
+    expect(defaultChain('pt-BR')).toEqual(['pt-BR', 'pt', 'en-US']);
+    expect(defaultChain('nl')).toEqual(['nl', 'en-US']);
+    expect(defaultChain('en-US')).toEqual(['en-US', 'en']);
+  });
+});
+
+describe('hasLabels', () => {
+  it('is true for English and for languages with a label file, with or without a region', () => {
+    expect(hasLabels('en-GB')).toBe(true);
+    expect(hasLabels('nl-BE')).toBe(true);
+    expect(hasLabels('ja')).toBe(true);
+    expect(hasLabels('sv')).toBe(false);
   });
 });
 
@@ -68,6 +85,15 @@ describe('t', () => {
   it('falls back to English when no language in the chain has the label', () => {
     setLanguage('sv-SE');
     expect(t('home.create')).toBe('Create a session');
+  });
+
+  it('leaves an unknown placeholder as it is', () => {
+    expect(t('join.notFound')).toBe('There is no session with code {code}. It may have expired.');
+  });
+
+  it('sets the page language for screen readers and fonts', () => {
+    setLanguage('nl-NL');
+    expect(document.documentElement.lang).toBe('nl-NL');
   });
 
   it('remembers the choice on this device', () => {
