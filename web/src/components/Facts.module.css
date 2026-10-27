@@ -1,4 +1,9 @@
-/* The same labelled lines as Director, Writer and Music. */
+/* The values alone, side by side when they fit, set like the crew's names. */
 .facts {
-    composes: crew from './Credits.module.css';
+    display: flex;
+    flex-flow: row wrap;
+    gap: var(--size-s2) var(--size-base);
+    padding-inline: var(--size-s1);
+    font-size: var(--size-s1);
+    font-weight: 270;
 }
