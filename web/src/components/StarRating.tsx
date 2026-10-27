@@ -4,23 +4,19 @@ interface Props {
     value?: number
 }
 
-export function StarRating({value}: Props) {
-    let stars = '';
-    const v = value || 0;
+/** Stars for a 0–10 rating. */
+export function stars(value = 0): string {
+    if (value >= 8.5) return '★★★★★'
+    if (value >= 7.25) return '★★★★'
+    if (value >= 5.5) return '★★★'
+    if (value >= 3.5) return '★★'
+    return '★'
+}
 
-    if (v >= 8.5) {
-        stars = '★★★★★'
-    } else if (v >= 7.25) {
-        stars = '★★★★'
-    } else if (v >= 5.5) {
-        stars = '★★★'
-    } else if (v >= 3.5) {
-        stars = '★★'
-    } else if (v >= 0) {
-        stars = '★'
-    }
-
+// Props are read inside the JSX, never destructured: Solid renders a component once, so a
+// destructured value would keep the first movie's stars for every movie after it.
+export function StarRating(props: Props) {
     return (<div class={styles['star-rating']}>
-        { stars }
+        { stars(props.value) }
     </div>)
 }

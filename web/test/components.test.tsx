@@ -29,6 +29,14 @@ describe('StarRating', () => {
     render(() => <StarRating value={value} />);
     expect(document.body.textContent).toBe(stars);
   });
+
+  it('follows the rating when the next movie comes up', () => {
+    const [value, setValue] = createSignal(6);
+    render(() => <StarRating value={value()} />);
+    expect(document.body.textContent).toBe('★★★');
+    setValue(9);
+    expect(document.body.textContent).toBe('★★★★★');
+  });
 });
 
 describe('ErrorMessage', () => {
