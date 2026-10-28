@@ -339,7 +339,7 @@ describe('create, more', () => {
 
     await userEvent.type(await screen.findByLabelText('Your name'), '  Rudy  ');
     await userEvent.click(screen.getByLabelText('Netflix'));
-    await userEvent.click(screen.getByLabelText('Shuffle movies instead of most popular first'));
+    await userEvent.click(screen.getByLabelText('Shuffle movies'));
     await userEvent.click(screen.getByRole('button', { name: 'Create session' }));
 
     expect((await screen.findByRole('alert')).textContent).toContain('No movies match these Session Settings');
@@ -439,7 +439,7 @@ describe('lobby', () => {
       'GET /catalog/languages': () => languages,
       'GET /sessions/{code}': () => sessionView({ status: 'lobby' }),
     });
-    const writeText = vi.fn(async () => {});
+    const writeText = vi.fn(async () => { });
     Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     open('/ABCD');
@@ -455,7 +455,7 @@ describe('lobby', () => {
       'GET /catalog/languages': () => languages,
       'GET /sessions/{code}': () => sessionView({ status: 'lobby' }),
     });
-    const share = vi.fn(async () => {});
+    const share = vi.fn(async () => { });
     Object.defineProperty(navigator, 'share', { value: share, configurable: true });
     open('/ABCD');
 
