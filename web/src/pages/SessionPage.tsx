@@ -284,7 +284,7 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
                     <dialog ref={leaveDialog} aria-labelledby="leave-title">
                       <h2 id="leave-title">{t('leave.title')}</h2>
                       <p>{t(s().status === 'lobby' ? 'leave.intro' : 'leave.introLocked')}</p>
-                      <p>
+                      <p class={styles['dialog-buttons']}>
                         <button type="button" autofocus onClick={() => leaveDialog?.close()}>
                           {t('leave.stay')}
                         </button>

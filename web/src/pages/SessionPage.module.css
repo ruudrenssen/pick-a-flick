@@ -13,3 +13,11 @@
     background: none;
 }
 
+.dialog-buttons {
+    display: flex;
+    gap: var(--size-s5);
+    
+    * {
+        flex: 1 1 auto;
+    }
+}
