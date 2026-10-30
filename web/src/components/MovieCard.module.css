@@ -32,12 +32,17 @@
 }
 
 :global(main[data-poster='ready']) :is(.movie-card-rating, .movie-card-title) {
-    animation: fade-in var(--fade) ease-out var(--fade) forwards;
+    animation: fade-in var(--fade) ease-out calc(var(--fade) / 2) forwards;
 }
 
 @keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -59,11 +59,11 @@
    labels, --ink colours values and secondary buttons. */
 :root,
 [data-theme='home'] {
-   --page: #030303;
-   --screen: #2f2c28;
-   --accent: #dfbfa4;
-   --ink-label: #e0c6a0;
-   --ink: #dfbfa4;
+   --page: #070707;
+   --screen: #151717;
+   --ink-label: #818FAF;
+   --ink: #C9C8C8;
+   --accent: #D2627A;
 }
 
 [data-theme='create'] {
@@ -84,11 +84,11 @@
 }
 
 [data-theme='join'] {
-   --page: #111213;
-   --screen: #262752;
-   --accent: #89efd2;
-   --ink-label: #89efd2;
-   --ink: #e4f7f1;
+   --page: #080708;
+   --screen: #12161B;
+   --accent: #75F8E8;
+   --ink-label: #56ACFB;
+   --ink: #DEF0FA;
 }
 
 [data-theme='nomatch'] {
