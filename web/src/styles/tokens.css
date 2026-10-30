@@ -59,7 +59,7 @@
    labels, --ink colours values and secondary buttons. */
 :root,
 [data-theme='home'] {
-   --page: #06060a;
+   --page: #030303;
    --screen: #2f2c28;
    --accent: #dfbfa4;
    --ink-label: #e0c6a0;
@@ -67,11 +67,11 @@
 }
 
 [data-theme='create'] {
-   --page: #111213;
-   --screen: #1b3545;
-   --accent: #b2cddf;
-   --ink-label: #9ce2f2;
-   --ink: #b2cddf;
+   --page: #070707;
+   --screen: #151717;
+   --ink-label: #a4a7a9;
+   --ink: #c2cad1;
+   --accent: #e7ecf0;
 }
 
 /* Vote and Match use Home's colours until the movie's logo colours load, or when it has none. */

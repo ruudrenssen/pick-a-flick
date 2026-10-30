@@ -35,7 +35,7 @@ main {
 
 body {
   margin: 0;
-  padding: max(var(--pad-screen), env(safe-area-inset-top)) var(--pad-screen) max(var(--pad-screen), env(safe-area-inset-bottom));
+  padding: 0 max(var(--pad-screen), env(safe-area-inset-top)) var(--pad-screen) max(var(--pad-screen), env(safe-area-inset-bottom));
   background: var(--page);
   color: var(--ink);
   font: 400 var(--size-base)/1.4 var(--font-ui);
@@ -389,7 +389,9 @@ label:has(> :focus-visible),
 }
 
 @keyframes uncover {
-  to { --cover: 0; }
+  to {
+    --cover: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
