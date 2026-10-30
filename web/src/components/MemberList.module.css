@@ -1,10 +1,20 @@
 .members {
     display: flex;
     flex-flow: row wrap;
-    gap: 1ch 1ex;
+    gap: 1ex 2ch;
     font-weight: 270;
     justify-content: center;
-    font-size: var(--size-s1);
+    font-size: var(--size-s2);
+    letter-spacing: 10%;
+    text-transform: uppercase;
+    align-items: end;
+
+    >* {
+        max-width: 12ch;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 }
 
 /* .active {
