@@ -36,6 +36,7 @@
   "session.copied": "Link copied",
   "session.shareText": "Pick a movie with us: {url}",
   "session.members": "Who's here",
+  "session.moreMembers": "and {count} more",
   "session.host": "(host)",
   "session.you": "(you)",
   "session.leave": "Leave session",
