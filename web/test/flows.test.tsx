@@ -98,7 +98,7 @@ describe('join', () => {
     fakeApi({ 'GET /catalog/languages': () => languages });
     open('/');
     setLanguage('nl-NL');
-    await screen.findByText('voor mensen die niet kunnen kiezen');
+    await screen.findByText('Of start een sessie en nodig familie en vrienden uit!');
     expect(screen.getByRole('heading', { name: 'Pick a Flick' }).querySelector('img')).toBeTruthy();
   });
 });

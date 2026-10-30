@@ -13,14 +13,6 @@
     }
 }
 
-.home-tagline {
-    font-weight: 300;
-    font-size: var(--size-s2);
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: .35ch;
-}
-
 .join-with-code {
     place-self: center;
     margin-block: 2lh;

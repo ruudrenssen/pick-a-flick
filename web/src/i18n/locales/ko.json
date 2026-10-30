@@ -1,5 +1,4 @@
 {
-  "app.tagline": "결정하지 못하는 사람들을 위해",
   "common.loading": "불러오는 중…",
   "common.error": "문제가 발생했습니다: {message}",
   "common.retry": "다시 시도",

@@ -1,5 +1,4 @@
 {
-  "app.tagline": "для тех, кто не может выбрать",
   "common.loading": "Загрузка…",
   "common.error": "Что-то пошло не так: {message}",
   "common.retry": "Повторить",

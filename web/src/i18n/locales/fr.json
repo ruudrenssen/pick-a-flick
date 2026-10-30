@@ -1,5 +1,4 @@
 {
-  "app.tagline": "pour ceux qui n'arrivent pas à choisir",
   "common.loading": "Chargement…",
   "common.error": "Un problème est survenu : {message}",
   "common.retry": "Réessayer",
