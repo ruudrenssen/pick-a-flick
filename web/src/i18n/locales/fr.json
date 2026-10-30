@@ -19,8 +19,6 @@
   "create.services.empty": "Aucun service de streaming trouvé pour cette région.",
   "create.kids": "Des enfants regardent ?",
   "create.kids.unavailable": "Pas encore disponible pour cette région.",
-  "create.yes": "Oui",
-  "create.no": "Non",
   "create.shuffle": "Mélanger les films au lieu de commencer par les plus populaires",
   "create.submit": "Créer la session",
   "join.title": "Rejoignez notre session",

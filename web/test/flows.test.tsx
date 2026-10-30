@@ -56,7 +56,7 @@ describe('create', () => {
     // The form shows once the regions and services have loaded.
     await userEvent.type(await screen.findByLabelText('Your name'), 'Rudy');
     await userEvent.click(screen.getByLabelText('Netflix'));
-    await userEvent.click(screen.getByLabelText('Yes'));
+    expect((screen.getByLabelText('Children watching?') as HTMLInputElement).checked).toBe(true);
     await userEvent.click(screen.getByRole('button', { name: 'Create session' }));
 
     await waitFor(() => expect(location.pathname).toBe('/ABCD'));
@@ -322,9 +322,10 @@ describe('create, more', () => {
     expect(await screen.findByLabelText('Globoplay')).toBeTruthy();
     expect(calls.map((c) => c.route)).toContain('GET /catalog/providers');
     expect(submit.disabled).toBe(true);
-    expect((screen.getByRole('group', { name: 'Children watching?' }) as HTMLFieldSetElement).disabled).toBe(true);
-    expect(screen.getByText('Not available for this region yet.')).toBeTruthy();
-    expect((screen.getByLabelText('No') as HTMLInputElement).checked).toBe(true);
+    const kids = screen.getByLabelText('Children watching?') as HTMLInputElement;
+    expect(kids.disabled).toBe(true);
+    expect(kids.checked).toBe(false);
+    expect(screen.getByRole('checkbox', { name: 'Children watching?', description: 'Not available for this region yet.' })).toBeTruthy();
   });
 
   it('sends Shuffle and shows why creating failed', async () => {

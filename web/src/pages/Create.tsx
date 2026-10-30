@@ -98,18 +98,22 @@ export function Create() {
             />
           </Show>
 
-          <fieldset disabled={!kidsAvailable()}>
-            <legend>{t('create.kids')}</legend>
+          <p>
             <label>
-              <input type="radio" name="kids" checked={kidsMode()} tabIndex={0} onChange={() => setKidsMode(true)} /> {t('create.yes')}
-            </label>{' '}
-            <label>
-              <input type="radio" name="kids" checked={!kidsMode()} tabIndex={0} onChange={() => setKidsMode(false)} /> {t('create.no')}
+              <input
+                type="checkbox"
+                checked={kidsMode()}
+                disabled={!kidsAvailable()}
+                aria-describedby={regions() && !kidsAvailable() ? 'kids-unavailable' : undefined}
+                tabIndex={0}
+                onChange={(e) => setKidsMode(e.currentTarget.checked)}
+              />{' '}
+              {t('create.kids')}
             </label>
-            <Show when={regions() && !kidsAvailable()}>
-              <p>{t('create.kids.unavailable')}</p>
-            </Show>
-          </fieldset>
+          </p>
+          <Show when={regions() && !kidsAvailable()}>
+            <p id="kids-unavailable">{t('create.kids.unavailable')}</p>
+          </Show>
 
           <p>
             <label>
