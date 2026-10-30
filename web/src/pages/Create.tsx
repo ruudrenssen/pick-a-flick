@@ -48,7 +48,7 @@ export function Create() {
           body: {
             nickname: nickname().trim(),
             language: language(),
-            settings: { region: region(), providers: providers(), kidsMode: kidsMode(), shuffle: shuffle() },
+            settings: { region: region(), providers: providers(), kidsMode: kidsAvailable() && kidsMode(), shuffle: shuffle() },
           },
         }),
       );
@@ -98,18 +98,14 @@ export function Create() {
             />
           </Show>
 
-          <fieldset disabled={!kidsAvailable()}>
-            <legend>{t('create.kids')}</legend>
-            <label>
-              <input type="radio" name="kids" checked={kidsMode()} tabIndex={0} onChange={() => setKidsMode(true)} /> {t('create.yes')}
-            </label>{' '}
-            <label>
-              <input type="radio" name="kids" checked={!kidsMode()} tabIndex={0} onChange={() => setKidsMode(false)} /> {t('create.no')}
-            </label>
-            <Show when={regions() && !kidsAvailable()}>
-              <p>{t('create.kids.unavailable')}</p>
-            </Show>
-          </fieldset>
+          <Show when={kidsAvailable()}>
+            <p>
+              <label>
+                <input type="checkbox" checked={kidsMode()} tabIndex={0} onChange={(e) => setKidsMode(e.currentTarget.checked)} />{' '}
+                {t('create.kids')}
+              </label>
+            </p>
+          </Show>
 
           <p>
             <label>

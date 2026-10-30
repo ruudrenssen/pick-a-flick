@@ -222,7 +222,7 @@ fieldset label {
   color: var(--ink);
 }
 
-/* A checkbox on its own, such as Shuffle, is a one-line field card. */
+/* A checkbox on its own, such as Kids Mode or Shuffle, is a one-line field card. */
 main p>label:has(> input[type='checkbox']) {
   display: flex;
   align-items: center;
