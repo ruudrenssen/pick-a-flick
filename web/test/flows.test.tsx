@@ -533,7 +533,7 @@ describe('session, more', () => {
     expect(screen.getByText(/You can join again with the session code/)).toBeTruthy();
   });
 
-  it('shows the Match without a way to leave', async () => {
+  it('shows the Match with a way to leave', async () => {
     localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
     fakeApi({
       'GET /catalog/languages': () => languages,
@@ -542,7 +542,8 @@ describe('session, more', () => {
     open('/ABCD');
     expect(await screen.findByRole('heading', { name: "It's a match!" })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Movie 4' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Leave session' })).toBeNull();
+    expect(screen.queryByText('Everybody approved this one:')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Leave session' })).toBeTruthy();
     expect(document.body.dataset.theme).toBe('vote');
   });
 

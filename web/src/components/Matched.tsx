@@ -7,7 +7,6 @@ export function Matched(props: { match: Movie }) {
     return (
         <>
             <h1>{t('match.title')}</h1>
-            <p>{t('match.intro')}</p>
             <MovieCard movie={props.match} poster={false} />
         </>
     );

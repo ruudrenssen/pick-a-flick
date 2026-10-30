@@ -273,32 +273,32 @@ function Session(props: { code: string; token: string; onUnauthorized: () => voi
               <div class={styles['session-facts']}>
                 <Show when={s().status === 'voting' && turn()?.movie}>{(movie) => <Facts movie={movie()} />}</Show>
               </div>
+            </Show>
 
-              <Show when={headerSlot()}>
-                {(slot) => (
-                  <Portal mount={slot()}>
-                    <button class={styles['session-leave']} type="button" aria-haspopup="dialog" disabled={busy()} onClick={() => leaveDialog?.showModal()}>
-                      {t('session.leave')}
-                    </button>
+            <Show when={headerSlot()}>
+              {(slot) => (
+                <Portal mount={slot()}>
+                  <button class={styles['session-leave']} type="button" aria-haspopup="dialog" disabled={busy()} onClick={() => leaveDialog?.showModal()}>
+                    {t('session.leave')}
+                  </button>
 
-                    <dialog ref={leaveDialog} aria-labelledby="leave-title">
-                      <h2 id="leave-title">{t('leave.title')}</h2>
-                      <p>{t(s().status === 'lobby' ? 'leave.intro' : 'leave.introLocked')}</p>
-                      <p class={styles['dialog-buttons']}>
-                        <button type="button" autofocus onClick={() => leaveDialog?.close()}>
-                          {t('leave.stay')}
-                        </button>
-                        <button type="button" class="primary" disabled={busy()} onClick={() => {
-                          leaveDialog?.close();
-                          void leave();
-                        }}>
-                          {t('leave.confirm')}
-                        </button>
-                      </p>
-                    </dialog>
-                  </Portal>
-                )}
-              </Show>
+                  <dialog ref={leaveDialog} aria-labelledby="leave-title">
+                    <h2 id="leave-title">{t('leave.title')}</h2>
+                    <p>{t(s().status === 'lobby' ? 'leave.intro' : 'leave.introLocked')}</p>
+                    <p class={styles['dialog-buttons']}>
+                      <button type="button" autofocus onClick={() => leaveDialog?.close()}>
+                        {t('leave.stay')}
+                      </button>
+                      <button type="button" class="primary" disabled={busy()} onClick={() => {
+                        leaveDialog?.close();
+                        void leave();
+                      }}>
+                        {t('leave.confirm')}
+                      </button>
+                    </p>
+                  </dialog>
+                </Portal>
+              )}
             </Show>
 
             <Switch>
