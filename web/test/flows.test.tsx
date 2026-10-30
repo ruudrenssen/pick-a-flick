@@ -322,10 +322,7 @@ describe('create, more', () => {
     expect(await screen.findByLabelText('Globoplay')).toBeTruthy();
     expect(calls.map((c) => c.route)).toContain('GET /catalog/providers');
     expect(submit.disabled).toBe(true);
-    const kids = screen.getByLabelText('Children watching?') as HTMLInputElement;
-    expect(kids.disabled).toBe(true);
-    expect(kids.checked).toBe(false);
-    expect(screen.getByRole('checkbox', { name: 'Children watching?', description: 'Not available for this region yet.' })).toBeTruthy();
+    expect(screen.queryByLabelText('Children watching?')).toBeNull();
   });
 
   it('sends Shuffle and shows why creating failed', async () => {

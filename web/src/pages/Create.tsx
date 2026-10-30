@@ -48,7 +48,7 @@ export function Create() {
           body: {
             nickname: nickname().trim(),
             language: language(),
-            settings: { region: region(), providers: providers(), kidsMode: kidsMode(), shuffle: shuffle() },
+            settings: { region: region(), providers: providers(), kidsMode: kidsAvailable() && kidsMode(), shuffle: shuffle() },
           },
         }),
       );
@@ -98,21 +98,13 @@ export function Create() {
             />
           </Show>
 
-          <p>
-            <label>
-              <input
-                type="checkbox"
-                checked={kidsMode()}
-                disabled={!kidsAvailable()}
-                aria-describedby={regions() && !kidsAvailable() ? 'kids-unavailable' : undefined}
-                tabIndex={0}
-                onChange={(e) => setKidsMode(e.currentTarget.checked)}
-              />{' '}
-              {t('create.kids')}
-            </label>
-          </p>
-          <Show when={regions() && !kidsAvailable()}>
-            <p id="kids-unavailable">{t('create.kids.unavailable')}</p>
+          <Show when={kidsAvailable()}>
+            <p>
+              <label>
+                <input type="checkbox" checked={kidsMode()} tabIndex={0} onChange={(e) => setKidsMode(e.currentTarget.checked)} />{' '}
+                {t('create.kids')}
+              </label>
+            </p>
           </Show>
 
           <p>
