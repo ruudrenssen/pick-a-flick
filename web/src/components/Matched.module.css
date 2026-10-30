@@ -1,0 +1,7 @@
+.tagline {
+    text-transform: uppercase;
+    font-size: var(--size-s2);
+    letter-spacing: 12.5%;
+    margin-block: 1lh 0;
+    font-weight: 300;
+}
