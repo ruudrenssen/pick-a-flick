@@ -1,0 +1,32 @@
+/* "Watch on" with the service logos centred below it, set like the cast heading. */
+.services {
+    display: grid;
+    justify-items: center;
+    gap: var(--size-s2);
+    padding-inline: var(--size-s1);
+}
+
+.services h3 {
+    color: var(--ink-label);
+    font-size: var(--size-s2);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.services ul {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: var(--size-s2);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.services img {
+    display: block;
+    width: var(--size-l3);
+    height: var(--size-l3);
+    border-radius: var(--radius-thumb);
+}

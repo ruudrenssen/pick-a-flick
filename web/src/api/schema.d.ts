@@ -382,6 +382,13 @@ export interface paths {
                                      * @example 12
                                      */
                                     certification: string | null;
+                                    /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                                    services: {
+                                        /** @description TMDB watch provider id */
+                                        id: number;
+                                        name: string;
+                                        logoUrl: string | null;
+                                    }[];
                                 } | null;
                             };
                         };
@@ -550,6 +557,13 @@ export interface paths {
                                  * @example 12
                                  */
                                 certification: string | null;
+                                /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                                services: {
+                                    /** @description TMDB watch provider id */
+                                    id: number;
+                                    name: string;
+                                    logoUrl: string | null;
+                                }[];
                             } | null;
                         };
                     };
@@ -727,6 +741,13 @@ export interface paths {
                                      * @example 12
                                      */
                                     certification: string | null;
+                                    /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                                    services: {
+                                        /** @description TMDB watch provider id */
+                                        id: number;
+                                        name: string;
+                                        logoUrl: string | null;
+                                    }[];
                                 } | null;
                             };
                         };
@@ -953,6 +974,13 @@ export interface paths {
                                  * @example 12
                                  */
                                 certification: string | null;
+                                /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                                services: {
+                                    /** @description TMDB watch provider id */
+                                    id: number;
+                                    name: string;
+                                    logoUrl: string | null;
+                                }[];
                             } | null;
                         };
                     };
@@ -1109,6 +1137,13 @@ export interface paths {
                                  * @example 12
                                  */
                                 certification: string | null;
+                                /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                                services: {
+                                    /** @description TMDB watch provider id */
+                                    id: number;
+                                    name: string;
+                                    logoUrl: string | null;
+                                }[];
                             } | null;
                         };
                     };
@@ -1249,6 +1284,13 @@ export interface paths {
                                  * @example 12
                                  */
                                 certification: string | null;
+                                /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                                services: {
+                                    /** @description TMDB watch provider id */
+                                    id: number;
+                                    name: string;
+                                    logoUrl: string | null;
+                                }[];
                             } | null;
                         };
                     };
@@ -1389,6 +1431,13 @@ export interface paths {
                                  * @example 12
                                  */
                                 certification: string | null;
+                                /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                                services: {
+                                    /** @description TMDB watch provider id */
+                                    id: number;
+                                    name: string;
+                                    logoUrl: string | null;
+                                }[];
                             } | null;
                         };
                     };
@@ -1561,6 +1610,13 @@ export interface paths {
                                  * @example 12
                                  */
                                 certification: string | null;
+                                /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                                services: {
+                                    /** @description TMDB watch provider id */
+                                    id: number;
+                                    name: string;
+                                    logoUrl: string | null;
+                                }[];
                             } | null;
                         };
                     };
@@ -1723,6 +1779,13 @@ export interface paths {
                                  * @example 12
                                  */
                                 certification: string | null;
+                                /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                                services: {
+                                    /** @description TMDB watch provider id */
+                                    id: number;
+                                    name: string;
+                                    logoUrl: string | null;
+                                }[];
                             } | null;
                             approvals: number;
                             members: number;

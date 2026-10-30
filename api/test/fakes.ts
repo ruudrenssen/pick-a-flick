@@ -36,6 +36,8 @@ export class FakeMovieSource implements MovieSource {
   facts = new Map<number, MovieFacts>();
   /** Age certification per country, per movie id. */
   ratings = new Map<number, Record<string, string>>();
+  /** Streaming services per country, per movie id. */
+  streaming = new Map<number, MovieDetails['streaming']>();
   detailCalls: string[] = [];
 
   async details(movieId: number, language: string): Promise<MovieDetails> {
@@ -52,6 +54,7 @@ export class FakeMovieSource implements MovieSource {
       credits: this.credits.get(movieId) ?? { directors: [], writers: [], music: [], cast: [] },
       ...(this.facts.get(movieId) ?? { genres: [], originCountries: [], originalLanguage: null }),
       certifications: this.ratings.get(movieId) ?? {},
+      streaming: this.streaming.get(movieId) ?? {},
     };
   }
 

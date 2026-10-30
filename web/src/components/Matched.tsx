@@ -2,12 +2,12 @@ import type { Movie } from '../api/client';
 import { t } from '../i18n';
 import { MovieCard } from './MovieCard';
 
-/** The Match: the movie everyone approved. */
+/** The Match: the movie everyone approved, and where to stream it. */
 export function Matched(props: { match: Movie }) {
     return (
         <>
             <h1>{t('match.title')}</h1>
-            <MovieCard movie={props.match} poster={false} />
+            <MovieCard movie={props.match} poster={false} services />
         </>
     );
 }

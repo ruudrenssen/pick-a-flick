@@ -93,6 +93,8 @@ export interface MovieDetails extends MovieTranslation, MovieFacts {
   credits: Credits;
   /** Age certification per ISO 3166-1 country, only for countries that have one. */
   certifications: Record<string, string>;
+  /** The subscription services it streams on per ISO 3166-1 country, in TMDB's display order. */
+  streaming: Record<string, Provider[]>;
 }
 
 export interface Certification {
@@ -112,8 +114,8 @@ export interface MovieSource {
   /**
    * A movie's title and overview in one language, plus its posters and logos
    * in that language, in English and without text, its cast and crew, its
-   * genres, countries of origin and original language, and its age
-   * certification per country.
+   * genres, countries of origin and original language, its age
+   * certification per country and where it streams per country.
    */
   details(movieId: number, language: string): Promise<MovieDetails>;
   /** TMDB's movie certifications per country, in `order`. */
@@ -229,9 +231,10 @@ export class TmdbClient implements MovieSource {
       images?: { posters?: Image[]; logos?: Image[] };
       credits?: TmdbCredits;
       release_dates?: TmdbReleaseDates;
+      'watch/providers'?: TmdbWatchProviders;
     } & TmdbFacts>(`/movie/${movieId}`, {
       language,
-      append_to_response: 'images,credits,release_dates',
+      append_to_response: 'images,credits,release_dates,watch/providers',
       // Without this TMDB only appends images in `language` itself.
       include_image_language: [...new Set([language.split('-')[0], 'en', 'null'])].join(','),
     });
@@ -250,6 +253,7 @@ export class TmdbClient implements MovieSource {
       credits: toCredits(data.credits),
       ...toFacts(data),
       certifications: toCertifications(data.release_dates),
+      streaming: toStreaming(data['watch/providers']),
     };
   }
 
@@ -347,6 +351,28 @@ export function toCertifications(data: TmdbReleaseDates | undefined): Record<str
     if (first) certifications[country.iso_3166_1] = first.certification!.trim();
   }
   return certifications;
+}
+
+interface TmdbWatchProviders {
+  results?: Record<
+    string,
+    { flatrate?: Array<{ provider_id: number; provider_name: string; logo_path: string | null; display_priority?: number }> }
+  >;
+}
+
+/**
+ * The subscription (`flatrate`) services per country, which is what Session
+ * Settings pick movies by. Rent, buy and free-with-ads offers are left out.
+ */
+export function toStreaming(data: TmdbWatchProviders | undefined): Record<string, Provider[]> {
+  const streaming: Record<string, Provider[]> = {};
+  for (const [country, offers] of Object.entries(data?.results ?? {})) {
+    const services = [...(offers.flatrate ?? [])]
+      .sort((a, b) => (a.display_priority ?? 999) - (b.display_priority ?? 999))
+      .map((p) => ({ id: p.provider_id, name: p.provider_name, logoUrl: p.logo_path ? `${IMAGE_BASE}${p.logo_path}` : null }));
+    if (services.length > 0) streaming[country] = services;
+  }
+  return streaming;
 }
 
 function discoverParams(settings: Settings, page: number): Record<string, string> {

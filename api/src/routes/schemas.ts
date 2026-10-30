@@ -77,6 +77,17 @@ export const Movie = Type.Object({
     description: "The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.",
     examples: ['12'],
   }),
+  services: Type.Array(
+    Type.Object({
+      id: Type.Integer({ description: 'TMDB watch provider id' }),
+      name: Type.String(),
+      logoUrl: Type.Union([Type.String(), Type.Null()]),
+    }),
+    {
+      description:
+        "The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached.",
+    },
+  ),
 });
 
 const MemberView = Type.Object({

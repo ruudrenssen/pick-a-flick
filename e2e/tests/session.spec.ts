@@ -32,6 +32,10 @@ test('two people pick a movie together', async ({ page, guest }) => {
     // The Match has no intro line, and Leave session stays in the header.
     await expect(member.getByText('Everybody approved this one:')).toHaveCount(0);
     await expect(member.locator('header').getByRole('button', { name: 'Leave session' })).toBeVisible();
+    // Only the Host's services: the movie is on Disney Plus too, but nobody picked it.
+    await expect(member.getByRole('heading', { name: 'Watch on' })).toBeVisible();
+    await expect(member.getByRole('listitem').filter({ hasText: 'Netflix' })).toBeVisible();
+    await expect(member.getByText('Disney Plus')).toHaveCount(0);
   }
 });
 

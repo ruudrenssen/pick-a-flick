@@ -25,6 +25,6 @@ npm test
 
 - `tests/session.spec.ts`: whole Sessions, often with two people in their own browsers: creating, joining by link and by code, the live lobby, voting to a Match, leaving, running out of movies, and switching language.
 - `tests/fixtures.ts`: the second browser, the offline image routes, and helpers to create and join a Session.
-- `fake-tmdb.ts`: the stand-in TMDB. Regions BE, NL and US; Belgium has only two movies so a Session runs out quickly. Dutch requests get Dutch titles.
+- `fake-tmdb.ts`: the stand-in TMDB. Regions BE, NL and US; Belgium has only two movies so a Session runs out quickly. Dutch requests get Dutch titles. Every movie streams on Netflix and Disney Plus, so the Match shows only the one the Host picked.
 - `global-setup.ts`: empties the Redis database before a run. `env.ts`: which database that is.
 - `playwright.config.ts`: the browsers and the three servers.
