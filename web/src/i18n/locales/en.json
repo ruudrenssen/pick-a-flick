@@ -58,7 +58,6 @@
   "credits.music": "Music",
   "credits.cast": "Cast",
   "match.title": "It's a match!",
-  "match.intro": "Everybody approved this one:",
   "exhausted.title": "No match yet",
   "exhausted.intro": "You've voted on every movie without a match.",
   "exhausted.loadMore": "Load the next 250 movies",

@@ -29,6 +29,9 @@ test('two people pick a movie together', async ({ page, guest }) => {
   for (const member of [page, guest]) {
     await expect(member.getByRole('heading', { name: "It's a match!" })).toBeVisible();
     await expect(movieTitle(member)).toHaveText(approved!);
+    // The Match has no intro line, and Leave session stays in the header.
+    await expect(member.getByText('Everybody approved this one:')).toHaveCount(0);
+    await expect(member.locator('header').getByRole('button', { name: 'Leave session' })).toBeVisible();
   }
 });
 
