@@ -16,7 +16,6 @@ export function Home() {
   return (
     <main class={styles['home']}>
       <header class={styles['home-header']}>
-        <p class={styles['home-tagline']}>{t('app.tagline')}</p>
         <Title text={APP_NAME} art={TITLES.home} />
       </header>
 
