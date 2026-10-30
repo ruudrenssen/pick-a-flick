@@ -191,6 +191,24 @@ describe('MovieCard', () => {
     const title = screen.getByRole('heading', { name: 'Movie 1' });
     expect(title.previousElementSibling?.textContent).toBe('★★★★★');
   });
+
+  const services = [
+    { id: 8, name: 'Netflix', logoUrl: 'https://image.tmdb.org/netflix.png' },
+    { id: 337, name: 'Disney Plus', logoUrl: null },
+  ];
+
+  it('shows where the movie streams only when asked, as logos or else names', () => {
+    render(() => <MovieCard movie={{ ...movie(1), services }} services />);
+    expect(screen.getByRole('heading', { name: 'Watch on' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Netflix' }).getAttribute('src')).toBe('https://image.tmdb.org/netflix.png');
+    expect(screen.getByText('Disney Plus', { selector: 'li' })).toBeTruthy();
+  });
+
+  it('leaves out the streaming services on Vote and when there are none', () => {
+    render(() => <MovieCard movie={{ ...movie(1), services }} />);
+    render(() => <MovieCard movie={movie(2)} services />);
+    expect(screen.queryByRole('heading', { name: 'Watch on' })).toBeNull();
+  });
 });
 
 describe('Facts', () => {

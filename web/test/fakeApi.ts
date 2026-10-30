@@ -45,6 +45,7 @@ export const movie = (id: number) => ({
   originCountries: [] as string[],
   originalLanguage: null as string | null,
   certification: null as string | null,
+  services: [] as Array<{ id: number; name: string; logoUrl: string | null }>,
 });
 
 export const member = { id: 'm1', nickname: 'Rudy', language: 'en-US', isHost: true };

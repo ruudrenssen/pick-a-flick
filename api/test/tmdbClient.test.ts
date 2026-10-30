@@ -204,7 +204,7 @@ describe('details', () => {
     await client().details(7, 'nl-NL');
     expect(Object.fromEntries(requests[0].url.searchParams)).toEqual({
       language: 'nl-NL',
-      append_to_response: 'images,credits,release_dates',
+      append_to_response: 'images,credits,release_dates,watch/providers',
       include_image_language: 'nl,en,null',
     });
   });
@@ -229,6 +229,18 @@ describe('details', () => {
         origin_country: ['NL'],
         original_language: 'nl',
         release_dates: { results: [{ iso_3166_1: 'NL', release_dates: [{ certification: '12', type: 3 }] }] },
+        'watch/providers': {
+          results: {
+            NL: {
+              flatrate: [
+                { provider_id: 337, provider_name: 'Disney Plus', logo_path: '/d.png', display_priority: 2 },
+                { provider_id: 8, provider_name: 'Netflix', logo_path: null, display_priority: 1 },
+              ],
+              rent: [{ provider_id: 2, provider_name: 'Apple TV', logo_path: null, display_priority: 0 }],
+            },
+            US: { buy: [{ provider_id: 2, provider_name: 'Apple TV', logo_path: null, display_priority: 0 }] },
+          },
+        },
       }),
     });
     expect(await client().details(7, 'nl-NL')).toEqual({
@@ -241,12 +253,19 @@ describe('details', () => {
       originCountries: ['NL'],
       originalLanguage: 'nl',
       certifications: { NL: '12' },
+      // Subscriptions only, in display order; a country without any is left out.
+      streaming: {
+        NL: [
+          { id: 8, name: 'Netflix', logoUrl: null },
+          { id: 337, name: 'Disney Plus', logoUrl: 'https://image.tmdb.org/t/p/w780/d.png' },
+        ],
+      },
     });
   });
 
   it('is empty, not undefined, where TMDB sends nothing', async () => {
     stubTmdb({ '/movie/7': () => ({}) });
-    expect(await client().details(7, 'nl-NL')).toMatchObject({ title: '', overview: '', posters: [], logos: [] });
+    expect(await client().details(7, 'nl-NL')).toMatchObject({ title: '', overview: '', posters: [], logos: [], streaming: {} });
   });
 });
 

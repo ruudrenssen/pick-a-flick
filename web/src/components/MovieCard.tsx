@@ -5,12 +5,14 @@ import { Credits } from './Credits';
 import { Facts } from './Facts';
 import styles from './MovieCard.module.css';
 import { StarRating } from './StarRating';
+import { StreamingServices } from './StreamingServices';
 
 /**
  * A movie's details; `poster={false}` when the screen already shows the poster
- * as its artwork, `facts={false}` when the screen shows the facts elsewhere.
+ * as its artwork, `facts={false}` when the screen shows the facts elsewhere,
+ * `services` to show which of the Session's streaming services it is on.
  */
-export function MovieCard(props: { movie: Movie; poster?: boolean; facts?: boolean }) {
+export function MovieCard(props: { movie: Movie; poster?: boolean; facts?: boolean; services?: boolean }) {
   return (
     <article class={styles['movie-card']}>
       <Show when={props.poster !== false && props.movie.posterUrl}>
@@ -34,6 +36,10 @@ export function MovieCard(props: { movie: Movie; poster?: boolean; facts?: boole
 
       <Show when={props.facts !== false}>
         <Facts movie={props.movie} />
+      </Show>
+
+      <Show when={props.services}>
+        <StreamingServices services={props.movie.services} />
       </Show>
 
       <p>{props.movie.overview}</p>

@@ -1,7 +1,7 @@
 import type { Redis } from 'ioredis';
-import type { Movie } from '../domain/session.js';
+import type { Movie, Settings } from '../domain/session.js';
 import { DEFAULT_LANGUAGE, fallbackChain } from '../i18n/language.js';
-import type { Credits, MovieDetails, MovieFacts, MovieImage, MovieSource } from './client.js';
+import type { Credits, MovieDetails, MovieFacts, MovieImage, MovieSource, Provider } from './client.js';
 
 /** A movie as one Member sees it. */
 export type ShownMovie = Movie &
@@ -10,6 +10,8 @@ export type ShownMovie = Movie &
     credits: Credits;
     /** The age certification in the Session's region, null when it has none. */
     certification: string | null;
+    /** The Session's streaming services this movie streams on in the Session's region. */
+    services: Provider[];
   };
 
 const NO_CREDITS: Credits = { directors: [], writers: [], music: [], cast: [] };
@@ -28,7 +30,8 @@ const CACHE_TTL_SECONDS = 7 * 24 * 60 * 60;
  * then English. Within each tier the best scored image wins. Cast and crew
  * come along with the Member's language too, and so do the genres, which
  * TMDB names in that language. The age certification is the one for the
- * Session's region.
+ * Session's region, and so are the streaming services, narrowed to the ones
+ * in the Session Settings.
  */
 export class MovieLocalizer {
   constructor(
@@ -36,7 +39,8 @@ export class MovieLocalizer {
     private readonly redis: Redis,
   ) {}
 
-  async localize(movie: Movie, language: string, region: string): Promise<ShownMovie> {
+  async localize(movie: Movie, language: string, settings: Pick<Settings, 'region' | 'providers'>): Promise<ShownMovie> {
+    const { region } = settings;
     const own = await this.details(movie.id, language);
     const text = await this.text(movie, language, own);
     const base = language.split('-')[0];
@@ -45,7 +49,8 @@ export class MovieLocalizer {
     const logoUrl = best(own?.logos ?? [], [base, 'en', null])?.url ?? null;
     const facts = own ? { genres: own.genres, originCountries: own.originCountries, originalLanguage: own.originalLanguage } : NO_FACTS;
     const certification = own?.certifications[region] ?? null;
-    return { ...movie, ...text, posterUrl, logoUrl, credits: own?.credits ?? NO_CREDITS, ...facts, certification };
+    const services = (own?.streaming[region] ?? []).filter((s) => settings.providers.includes(s.id));
+    return { ...movie, ...text, posterUrl, logoUrl, credits: own?.credits ?? NO_CREDITS, ...facts, certification, services };
   }
 
   private async text(
@@ -68,10 +73,10 @@ export class MovieLocalizer {
   private async details(movieId: number, language: string): Promise<MovieDetails | null> {
     const key = `movie:${movieId}:${language}:details`;
     const cached = await this.redis.get(key);
-    // Entries cached before credits, genres or certifications existed are fetched again.
+    // Entries cached before credits, genres, certifications or streaming existed are fetched again.
     if (cached) {
       const details = JSON.parse(cached) as MovieDetails;
-      if (details.credits && details.genres && details.certifications) return details;
+      if (details.credits && details.genres && details.certifications && details.streaming) return details;
     }
     try {
       const details = await this.source.details(movieId, language);

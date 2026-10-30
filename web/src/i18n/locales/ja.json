@@ -54,6 +54,7 @@
   "credits.music": "音楽",
   "credits.cast": "キャスト",
   "match.title": "マッチしました！",
+  "match.watchOn": "配信サービス",
   "exhausted.title": "まだマッチしていません",
   "exhausted.intro": "すべての映画に投票しましたが、マッチしませんでした。",
   "exhausted.loadMore": "次の250本を読み込む",

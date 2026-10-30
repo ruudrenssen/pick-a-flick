@@ -314,13 +314,13 @@ describe('API', () => {
 
       tmdb.images.set(2, { posters: [image('en', 9), image('nl', 8), image('nl', 7)], logos: [] });
       tmdb.images.set(3, { posters: [image('en', 5), image('en', 6)], logos: [] });
-      const show = (id: number) => new MovieLocalizer(tmdb, redis).localize(movie(id), 'nl-NL', 'NL');
+      const show = (id: number) => new MovieLocalizer(tmdb, redis).localize(movie(id), 'nl-NL', settings);
       expect((await show(2)).posterUrl).toBe('https://img/nl-8-1.png');
       expect((await show(3)).posterUrl).toBe('https://img/en-6-1.png');
     });
 
     it('keeps the discovered poster when TMDB has no images', async () => {
-      const shown = await new MovieLocalizer(tmdb, redis).localize({ ...movie(4), posterUrl: 'https://img/discover.png' }, 'nl-NL', 'NL');
+      const shown = await new MovieLocalizer(tmdb, redis).localize({ ...movie(4), posterUrl: 'https://img/discover.png' }, 'nl-NL', settings);
       expect(shown).toMatchObject({ posterUrl: 'https://img/discover.png', logoUrl: null });
     });
 
@@ -356,9 +356,33 @@ describe('API', () => {
       tmdb.ratings.set(1, { US: 'PG-13', NL: '12' });
       expect((await (await votingSession('en-US')).current()).movie.certification).toBe('12');
       tmdb.ratings.set(2, { US: 'R' });
-      const show = (id: number) => new MovieLocalizer(tmdb, redis).localize(movie(id), 'en-US', 'NL');
+      const show = (id: number) => new MovieLocalizer(tmdb, redis).localize(movie(id), 'en-US', settings);
       expect((await show(2)).certification).toBeNull();
       expect((await (await votingSession('xx')).current()).movie.certification).toBeNull();
+    });
+
+    it("shows the Session's streaming services the movie is on in its region, and none when TMDB fails", async () => {
+      const netflix = { id: 8, name: 'Netflix', logoUrl: 'https://img/netflix.png' };
+      const disney = { id: 337, name: 'Disney Plus', logoUrl: null };
+      tmdb.streaming.set(1, { NL: [disney, netflix], US: [netflix] });
+      // Settings pick Netflix only, so Disney Plus stays out.
+      expect((await (await votingSession('nl-NL')).current()).movie.services).toEqual([netflix]);
+      tmdb.streaming.set(2, { US: [netflix] });
+      const show = (id: number) => new MovieLocalizer(tmdb, redis).localize(movie(id), 'en-US', settings);
+      expect((await show(2)).services).toEqual([]);
+      expect((await (await votingSession('xx')).current()).movie.services).toEqual([]);
+    });
+
+    it('fetches details again when the cached copy predates streaming', async () => {
+      const credits = { directors: [], writers: [], music: [], cast: [] };
+      const facts = { genres: [], originCountries: [], originalLanguage: null };
+      await redis.set(
+        'movie:1:nl-NL:details',
+        JSON.stringify({ title: 'Oud', overview: '', posters: [], logos: [], credits, ...facts, certifications: {} }),
+      );
+      tmdb.streaming.set(1, { NL: [{ id: 8, name: 'Netflix', logoUrl: null }] });
+      const { current } = await votingSession('nl-NL');
+      expect((await current()).movie.services.map((s: { id: number }) => s.id)).toEqual([8]);
     });
 
     it('fetches details again when the cached copy predates certifications', async () => {

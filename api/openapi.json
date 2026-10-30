@@ -484,7 +484,8 @@
                             "genres",
                             "originCountries",
                             "originalLanguage",
-                            "certification"
+                            "certification",
+                            "services"
                           ],
                           "properties": {
                             "id": {
@@ -599,6 +600,31 @@
                               "type": "string",
                               "nullable": true,
                               "example": "12"
+                            },
+                            "services": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "logoUrl"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "integer",
+                                    "description": "TMDB watch provider id"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "logoUrl": {
+                                    "type": "string",
+                                    "nullable": true
+                                  }
+                                }
+                              },
+                              "description": "The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached."
                             }
                           },
                           "nullable": true
@@ -864,7 +890,8 @@
                         "genres",
                         "originCountries",
                         "originalLanguage",
-                        "certification"
+                        "certification",
+                        "services"
                       ],
                       "properties": {
                         "id": {
@@ -979,6 +1006,31 @@
                           "type": "string",
                           "nullable": true,
                           "example": "12"
+                        },
+                        "services": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "name",
+                              "logoUrl"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "TMDB watch provider id"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "logoUrl": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          },
+                          "description": "The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached."
                         }
                       },
                       "nullable": true
@@ -1255,7 +1307,8 @@
                             "genres",
                             "originCountries",
                             "originalLanguage",
-                            "certification"
+                            "certification",
+                            "services"
                           ],
                           "properties": {
                             "id": {
@@ -1370,6 +1423,31 @@
                               "type": "string",
                               "nullable": true,
                               "example": "12"
+                            },
+                            "services": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "logoUrl"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "integer",
+                                    "description": "TMDB watch provider id"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "logoUrl": {
+                                    "type": "string",
+                                    "nullable": true
+                                  }
+                                }
+                              },
+                              "description": "The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached."
                             }
                           },
                           "nullable": true
@@ -1636,7 +1714,8 @@
                         "genres",
                         "originCountries",
                         "originalLanguage",
-                        "certification"
+                        "certification",
+                        "services"
                       ],
                       "properties": {
                         "id": {
@@ -1751,6 +1830,31 @@
                           "type": "string",
                           "nullable": true,
                           "example": "12"
+                        },
+                        "services": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "name",
+                              "logoUrl"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "TMDB watch provider id"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "logoUrl": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          },
+                          "description": "The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached."
                         }
                       },
                       "nullable": true
@@ -2067,7 +2171,8 @@
                         "genres",
                         "originCountries",
                         "originalLanguage",
-                        "certification"
+                        "certification",
+                        "services"
                       ],
                       "properties": {
                         "id": {
@@ -2182,6 +2287,31 @@
                           "type": "string",
                           "nullable": true,
                           "example": "12"
+                        },
+                        "services": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "name",
+                              "logoUrl"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "TMDB watch provider id"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "logoUrl": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          },
+                          "description": "The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached."
                         }
                       },
                       "nullable": true
@@ -2362,7 +2492,8 @@
                         "genres",
                         "originCountries",
                         "originalLanguage",
-                        "certification"
+                        "certification",
+                        "services"
                       ],
                       "properties": {
                         "id": {
@@ -2477,6 +2608,31 @@
                           "type": "string",
                           "nullable": true,
                           "example": "12"
+                        },
+                        "services": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "name",
+                              "logoUrl"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "TMDB watch provider id"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "logoUrl": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          },
+                          "description": "The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached."
                         }
                       },
                       "nullable": true
@@ -2672,7 +2828,8 @@
                         "genres",
                         "originCountries",
                         "originalLanguage",
-                        "certification"
+                        "certification",
+                        "services"
                       ],
                       "properties": {
                         "id": {
@@ -2787,6 +2944,31 @@
                           "type": "string",
                           "nullable": true,
                           "example": "12"
+                        },
+                        "services": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "name",
+                              "logoUrl"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "TMDB watch provider id"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "logoUrl": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          },
+                          "description": "The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached."
                         }
                       },
                       "nullable": true
@@ -3051,7 +3233,8 @@
                         "genres",
                         "originCountries",
                         "originalLanguage",
-                        "certification"
+                        "certification",
+                        "services"
                       ],
                       "properties": {
                         "id": {
@@ -3166,6 +3349,31 @@
                           "type": "string",
                           "nullable": true,
                           "example": "12"
+                        },
+                        "services": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "name",
+                              "logoUrl"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "TMDB watch provider id"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "logoUrl": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          },
+                          "description": "The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached."
                         }
                       },
                       "nullable": true
@@ -3362,7 +3570,8 @@
                         "genres",
                         "originCountries",
                         "originalLanguage",
-                        "certification"
+                        "certification",
+                        "services"
                       ],
                       "properties": {
                         "id": {
@@ -3477,6 +3686,31 @@
                           "type": "string",
                           "nullable": true,
                           "example": "12"
+                        },
+                        "services": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "name",
+                              "logoUrl"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "TMDB watch provider id"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "logoUrl": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          },
+                          "description": "The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached."
                         }
                       },
                       "nullable": true
