@@ -36,6 +36,7 @@
   "session.copied": "Ссылка скопирована",
   "session.shareText": "Выберите фильм вместе с нами: {url}",
   "session.members": "Кто здесь",
+  "session.moreMembers": "и ещё {count}",
   "session.host": "(ведущий)",
   "session.you": "(вы)",
   "session.leave": "Покинуть сеанс",

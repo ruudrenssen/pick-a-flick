@@ -36,6 +36,7 @@
   "session.copied": "링크가 복사되었습니다",
   "session.shareText": "같이 영화를 골라요: {url}",
   "session.members": "참여자",
+  "session.moreMembers": "외 {count}명",
   "session.host": "(호스트)",
   "session.you": "(나)",
   "session.leave": "세션 나가기",

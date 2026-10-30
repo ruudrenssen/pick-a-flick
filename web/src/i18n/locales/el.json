@@ -36,6 +36,7 @@
   "session.copied": "Ο σύνδεσμος αντιγράφηκε",
   "session.shareText": "Διάλεξε μια ταινία μαζί μας: {url}",
   "session.members": "Ποιοι είναι εδώ",
+  "session.moreMembers": "και {count} ακόμα",
   "session.host": "(οικοδεσπότης)",
   "session.you": "(εσύ)",
   "session.leave": "Αποχώρηση από τη συνεδρία",

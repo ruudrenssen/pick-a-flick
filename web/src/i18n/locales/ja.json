@@ -36,6 +36,7 @@
   "session.copied": "リンクをコピーしました",
   "session.shareText": "一緒に映画を選ぼう：{url}",
   "session.members": "参加者",
+  "session.moreMembers": "他 {count} 人",
   "session.host": "（ホスト）",
   "session.you": "（あなた）",
   "session.leave": "セッションを退出",
