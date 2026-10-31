@@ -24,9 +24,12 @@ export const DEFAULT_LANGUAGE = 'en-US';
 const files = import.meta.glob<Messages>(['./locales/*.json', '!./locales/en.json'], { import: 'default' });
 const fileFor = (code: string) => files[`./locales/${code}.json`];
 
+/** The language without its region: `nl` for `nl-NL`. */
+export const baseLanguage = (code: string) => code.split('-')[0];
+
 /** True when `code` (or its base language) has app labels: English is bundled, the rest need a file. */
 export function hasLabels(code: string): boolean {
-  const base = code.split('-')[0];
+  const base = baseLanguage(code);
   return base === 'en' || fileFor(base) !== undefined;
 }
 
@@ -39,12 +42,12 @@ export function hasLabels(code: string): boolean {
 export function languageOptions(languages: Language[], current: string): Language[] {
   const byBase = new Map<string, Language>();
   for (const l of languages.filter((l) => hasLabels(l.code))) {
-    const base = l.code.split('-')[0];
+    const base = baseLanguage(l.code);
     const prev = byBase.get(base);
     if (!prev || prev.code.includes('-')) byBase.set(base, l);
   }
   const currentMatch = languages.find((l) => l.code === current);
-  if (currentMatch && hasLabels(current)) byBase.set(current.split('-')[0], currentMatch);
+  if (currentMatch && hasLabels(current)) byBase.set(baseLanguage(current), currentMatch);
   return [...byBase.values()];
 }
 
@@ -58,8 +61,7 @@ export function normalizeLanguage(raw: string | null | undefined): string | null
 
 /** Used until the API has told us the real chains: region, base, English. */
 export function defaultChain(language: string): string[] {
-  const base = language.split('-')[0];
-  return [...new Set([language, base, DEFAULT_LANGUAGE])];
+  return [...new Set([language, baseLanguage(language), DEFAULT_LANGUAGE])];
 }
 
 function initialLanguage(): string {
@@ -93,7 +95,7 @@ const state = createRoot(() => {
 
   createEffect(() => {
     document.documentElement.lang = language();
-    void cjkFonts[language().split('-')[0]]?.();
+    void cjkFonts[baseLanguage(language())]?.();
   });
 
   return { language, setLanguageSignal, chain, loaded, setChains };
