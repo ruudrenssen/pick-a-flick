@@ -8,7 +8,7 @@ export function StreamingServices(props: { services: Movie['services'] }) {
     return (
         <Show when={props.services.length > 0}>
             <section class={styles['services']}>
-                <h3>{t('match.watchOn')}</h3>
+                <h3>{t('match.title')} {t('match.watchOn')}</h3>
                 <ul>
                     <For each={props.services}>
                         {(service) => (

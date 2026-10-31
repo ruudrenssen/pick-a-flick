@@ -7,7 +7,6 @@ import styles from './Matched.module.css'
 export function Matched(props: { match: Movie }) {
     return (
         <>
-            <h1 class={styles['tagline']}>{t('match.title')}</h1>
             <MovieCard movie={props.match} poster={false} services />
         </>
     );

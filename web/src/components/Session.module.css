@@ -18,5 +18,9 @@
     
     * {
         flex: 1 1 auto;
+
+        &:focus {
+            outline: none;
+        }
     }
 }

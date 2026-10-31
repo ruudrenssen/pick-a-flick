@@ -15,6 +15,10 @@ import { StreamingServices } from './StreamingServices';
 export function MovieCard(props: { movie: Movie; poster?: boolean; facts?: boolean; services?: boolean }) {
   return (
     <article class={styles['movie-card']}>
+      <Show when={props.facts !== false}>
+        <Facts movie={props.movie} />
+      </Show>
+      
       <Show when={props.poster !== false && props.movie.posterUrl}>
         {(url) => <img src={url()} alt={t('movie.poster', { title: props.movie.title })} width="250" />}
       </Show>
@@ -30,16 +34,12 @@ export function MovieCard(props: { movie: Movie; poster?: boolean; facts?: boole
         </Show>
       </h2>
 
-      <Show when={props.movie.genres.length > 0}>
-        <p class={styles['movie-card-genres']}>{props.movie.genres.join(', ')}</p>
-      </Show>
-
-      <Show when={props.facts !== false}>
-        <Facts movie={props.movie} />
-      </Show>
-
       <Show when={props.services}>
         <StreamingServices services={props.movie.services} />
+      </Show>
+
+      <Show when={props.movie.genres.length > 0}>
+        <p class={styles['movie-card-genres']}>{props.movie.genres.join(', ')}</p>
       </Show>
 
       <p>{props.movie.overview}</p>
