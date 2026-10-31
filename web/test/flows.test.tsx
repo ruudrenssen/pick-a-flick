@@ -157,7 +157,7 @@ describe('voting', () => {
     let matched = false;
     fakeApi({
       'GET /catalog/languages': () => languages,
-      'GET /sessions/{code}': () => (matched ? sessionView({ status: 'matched', match: movie(7) }) : sessionView()),
+      'GET /sessions/{code}': () => (matched ? sessionView({ status: 'matched', match: { ...movie(7), services: [{ id: 8, name: 'Netflix', logoUrl: null }] } }) : sessionView()),
       'GET /sessions/{code}/current': () => ({ status: 'waiting', movie: null }),
     });
     open('/ABCD');
@@ -166,7 +166,7 @@ describe('voting', () => {
     expect(FakeEventSource.last?.url).toBe('http://localhost:3000/api/sessions/ABCD/events?token=tok');
     matched = true;
     FakeEventSource.last!.emit('match');
-    expect(await screen.findByRole('heading', { name: "It's a match!" })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: "It's a match! Watch it on" })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Movie 7' })).toBeTruthy();
   });
 
@@ -535,10 +535,10 @@ describe('session, more', () => {
     localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
     fakeApi({
       'GET /catalog/languages': () => languages,
-      'GET /sessions/{code}': () => sessionView({ status: 'matched', match: movie(4) }),
+      'GET /sessions/{code}': () => sessionView({ status: 'matched', match: { ...movie(4), services: [{ id: 8, name: 'Netflix', logoUrl: null }] } }),
     });
     open('/ABCD');
-    expect(await screen.findByRole('heading', { name: "It's a match!" })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: "It's a match! Watch it on" })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Movie 4' })).toBeTruthy();
     expect(screen.queryByText('Everybody approved this one:')).toBeNull();
     expect(screen.getByRole('button', { name: 'Leave session' })).toBeTruthy();

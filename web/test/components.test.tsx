@@ -199,7 +199,7 @@ describe('MovieCard', () => {
 
   it('shows where the movie streams only when asked, as logos or else names', () => {
     render(() => <MovieCard movie={{ ...movie(1), services }} services />);
-    expect(screen.getByRole('heading', { name: 'Watch on' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: "It's a match! Watch it on" })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Netflix' }).getAttribute('src')).toBe('https://image.tmdb.org/netflix.png');
     expect(screen.getByText('Disney Plus', { selector: 'li' })).toBeTruthy();
   });
@@ -207,7 +207,7 @@ describe('MovieCard', () => {
   it('leaves out the streaming services on Vote and when there are none', () => {
     render(() => <MovieCard movie={{ ...movie(1), services }} />);
     render(() => <MovieCard movie={movie(2)} services />);
-    expect(screen.queryByRole('heading', { name: 'Watch on' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: "It's a match! Watch it on" })).toBeNull();
   });
 });
 
