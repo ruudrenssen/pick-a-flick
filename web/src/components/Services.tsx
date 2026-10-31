@@ -13,12 +13,12 @@ interface Props {
 const COLLAPSED_COUNT = 12;
 
 /** The streaming-service picker for a region, with its loading and empty states. */
-export function Services({ services, providers, onToggle }: Props) {
+export function Services(props: Props) {
     // Only the first few services show until "show all" is tapped.
     const [showAll, setShowAll] = createSignal(false);
-    const hasMore = () => (services()?.length ?? 0) > COLLAPSED_COUNT;
+    const hasMore = () => (props.services()?.length ?? 0) > COLLAPSED_COUNT;
     const visible = createMemo(() => {
-        const all = services();
+        const all = props.services();
         if (!all) return [];
         return showAll() ? all : all.slice(0, COLLAPSED_COUNT);
     });
@@ -26,7 +26,7 @@ export function Services({ services, providers, onToggle }: Props) {
     return (
         <fieldset class={styles["services"]}>
             <legend>{t('create.services')}</legend>
-            <Show when={services()?.length} fallback={<p>{t('create.services.empty')}</p>}>
+            <Show when={props.services()?.length} fallback={<p>{t('create.services.empty')}</p>}>
                 <div class={styles['overflow']}>
                     <div class={styles['row']}>
                         <For each={visible()}>
@@ -34,8 +34,8 @@ export function Services({ services, providers, onToggle }: Props) {
                                 <label>
                                     <input
                                         type="checkbox"
-                                        checked={providers().includes(service.id)}
-                                        onChange={(e) => onToggle(service.id, e.currentTarget.checked)}
+                                        checked={props.providers().includes(service.id)}
+                                        onChange={(e) => props.onToggle(service.id, e.currentTarget.checked)}
                                         tabIndex={0}
                                     />
                                     <Show when={service.logoUrl}>

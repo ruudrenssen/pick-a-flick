@@ -7,14 +7,6 @@
     font-size: var(--size-s1);
 }
 
-.crew dt {
-    color: var(--ink-label);
-    font-size: var(--size-s2);
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-}
-
 .crew dd {
     font-weight: 270;
 }
@@ -27,11 +19,6 @@
 
 .cast h3 {
     padding-inline: var(--size-s1);
-    color: var(--ink-label);
-    font-size: var(--size-s2);
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: .05em;
 }
 
 /* One row of portraits that scrolls sideways. It takes the card's width

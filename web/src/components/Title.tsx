@@ -1,5 +1,5 @@
 import { Show } from 'solid-js';
-import { language } from '../i18n';
+import { baseLanguage, language } from '../i18n';
 
 import styles from './Title.module.css'
 
@@ -18,7 +18,7 @@ export type TitleArt = {
  * accessible name is the translated text.
  */
 export function Title(props: { text: string; art?: TitleArt }) {
-  const art = () => (props.art?.anyLanguage || language().split('-')[0] === 'en' ? props.art : undefined);
+  const art = () => (props.art?.anyLanguage || baseLanguage(language()) === 'en' ? props.art : undefined);
   return (
     <h1 class={styles['title']}>
       <Show when={art()} fallback={props.text}>

@@ -1,0 +1,65 @@
+import { A } from '@solidjs/router';
+import { createSignal, Show } from 'solid-js';
+import { api, ApiError, unwrap } from '../api/client';
+import { TITLES } from '../assets/titles';
+import { language, t } from '../i18n';
+import { useTheme } from '../theme';
+import { ErrorMessage } from './ErrorMessage';
+import { Title } from './Title';
+
+/** Joining a Session by its code: the newcomer picks a nickname. */
+export function JoinSession(props: { code: string; onJoined: (token: string) => void }) {
+  const [nickname, setNickname] = createSignal('');
+  const [busy, setBusy] = createSignal(false);
+  const [error, setError] = createSignal<unknown>();
+  useTheme(() => 'join');
+
+  const errorText = () => {
+    const err = error();
+    if (err instanceof ApiError && err.status === 404) return t('join.notFound', { code: props.code });
+    if (err instanceof ApiError && err.status === 409 && /started/i.test(err.message)) return t('join.started');
+    return null;
+  };
+
+  async function submit(e: SubmitEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(undefined);
+    try {
+      const joined = await unwrap(
+        api.POST('/sessions/{code}/members', {
+          params: { path: { code: props.code } },
+          body: { nickname: nickname().trim(), language: language() },
+        }),
+      );
+      props.onJoined(joined.token);
+    } catch (err) {
+      setError(err);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main>
+      <Title text={t('join.title')} art={TITLES.join} />
+      <p>{t('join.code', { code: props.code })}</p>
+      <form onSubmit={submit}>
+        <label>
+          {t('join.nickname')}{' '}
+          <input value={nickname()} onInput={(e) => setNickname(e.currentTarget.value)} required maxLength={24} />
+        </label>{' '}
+        <button type="submit" disabled={busy()}>
+          {busy() ? t('common.loading') : t('join.submit')}
+        </button>
+      </form>
+      <Show when={error()}>
+        {(err) => (
+          <Show when={errorText()} fallback={<ErrorMessage error={err()} />}>
+            {(text) => <p role="alert">{text()}</p>}
+          </Show>
+        )}
+      </Show>
+      <A href="/">{t('common.backHome')}</A>
+    </main>
+  );
+}

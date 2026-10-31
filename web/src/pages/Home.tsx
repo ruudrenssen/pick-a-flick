@@ -1,5 +1,4 @@
 import { A, useNavigate } from '@solidjs/router';
-import { createSignal } from 'solid-js';
 import { APP_NAME } from '../config';
 import { TITLES } from '../assets/titles';
 import { Title } from '../components/Title';
@@ -10,7 +9,6 @@ import styles from './Home.module.css'
 
 export function Home() {
   const navigate = useNavigate();
-  const [code, setCode] = createSignal('');
   useTheme(() => 'home');
 
   return (

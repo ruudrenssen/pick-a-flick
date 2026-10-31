@@ -7,9 +7,6 @@
 
 .session-code {
     margin-block: 2lh;
-}
-
-.session-code {
     place-self: center;
     border-radius: var(--radius-control);
     background: var(--field);

@@ -8,7 +8,6 @@ import { Title } from '../components/Title';
 import { language, t } from '../i18n';
 import { saveToken } from '../session/tokens';
 import { useTheme } from '../theme';
-import styles from './Create.module.css'
 
 export function Create() {
   const navigate = useNavigate();
