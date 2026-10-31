@@ -14,11 +14,11 @@
 .cast {
     gap: var(--size-s3);
     margin-inline: calc(-1 * var(--size-s3));
-    padding: 0 calc(var(--size-s1) - var(--size-s3));
+    padding: 0;
 }
 
 .cast h3 {
-    padding-inline: var(--size-s1);
+    padding-inline: calc(var(--size-s2) * 2);
 }
 
 /* One row of portraits that scrolls sideways. It takes the card's width
@@ -40,7 +40,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--size-s5);
-    scroll-snap-align: start;
     font-size: var(--size-s2);
     line-height: 1.25;
 }
