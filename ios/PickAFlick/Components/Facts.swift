@@ -17,14 +17,28 @@ struct Facts: View {
     }
 
     var body: some View {
-        FlowLayout(spacing: Size.s1) {
-            ForEach(Self.values(movie, locale: Locale(identifier: language.language)), id: \.self) { value in
-                Text(value)
+        // Spread across the card's width when they fit, as the web's
+        // `justify-content: space-between`; they wrap when they don't.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Size.base) {
+                ForEach(Array(values.enumerated()), id: \.offset) { index, value in
+                    if index > 0 { Spacer(minLength: 0) }
+                    Text(value).lineLimit(1)
+                }
+            }
+            FlowLayout(spacing: Size.base) {
+                ForEach(values, id: \.self) { Text($0) }
             }
         }
-        .font(.plex(Size.s2, weight: .medium))
+        .font(.plex(Size.s2, weight: .light))
         .textCase(.uppercase)
-        .tracking(Size.s2 * 0.1)
+        .padding(.horizontal, Size.s1)
+        .padding(.top, Size.s2)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
+    }
+
+    private var values: [String] {
+        Self.values(movie, locale: Locale(identifier: language.language))
     }
 }

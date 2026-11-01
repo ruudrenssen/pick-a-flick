@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// The streaming-service picker for a region: logos to tick, the first
-/// twelve until "show all" is tapped.
+/// The streaming-service picker for a region: logos to tick in one row that
+/// scrolls sideways, the first twelve until "show all" is tapped, as on the web.
 struct Services: View {
     static let collapsedCount = 12
+    static let tile: CGFloat = 60
 
     let services: [Provider]
     @Binding var selected: Set<Int>
@@ -17,15 +18,22 @@ struct Services: View {
             if services.isEmpty {
                 Text(t.t("create.services.empty")).font(.plex(Size.s1))
             } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 72), spacing: Size.s3)], spacing: Size.s3) {
-                    ForEach(showAll ? services : Array(services.prefix(Self.collapsedCount)), id: \.id) { service in
-                        tile(service)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: Size.s2) {
+                        ForEach(showAll ? services : Array(services.prefix(Self.collapsedCount)), id: \.id) { service in
+                            tile(service)
+                        }
+                        if services.count > Self.collapsedCount {
+                            Button(showAll ? t.t("create.services.showLess") : t.t("create.services.showAll")) { showAll.toggle() }
+                                .font(.plex(Size.s1))
+                                .foregroundStyle(colors.ink)
+                                .frame(minHeight: Self.tile)
+                        }
                     }
+                    .padding(.vertical, 2)
+                    .padding(.horizontal, Radius.toggle)
                 }
-                if services.count > Self.collapsedCount {
-                    Button(showAll ? t.t("create.services.showLess") : t.t("create.services.showAll")) { showAll.toggle() }
-                        .actionButton(.secondary)
-                }
+                .padding(.horizontal, -Radius.toggle)
             }
         }
     }
@@ -35,45 +43,33 @@ struct Services: View {
         return Button {
             if on { selected.remove(service.id) } else { selected.insert(service.id) }
         } label: {
-            VStack(spacing: Size.s5) {
-                AsyncImage(url: service.logoUrl.flatMap(URL.init(string:))) { image in
-                    image.resizable().scaledToFit()
-                } placeholder: {
-                    RoundedRectangle(cornerRadius: Radius.thumb).fill(ThemeColors.secondary)
+            VStack(spacing: Size.s2) {
+                RemoteImage(service.logoUrl) { $0.resizable().scaledToFit() } placeholder: {
+                    Text(service.name)
+                        .font(.plex(Size.s1, weight: .medium))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .multilineTextAlignment(.center)
                 }
-                .frame(width: 48, height: 48)
+                .frame(width: Self.tile, height: Self.tile)
                 .clipShape(RoundedRectangle(cornerRadius: Radius.thumb, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: Radius.thumb, style: .continuous)
-                    .stroke(on ? colors.accent : .clear, lineWidth: 3))
-                Text(service.name)
-                    .font(.plex(Size.s3))
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
+                    .stroke(on ? colors.ink : .clear, lineWidth: 2))
+                if service.logoUrl != nil {
+                    Text(service.name)
+                        .font(.plex(Size.s2, weight: .light))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
             }
-            .opacity(on ? 1 : 0.6)
-            .modifier(ServiceGlass(on: on, accent: colors.accent))
+            .frame(width: Self.tile)
+            // Unticked services are grey, as on the web.
+            .grayscale(on ? 0 : 1)
+            .opacity(on ? 1 : 0.7)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(service.name)
         .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
         .accessibilityIdentifier("service.\(service.id)")
-    }
-}
-
-/// On iOS 26 and later a service is a Liquid Glass toggle, tinted with the accent while on.
-private struct ServiceGlass: ViewModifier {
-    let on: Bool
-    let accent: Color
-
-    func body(content: Content) -> some View {
-        if #available(iOS 26, *) {
-            content
-                .padding(Size.s3)
-                .frame(maxWidth: .infinity)
-                .glassEffect(on ? .regular.tint(accent.opacity(0.35)).interactive() : .regular.interactive(),
-                             in: .rect(cornerRadius: Radius.toggle))
-        } else {
-            content
-        }
     }
 }

@@ -72,11 +72,15 @@ extension ButtonStyle where Self == HeaderActionStyle {
 }
 
 extension View {
-    /// A quiet header action such as Leave session: on iOS 26 and later the
-    /// toolbar gives it its own Liquid Glass button; before that it is muted text.
+    /// A quiet header action such as Leave session: on iOS 26 and later its
+    /// own Liquid Glass button; before that muted text, as on the web.
     @ViewBuilder func headerAction() -> some View {
         if #available(iOS 26, *) {
-            font(.plex(Size.s1)).textCase(.uppercase)
+            font(.plex(Size.s1))
+                .textCase(.uppercase)
+                .tracking(Size.s1 * 0.09)
+                .foregroundStyle(ThemeColors.muted)
+                .buttonStyle(.glass)
         } else {
             buttonStyle(.headerAction)
         }

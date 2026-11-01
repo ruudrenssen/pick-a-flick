@@ -9,12 +9,15 @@ struct HomeView: View {
         let t = language.labels
         ScreenCard(theme: .home) {
             Title(.home, label: Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Pick a Flick")
-                .padding(.top, Size.l3)
+            // The artwork shows between the title and the join form, as on the web.
+            Spacer(minLength: Size.l5)
             JoinForm { code in app.open(code) }
-                .padding(.vertical, Size.l5)
+                .padding(.vertical, Size.l3)
             Text(t.t("home.create.description"))
-                .font(.plex(Size.s1, weight: .thin))
+                .font(.plex(Size.s1, weight: .light))
                 .multilineTextAlignment(.center)
+                .padding(Size.s2)
+        } bottom: {
             Button(t.t("home.create.cta")) { app.path.append(.create) }
                 .actionButton(.secondary)
                 .accessibilityIdentifier("home.create")

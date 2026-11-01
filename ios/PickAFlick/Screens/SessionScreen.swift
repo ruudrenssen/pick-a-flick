@@ -79,7 +79,7 @@ struct SessionContent: View {
     @ViewBuilder private var phase: some View {
         if let session = model.session {
             switch session.status {
-            case .lobby: lobby(session)
+            case .lobby: Lobby(model: model, session: session)
             case .voting: Voting(model: model, session: session, art: art)
             case .matched: matched(session)
             case .exhausted: Exhausted(model: model, session: session)
@@ -97,12 +97,6 @@ struct SessionContent: View {
         }
     }
 
-    private func lobby(_ session: SessionView) -> some View {
-        ScreenCard(theme: .join) {
-            Lobby(model: model, session: session)
-            if let error = model.error { ErrorMessage(error: error) }
-        }
-    }
 
     @ViewBuilder private func matched(_ session: SessionView) -> some View {
         if let match = session.match {

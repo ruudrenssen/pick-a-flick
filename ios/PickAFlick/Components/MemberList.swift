@@ -22,9 +22,6 @@ struct MemberList: View {
         FlowLayout(spacing: Size.s3) {
             ForEach(visible) { member in
                 Text(member.nickname)
-                    .font(.plex(Size.s2, weight: member.id == you ? .medium : .thin))
-                    .foregroundStyle(member.id == you ? colors.accent : colors.ink)
-                    .underline(member.isHost)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: 200)
@@ -37,7 +34,8 @@ struct MemberList: View {
                 Text(t.t("session.moreMembers", ["count": String(hidden)]))
             }
         }
-        .font(.plex(Size.s2, weight: .thin))
+        .font(.plex(Size.s2, weight: .light))
+        .foregroundStyle(colors.ink)
         .textCase(.uppercase)
         .tracking(Size.s2 * 0.1)
         .accessibilityElement(children: .contain)

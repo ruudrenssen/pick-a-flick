@@ -14,7 +14,7 @@ struct SessionCode<Content: View>: View {
                 .font(.plex(Size.s1, weight: .medium))
                 .foregroundStyle(ThemeColors.muted)
             Text(code)
-                .font(.system(size: Size.l5, design: .monospaced))
+                .font(.plexMono(Size.l5))
                 .foregroundStyle(colors.ink)
                 .accessibilityLabel(code.map(String.init).joined(separator: " "))
                 .accessibilityIdentifier("session.code")
@@ -22,7 +22,7 @@ struct SessionCode<Content: View>: View {
         }
         .padding(Radius.toggle)
         .background(colors.field, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-        .padding(.vertical, Size.l3)
+        .padding(.vertical, Size.l2)
         .frame(maxWidth: .infinity)
     }
 }

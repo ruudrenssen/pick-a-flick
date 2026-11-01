@@ -71,8 +71,11 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIAppFonts:
           - IBMPlexSans-Thin.ttf
+          - IBMPlexSans-Light.ttf
           - IBMPlexSans-Regular.ttf
           - IBMPlexSans-Medium.ttf
+          - IBMPlexSans-Bold.ttf
+          - IBMPlexMono-Regular.ttf
           - IBMPlexSans-Italic.ttf
           - IBMPlexSansJP-Thin.ttf
           - IBMPlexSansJP-Regular.ttf

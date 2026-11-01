@@ -7,22 +7,25 @@ struct Voting: View {
     let session: SessionView
     let art: MovieArt
     @State private var command: Bool?
+    @State private var buttonsHeight = Size.l3
     @Environment(LanguageStore.self) private var language
 
     var body: some View {
         let t = language.labels
         let colors = art.colours.map { ThemeColors(.vote, logo: $0) } ?? ThemeColors(.vote)
         if let movie = model.turn?.movie {
-            VStack(spacing: 0) {
+            // The buttons sit at the bottom of the card, as on the web, but stay
+            // put while the card is swiped away.
+            ZStack(alignment: .bottom) {
                 SwipeCard(enabled: !model.busy, command: $command, onDecide: { await model.vote(movieId: movie.id, approve: $0) }) {
-                    MovieScreen(art: art) {
+                    MovieScreen(art: art, bottomSpace: buttonsHeight) {
                         Facts(movie: movie)
                         MovieCard(movie: movie, facts: false, revealed: art.ready)
                         if let error = model.error { ErrorMessage(error: error) }
                     }
                 }
                 .id(movie.id)
-                HStack(spacing: Size.s2) {
+                HStack(spacing: Size.s5) {
                     Button(t.t("vote.decline")) { command = false }
                         .actionButton(.secondary)
                         .accessibilityIdentifier("vote.decline")
@@ -31,8 +34,9 @@ struct Voting: View {
                         .accessibilityIdentifier("vote.approve")
                 }
                 .disabled(model.busy)
-                .padding(.horizontal, Size.s1)
-                .padding(.bottom, Size.s1)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonsHeight = $0 }
+                .padding(.horizontal, Size.s1 + Size.s5)
+                .padding(.bottom, Size.s1 + Size.s5)
                 .environment(\.themeColors, colors)
             }
             .overlay(alignment: .top) { progress(colors) }

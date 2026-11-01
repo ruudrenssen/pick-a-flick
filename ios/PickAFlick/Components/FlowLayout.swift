@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Lays children out in centred rows, wrapping when a row is full.
+/// Lays children out in rows, centred unless told otherwise, wrapping when a row is full.
 struct FlowLayout: Layout {
+    var alignment: HorizontalAlignment = .center
     var spacing: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -13,7 +14,7 @@ struct FlowLayout: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var y = bounds.minY
         for row in rows(for: subviews, width: bounds.width) {
-            var x = bounds.midX - row.width / 2
+            var x = alignment == .leading ? bounds.minX : bounds.midX - row.width / 2
             for index in row.items {
                 let size = subviews[index].sizeThatFits(.unspecified)
                 subviews[index].place(at: CGPoint(x: x, y: y + row.height - size.height), proposal: ProposedViewSize(size))

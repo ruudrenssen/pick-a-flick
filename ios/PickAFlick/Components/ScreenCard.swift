@@ -3,25 +3,37 @@ import SwiftUI
 /// Every screen's card: the theme's artwork fills the top and fades into the
 /// screen colour behind the controls, as `main` does on the web. Vote and
 /// Match pass their own `background` (the movie poster) and `colors`.
-struct ScreenCard<Content: View>: View {
+///
+/// As on the web, the content fills at least the card's height (a `Spacer`
+/// in it pushes what follows down to the bottom), and `bottom`, the screen's
+/// main action, is pinned to the bottom of the card.
+struct ScreenCard<Content: View, Bottom: View>: View {
     let theme: ScreenTheme
     var colors: ThemeColors?
     var background: AnyView?
     @ViewBuilder var content: Content
+    @ViewBuilder var bottom: Bottom
 
     private var resolved: ThemeColors { colors ?? ThemeColors(theme) }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: Size.s5) {
-                content
+        VStack(spacing: Size.s5) {
+            GeometryReader { geo in
+                ScrollView {
+                    VStack(spacing: Size.s5) {
+                        content
+                    }
+                    .padding([.horizontal, .top], Size.s5)
+                    .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .top)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                // Dragging the form puts the keyboard away, as Return does.
+                .scrollDismissesKeyboard(.interactively)
             }
-            .padding(Size.s5)
-            .frame(maxWidth: .infinity)
+            bottom
+                .padding(.horizontal, Size.s5)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        // Dragging the form puts the keyboard away, as Return does.
-        .scrollDismissesKeyboard(.interactively)
+        .padding(.bottom, Size.s5)
         .background(alignment: .top) {
             ZStack(alignment: .top) {
                 resolved.screen
@@ -46,5 +58,11 @@ struct ScreenCard<Content: View>: View {
         .foregroundStyle(resolved.ink)
         .tint(resolved.accent)
         .environment(\.themeColors, resolved)
+    }
+}
+
+extension ScreenCard where Bottom == EmptyView {
+    init(theme: ScreenTheme, colors: ThemeColors? = nil, background: AnyView? = nil, @ViewBuilder content: () -> Content) {
+        self.init(theme: theme, colors: colors, background: background, content: content) { EmptyView() }
     }
 }

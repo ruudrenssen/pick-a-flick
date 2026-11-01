@@ -10,30 +10,41 @@ struct MovieCard: View {
     var revealed = true
     @Environment(LanguageStore.self) private var language
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.themeColors) private var colors
 
     var body: some View {
-        VStack(spacing: Size.s1) {
+        // As the web's .movie-card: a column with 1ex between its parts.
+        VStack(alignment: .leading, spacing: Size.s2) {
             if facts {
                 Facts(movie: movie)
             }
             Group {
                 StarRating(value: movie.voteAverage)
+                    .frame(maxWidth: .infinity)
                     .padding(.top, Size.base)
+                // The title sits in a 3:2 box, leaving room to see the poster below it.
                 MovieTitle(movie: movie)
+                    .padding(.horizontal, Size.l5)
+                    .padding(.bottom, Size.l3)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .aspectRatio(3 / 2, contentMode: .fit)
             }
             .opacity(revealed ? 1 : 0)
             .animation(reduceMotion ? nil : .easeOut(duration: Motion.fade).delay(Motion.fade), value: revealed)
             if services {
                 StreamingServices(services: movie.services)
+                    .frame(maxWidth: .infinity)
             }
-            if !movie.genres.isEmpty {
-                Text(movie.genres.joined(separator: ", "))
-                    .font(.plex(Size.s1, weight: .medium))
-                    .multilineTextAlignment(.center)
+            Group {
+                if !movie.genres.isEmpty {
+                    Text(movie.genres.joined(separator: ", "))
+                        .foregroundStyle(colors.inkLabel)
+                }
+                Text(movie.overview)
             }
-            Text(movie.overview)
-                .font(.plex(Size.base, language: language.language))
-                .frame(maxWidth: .infinity, alignment: .leading)
+            .font(.plex(Size.s1, language: language.language))
+            .padding(.horizontal, Size.s1)
+            .frame(maxWidth: .infinity, alignment: .leading)
             CreditsSection(credits: movie.credits)
         }
     }
@@ -61,7 +72,7 @@ struct MovieTitle: View {
 
     private var text: some View {
         Text(movie.title)
-            .font(.plex(Size.l3, weight: .medium, language: language.language))
+            .font(.plex(Size.l3, weight: .bold, language: language.language))
             .multilineTextAlignment(.center)
     }
 }

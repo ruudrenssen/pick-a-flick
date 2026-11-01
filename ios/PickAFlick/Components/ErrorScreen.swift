@@ -20,6 +20,7 @@ struct ErrorScreen: View {
                     .font(.plex(Size.base))
                     .multilineTextAlignment(.center)
             }
+        } bottom: {
             Button(language.labels.t("common.backHome")) { app.goHome() }
                 .actionButton(.primary)
                 .accessibilityIdentifier("error.backHome")

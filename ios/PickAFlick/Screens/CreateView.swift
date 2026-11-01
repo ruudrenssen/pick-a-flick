@@ -26,6 +26,8 @@ struct CreateView: View {
         let t = language.labels
         ScreenCard(theme: .create) {
             Title(.create, label: t.t("create.title"))
+            // The artwork fills the space above the form, as on the web.
+            Spacer(minLength: Size.l5)
             FieldCard(label: t.t("create.nickname")) {
                 TextField(t.t("create.nicknameDefault"), text: $nickname)
                     .onChange(of: nickname) { _, new in if new.count > 24 { nickname = String(new.prefix(24)) } }
@@ -35,13 +37,23 @@ struct CreateView: View {
                     .accessibilityIdentifier("create.nickname")
             }
             FieldCard(label: t.t("create.region")) {
-                Picker(t.t("create.region"), selection: $region) {
-                    ForEach(regions, id: \.code) { r in
-                        Text([flagEmoji(r.code), r.name].filter { !$0.isEmpty }.joined(separator: " ")).tag(r.code)
+                // Full width with the chevron at the trailing edge, like the web's select.
+                Menu {
+                    Picker(t.t("create.region"), selection: $region) {
+                        ForEach(regions, id: \.code) { r in
+                            Text(regionName(r)).tag(r.code)
+                        }
                     }
+                } label: {
+                    HStack {
+                        Text(regions.first { $0.code == region }.map(regionName) ?? region)
+                        Spacer()
+                        Image(systemName: "chevron.down").font(.system(size: Size.s1, weight: .semibold))
+                    }
+                    .contentShape(Rectangle())
                 }
-                .pickerStyle(.menu)
-                .labelsHidden()
+                .accessibilityLabel(t.t("create.region"))
+                .accessibilityValue(regions.first { $0.code == region }?.name ?? region)
                 .accessibilityIdentifier("create.region")
             }
             if let services {
@@ -56,6 +68,7 @@ struct CreateView: View {
             if let error {
                 ErrorMessage(error: error)
             }
+        } bottom: {
             Button(busy ? t.t("common.loading") : t.t("create.submit")) { Task { await submit() } }
                 .actionButton(.primary)
                 .disabled(!canSubmit)
@@ -64,6 +77,10 @@ struct CreateView: View {
         .appToolbar()
         .task { await loadRegions() }
         .task(id: region) { await loadServices() }
+    }
+
+    private func regionName(_ r: Region) -> String {
+        [flagEmoji(r.code), r.name].filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     private func loadRegions() async {

@@ -29,12 +29,16 @@ struct Matched: View {
 /// poster as its artwork.
 struct MovieScreen<Content: View>: View {
     let art: MovieArt
+    /// Room kept free at the bottom of the card, for Vote's buttons laid over it.
+    var bottomSpace: CGFloat = 0
     @ViewBuilder var content: Content
 
     var body: some View {
         let colors = art.colours.map { ThemeColors(.vote, logo: $0) } ?? ThemeColors(.vote)
         ScreenCard(theme: .vote, colors: colors, background: AnyView(PosterBackground(poster: art.poster, ready: art.ready))) {
             content
+        } bottom: {
+            if bottomSpace > 0 { Color.clear.frame(height: bottomSpace) }
         }
         .animation(.easeOut(duration: Motion.fade), value: colors)
     }

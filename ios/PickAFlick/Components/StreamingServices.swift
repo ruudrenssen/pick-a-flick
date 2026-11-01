@@ -10,25 +10,28 @@ struct StreamingServices: View {
     var body: some View {
         if !services.isEmpty {
             let t = language.labels
-            VStack(spacing: Size.s1) {
+            // Set like the cast heading, with the logos centred below it.
+            VStack(spacing: Size.s2) {
                 Text("\(t.t("match.title")) \(t.t("match.watchOn"))")
-                    .font(.plex(Size.l1, weight: .medium))
+                    .font(.plex(Size.s2, weight: .medium))
+                    .textCase(.uppercase)
+                    .tracking(Size.s2 * 0.05)
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("match.watchOn")
                 FlowLayout(spacing: Size.s2) {
                     ForEach(services, id: \.id) { service in
                         RemoteImage(service.logoUrl) { $0.resizable().scaledToFit() } placeholder: {
-                            Text(service.name).font(.plex(Size.s1))
+                            Text(service.name).font(.plex(Size.base))
                         }
-                        .frame(width: service.logoUrl == nil ? nil : 48, height: 48)
+                        .frame(width: service.logoUrl == nil ? nil : Size.l3, height: Size.l3)
                         .clipShape(RoundedRectangle(cornerRadius: Radius.thumb, style: .continuous))
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(service.name)
                     }
                 }
             }
-            .padding(.vertical, Size.s1)
+            .padding(.horizontal, Size.s1)
         }
     }
 }

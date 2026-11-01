@@ -14,6 +14,8 @@ struct JoinView: View {
         let t = language.labels
         ScreenCard(theme: .join) {
             Title(.join, label: t.t("join.title"))
+            // The artwork shows between the title and the code, as on the web.
+            Spacer(minLength: Size.l5)
             SessionCode(code: code)
             FieldCard(label: t.t("join.nickname")) {
                 TextField("", text: $nickname)
@@ -22,10 +24,6 @@ struct JoinView: View {
                     .onSubmit { Task { await submit() } }
                     .accessibilityIdentifier("join.nickname")
             }
-            Button(busy ? t.t("common.loading") : t.t("join.submit")) { Task { await submit() } }
-                .actionButton(.primary)
-                .disabled(busy || nickname.trimmingCharacters(in: .whitespaces).isEmpty)
-                .accessibilityIdentifier("join.join")
             // A missing Session is an error; one that has already started is a warning.
             switch error {
             case .notFound?: Notice(kind: .error, text: t.t("join.notFound", ["code": code]))
@@ -33,6 +31,11 @@ struct JoinView: View {
             case let other?: ErrorMessage(error: other)
             case nil: EmptyView()
             }
+        } bottom: {
+            Button(busy ? t.t("common.loading") : t.t("join.submit")) { Task { await submit() } }
+                .actionButton(.primary)
+                .disabled(busy || nickname.trimmingCharacters(in: .whitespaces).isEmpty)
+                .accessibilityIdentifier("join.join")
         }
         .navigationBarBackButtonHidden()
         .appToolbar {

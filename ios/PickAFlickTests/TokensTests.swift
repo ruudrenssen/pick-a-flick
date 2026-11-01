@@ -32,5 +32,8 @@ import Testing
         #expect(PlexFont.name(weight: .thin, language: "ja") == "IBMPlexSansJP-Thin")
         #expect(PlexFont.name(weight: .medium, language: "ko-KR") == "IBMPlexSansKR-Medm")
         #expect(PlexFont.name(weight: .regular, language: "en", italic: true) == "IBMPlexSans-Italic")
+        #expect(PlexFont.name(weight: .light, language: "nl") == "IBMPlexSans-Light")
+        #expect(PlexFont.name(weight: .bold, language: "en") == "IBMPlexSans-Bold")
+        #expect(PlexFont.name(weight: .bold, language: "ja") == "IBMPlexSansJP-Medm")
     }
 }
