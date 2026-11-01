@@ -12,26 +12,29 @@ enum Backend {
     }
 
     static func createSession(nickname: String = "Kane") async throws -> Joined {
-        try await post("sessions", ["nickname": nickname, "language": "en-US",
-                                    "settings": ["region": "US", "providers": [8], "kidsMode": false, "shuffle": false]])
+        try await request("POST", "sessions", ["nickname": nickname, "language": "en-US",
+                                               "settings": ["region": "US", "providers": [8], "kidsMode": false, "shuffle": false]])
     }
 
     static func join(_ code: String, nickname: String) async throws -> Joined {
-        try await post("sessions/\(code)/members", ["nickname": nickname, "language": "en-US"])
+        try await request("POST", "sessions/\(code)/members", ["nickname": nickname, "language": "en-US"])
     }
 
     static func start(_ code: String, token: String) async throws {
-        let _: EmptyBody = try await post("sessions/\(code)/start", [String: String](), token: token)
+        let _: Ignored = try await request("POST", "sessions/\(code)/start", [String: String](), token: token)
     }
 
-    struct EmptyBody: Decodable {}
+    /// Any JSON response whose content the test doesn't need.
+    struct Ignored: Decodable {}
 
-    private static func post<T: Decodable>(_ path: String, _ body: some Any, token: String? = nil) async throws -> T {
+    static func request<T: Decodable>(_ method: String, _ path: String, _ body: Any?, token: String? = nil) async throws -> T {
         var request = URLRequest(url: url.appending(path: path))
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpMethod = method
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        }
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             throw URLError(.badServerResponse, userInfo: ["body": String(decoding: data, as: UTF8.self)])
