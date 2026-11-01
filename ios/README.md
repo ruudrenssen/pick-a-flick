@@ -13,7 +13,7 @@ xcodegen generate
 open PickAFlick.xcodeproj
 ```
 
-Run `xcodegen generate` again after pulling changes that add files. The Debug build talks to the API on `http://localhost:3000` (see [api/README.md](../api/README.md)).
+Run `xcodegen generate` again after pulling changes that add files. The Debug build talks to the API on `http://192.168.2.200:3000`, the development Mac's address on the local network (see [api/README.md](../api/README.md)); change it in `Config/Debug.xcconfig` if your Mac's address differs.
 
 ## On your own iPhone
 
@@ -23,7 +23,7 @@ A free Apple account is enough to run the app on your own iPhone:
 2. Select the PickAFlick target → Signing & Capabilities, tick "Automatically manage signing" and pick your Personal Team. If the bundle id `tech.pickaflick.app` is taken, change it to something of your own.
 3. Connect the iPhone, pick it as the run destination and press ⌘R. The first time, trust the developer in the iPhone's Settings → General → VPN & Device Management.
 
-Apps signed with a free account stop opening after seven days; run them from Xcode again. Debug builds talk to `localhost`, which on an iPhone is the phone itself: for a phone, use the Staging configuration, or set `API_BASE_URL` in `Config/Debug.xcconfig` to your Mac's address.
+Apps signed with a free account stop opening after seven days; run them from Xcode again. Debug builds talk to the Mac's local network address set in `Config/Debug.xcconfig`, so the iPhone has to be on the same network as the Mac; otherwise use the Staging configuration.
 
 ### With a paid Apple Developer account
 

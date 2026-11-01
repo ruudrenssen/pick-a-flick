@@ -1,5 +1,8 @@
 // Local development: the API from docker-compose or `npm run dev` in api/,
-// and the web app's dev server for share links. `/$()/` keeps xcconfig from
+// and the web app's dev server for share links. This is the Mac's address on
+// the local network (not localhost), so the app on a real iPhone can reach
+// it; change it if the Mac's address changes. `/$()/` keeps xcconfig from
 // reading `//` as a comment.
-API_BASE_URL = http:/$()/localhost:3000
-SHARE_BASE_URL = http:/$()/localhost:5173
+// TODO: before releasing, point these at the production location.
+API_BASE_URL = http:/$()/192.168.2.200:3000
+SHARE_BASE_URL = http:/$()/192.168.2.200:5173
