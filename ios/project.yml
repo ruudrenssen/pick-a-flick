@@ -85,6 +85,7 @@ targets:
           - IBMPlexSansKR-Medium.ttf
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: Pick a Flick connects to the movie server on your local network while it is being developed.
   PickAFlickTests:
     type: bundle.unit-test
     platform: iOS

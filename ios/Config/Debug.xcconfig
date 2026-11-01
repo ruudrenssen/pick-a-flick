@@ -4,5 +4,11 @@
 // it; change it if the Mac's address changes. `/$()/` keeps xcconfig from
 // reading `//` as a comment.
 // TODO: before releasing, point these at the production location.
+// and the web app's dev server for share links, on Rudy's MacBook Pro by its
+// Wi-Fi address, so the app reaches them from an iPhone as well as from the
+// Simulator. `/$()/` keeps xcconfig from reading `//` as a comment.
+// TODO(release): this address is only for local testing. Before a release,
+// point the build at the production API and share domain (see Release.xcconfig)
+// and check that nothing shipped still talks to 192.168.2.200.
 API_BASE_URL = http:/$()/192.168.2.200:3000
 SHARE_BASE_URL = http:/$()/192.168.2.200:5173
