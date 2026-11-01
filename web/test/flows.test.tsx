@@ -83,6 +83,16 @@ describe('join', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/already started/);
   });
 
+  it('offers Leave session in the header, which goes home', async () => {
+    fakeApi({ 'GET /catalog/languages': () => languages });
+    open('/ABCD');
+    expect(screen.queryByRole('link', { name: 'Go to homepage' })).toBeNull();
+    const leave = screen.getByRole('link', { name: 'Leave session' });
+    expect(leave.closest('header')).toBeTruthy();
+    await userEvent.click(leave);
+    expect(location.pathname).toBe('/');
+  });
+
   it('shows the title lettering in English and the translated text otherwise', async () => {
     fakeApi({ 'GET /catalog/languages': () => languages });
     open('/ABCD');
