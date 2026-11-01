@@ -3,10 +3,13 @@ import Observation
 
 /// One open Session, as this member sees it: the Swift counterpart of
 /// web/src/components/Session.tsx. It follows the event stream (any event
-/// means "refresh"), and runs every action so that a lost token goes back to
-/// Join, an expired Session goes Home, and other errors show as a Notice.
+/// means "refresh"), and runs every action so that a lost token shows the
+/// Unauthorized screen, an expired Session goes Home, and other errors show as a Notice.
 @MainActor @Observable
 final class SessionModel {
+    /// Counts actions, so a refresh that started before one can't overwrite its newer result.
+    @ObservationIgnored private var actions = 0
+
     /// Where the screen should go instead of showing this Session.
     enum Exit: Equatable {
         case join, home
@@ -40,25 +43,39 @@ final class SessionModel {
             exit = .join
             return
         }
+        // At once, so a stale token, an ended Session or no network shows
+        // without waiting for the stream.
+        await refresh()
         for await _ in makeEvents(api.eventsURL(code: code, token: token)).events() {
-            await refresh()
             if exit != nil { break }
+            await refresh()
         }
     }
 
     func refresh() async {
+        guard exit == nil else { return }
+        let started = actions
         await handle {
             let latest = try await api.session(code: code)
+            let current = latest.status == .voting ? try await api.current(code: code) : nil
+            // An action ran meanwhile and set newer state: this answer is stale.
+            guard started == actions, !busy else { return }
             session = latest
-            turn = latest.status == .voting ? try await api.current(code: code) : nil
+            turn = current
         }
     }
 
-    func vote(approve: Bool) async {
-        guard let movie = turn?.movie else { return }
+    /// Votes on `movieId`, the movie the member saw, and only while it is still the current one.
+    func vote(movieId: Int, approve: Bool) async {
+        guard turn?.movie?.id == movieId else { return }
         await act {
-            turn = try await api.vote(code: code, movieId: movie.id, approve: approve)
+            turn = try await api.vote(code: code, movieId: movieId, approve: approve)
             session = try await api.session(code: code)
+        }
+        // The server had moved on (a stale screen): show what is current instead.
+        if error == .conflict {
+            error = nil
+            await refresh()
         }
     }
 
@@ -100,6 +117,7 @@ final class SessionModel {
     private func act(_ body: () async throws -> Void) async {
         guard !busy else { return }
         busy = true
+        actions += 1
         defer { busy = false }
         await handle(body)
     }
@@ -109,6 +127,8 @@ final class SessionModel {
             try await body()
             error = nil
         } catch let failure {
+            // Once leaving (or lost), later answers don't change where the screen goes.
+            guard exit == nil else { return }
             switch APIError(failure) {
             case .unauthorized:
                 tokens.remove(for: code)

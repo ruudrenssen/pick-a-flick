@@ -34,13 +34,29 @@ import Testing
         await session.refresh()
         let (gate, open) = AsyncStream<Void>.makeStream()
         api.voteGate = { for await _ in gate { return } }
-        async let first: Void = session.vote(approve: true)
+        async let first: Void = session.vote(movieId: 7, approve: true)
         await Task.yield()
         while !session.busy { await Task.yield() }
-        await session.vote(approve: false)
+        await session.vote(movieId: 7, approve: false)
         open.yield()
         await first
         #expect(api.calls.filter { $0.hasPrefix("vote") } == ["vote 7 approve"])
+    }
+
+    @Test func ignoresVoteForMovieNoLongerShown() async {
+        api.sessionResult = .success(TestData.session(status: .voting))
+        let session = model()
+        await session.refresh()
+        await session.vote(movieId: 99, approve: true)
+        #expect(!api.calls.contains { $0.hasPrefix("vote") })
+    }
+
+    @Test func followRefreshesBeforeTheStreamAndStopsWhenRefused() async {
+        let session = model(events: [.refuse(.unauthorized)])
+        api.sessionResult = .failure(.unauthorized)
+        await session.follow()
+        #expect(session.exit == .join)
+        #expect(tokens.token(for: "ABCD") == nil)
     }
 
     @Test func unauthorizedClearsTokenAndExitsToJoin() async {

@@ -86,7 +86,13 @@ struct SessionContent: View {
             }
         } else {
             ScreenCard(theme: .join) {
-                if let error = model.error { ErrorMessage(error: error) }
+                if let error = model.error {
+                    ErrorMessage(error: error)
+                } else {
+                    Text(language.labels.t("common.loading"))
+                        .font(.plex(Size.base))
+                        .padding(.top, Size.l5)
+                }
             }
         }
     }

@@ -14,7 +14,7 @@ struct Voting: View {
         let colors = art.colours.map { ThemeColors(.vote, logo: $0) } ?? ThemeColors(.vote)
         if let movie = model.turn?.movie {
             VStack(spacing: 0) {
-                SwipeCard(enabled: !model.busy, command: $command, onDecide: { await model.vote(approve: $0) }) {
+                SwipeCard(enabled: !model.busy, command: $command, onDecide: { await model.vote(movieId: movie.id, approve: $0) }) {
                     MovieScreen(art: art) {
                         Facts(movie: movie)
                         MovieCard(movie: movie, facts: false, revealed: art.ready)

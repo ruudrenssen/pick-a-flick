@@ -35,6 +35,11 @@ final class EventStream: Sendable {
                                 continuation.yield()
                             }
                         }
+                    } catch let failure as APIError where failure == .unauthorized || failure == .notFound {
+                        // The token or the Session is gone: one last refresh lets the
+                        // model see why (and leave), and retrying can't help.
+                        continuation.yield()
+                        break
                     } catch {
                         // Dropped or refused: fall through to the wait below.
                     }
@@ -53,7 +58,9 @@ final class EventStream: Sendable {
     static let urlSessionLines: Lines = { url in
         var request = URLRequest(url: url)
         request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
-        request.timeoutInterval = .infinity
+        // The API pings every 25 s, so a minute of silence means a dead connection
+        // (say, Wi-Fi to cellular): time out and let the backoff loop reconnect.
+        request.timeoutInterval = 60
         let (bytes, response) = try await URLSession.shared.bytes(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw APIError(status: .init(code: http.statusCode))

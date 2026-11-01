@@ -39,4 +39,4 @@ Apps signed with a free account stop opening after seven days; run them from Xco
 - [Config/](Config/): API and share link URLs per build configuration.
 - `project.yml`: the Xcode project description.
 
-CI (`.github/workflows/ios.yml`) generates the project and runs the unit and UI tests on macOS for every PR that touches `ios/`, `locales/`, `scripts/` or `api/openapi.json`.
+CI (`.github/workflows/ios.yml`) generates the project and runs the unit and UI tests on macOS for every PR that touches `ios/`, `locales/`, `scripts/`, `api/` or `e2e/fake-tmdb.ts`.

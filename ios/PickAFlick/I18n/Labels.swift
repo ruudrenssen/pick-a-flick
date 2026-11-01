@@ -97,14 +97,18 @@ enum BundleLabels {
     private static let missing = "\u{0}missing"
 
     static func hasLabels(_ code: String) -> Bool {
-        let base = baseLanguage(code)
-        return base == "en" || Bundle.main.path(forResource: base, ofType: "lproj") != nil
+        baseLanguage(code) == "en" || folder(code) != nil
     }
 
     static func lookup(_ code: String, _ key: String) -> String? {
-        guard let path = Bundle.main.path(forResource: baseLanguage(code), ofType: "lproj"),
-              let bundle = Bundle(path: path) else { return nil }
+        guard let path = folder(code), let bundle = Bundle(path: path) else { return nil }
         let value = bundle.localizedString(forKey: key, value: missing, table: "Localizable")
         return value == missing ? nil : value
+    }
+
+    /// The code's own .lproj (a regional file such as pt-BR), else its base language's.
+    private static func folder(_ code: String) -> String? {
+        Bundle.main.path(forResource: code, ofType: "lproj")
+            ?? Bundle.main.path(forResource: baseLanguage(code), ofType: "lproj")
     }
 }

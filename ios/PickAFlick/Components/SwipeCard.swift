@@ -15,6 +15,8 @@ struct SwipeCard<Content: View>: View {
     @State private var width: CGFloat = 0
     @State private var gone = false
     @State private var ticks = 0
+    /// True while a finger is down; the system resets it when it cancels the drag.
+    @GestureState private var dragging = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(LanguageStore.self) private var language
 
@@ -40,6 +42,11 @@ struct SwipeCard<Content: View>: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .simultaneousGesture(drag)
             .sensoryFeedback(.impact(weight: .light), trigger: ticks)
+            // A drag the system cancelled (no onEnded) leaves the card where it
+            // was; put it back, after any onEnded of the same moment has run.
+            .onChange(of: dragging) { _, now in
+                if !now { Task { @MainActor in springBack() } }
+            }
             .onChange(of: command) { _, approve in
                 guard let approve else { return }
                 command = nil
@@ -53,6 +60,7 @@ struct SwipeCard<Content: View>: View {
 
     private var drag: some Gesture {
         DragGesture(minimumDistance: 20)
+            .updating($dragging) { _, state, _ in state = true }
             .onChanged { value in
                 guard enabled, !gone else { return }
                 // Leave mostly vertical drags to the scroll view.
@@ -62,19 +70,25 @@ struct SwipeCard<Content: View>: View {
                 offset = next
             }
             .onEnded { _ in
-                guard enabled, !gone else { return }
+                guard enabled, !gone else { return springBack() }
                 switch outcome {
                 case .approve: fling(true)
                 case .decline: fling(false)
-                case .none: withAnimation(.spring(duration: 0.3)) { offset = 0 }
+                case .none: springBack()
                 }
             }
     }
 
+    private func springBack() {
+        guard !gone, offset != 0 else { return }
+        withAnimation(.spring(duration: 0.3)) { offset = 0 }
+    }
+
     private func fling(_ approve: Bool) {
         guard enabled, !gone else { return }
-        gone = true
         withAnimation(.easeIn(duration: 0.25)) {
+            // Inside the animation, so Reduce Motion fades the card out.
+            gone = true
             offset = reduceMotion ? 0 : (approve ? 1 : -1) * max(width, 400) * 1.5
         } completion: {
             Task {

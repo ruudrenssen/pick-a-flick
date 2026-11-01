@@ -4,7 +4,7 @@ import Testing
 
 /// A scripted connection: each attempt either fails or yields its lines and then ends.
 final class FakeConnections: @unchecked Sendable {
-    enum Attempt { case fail, lines([String]) }
+    enum Attempt { case fail, refuse(APIError), lines([String]) }
     private var attempts: [Attempt]
     private(set) var sleeps: [Duration] = []
     private(set) var connects = 0
@@ -19,6 +19,7 @@ final class FakeConnections: @unchecked Sendable {
         }
         switch attempts.removeFirst() {
         case .fail: throw URLError(.networkConnectionLost)
+        case .refuse(let error): throw error
         case .lines(let lines):
             return AsyncThrowingStream { continuation in
                 for line in lines { continuation.yield(line) }
@@ -63,6 +64,15 @@ final class FakeConnections: @unchecked Sendable {
         #expect(await collect(stream, 3) == 3)
         // Back to 1 s after the event, then growing again.
         #expect(Array(fake.sleeps.prefix(3)) == [.seconds(1), .seconds(1), .seconds(2)])
+    }
+
+    @Test func stopsWithOneRefreshWhenRefused() async {
+        let fake = FakeConnections([.refuse(.notFound)])
+        let stream = EventStream(url: url, lines: fake.lines, sleep: fake.sleep)
+        var seen = 0
+        for await _ in stream.events() { seen += 1 }
+        #expect(seen == 1)
+        #expect(fake.sleeps.isEmpty)
     }
 
     @Test func capsAt15Seconds() async {

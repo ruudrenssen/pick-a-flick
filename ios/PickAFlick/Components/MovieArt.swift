@@ -22,6 +22,11 @@ final class MovieArt {
         async let poster = movie.posterUrl.flatMap(URL.init(string:)).asyncMap { try? await loader.image(for: $0) }
         async let colours = movie.logoUrl.flatMap(URL.init(string:)).asyncMap { await logoColours($0, loader: loader) }
         let (loadedPoster, loadedColours) = await (poster, colours)
+        // Cancelled (the screen moved on): forget it, so the next load of this movie starts over.
+        if Task.isCancelled {
+            if key == next { key = nil }
+            return
+        }
         guard key == next else { return }
         self.poster = loadedPoster ?? nil
         self.colours = loadedColours ?? nil
