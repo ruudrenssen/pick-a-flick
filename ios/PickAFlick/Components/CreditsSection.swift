@@ -49,6 +49,8 @@ struct CreditsSection: View {
                     }
                     .padding(.horizontal, Size.s3)
                 }
+                // Scrolling the cast sideways must not swipe the Vote card.
+                .excludedFromSwipe()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

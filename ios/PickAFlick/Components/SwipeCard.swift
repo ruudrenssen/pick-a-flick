@@ -15,6 +15,8 @@ struct SwipeCard<Content: View>: View {
     @State private var width: CGFloat = 0
     @State private var gone = false
     @State private var ticks = 0
+    /// Areas that scroll sideways themselves, such as the cast row, where a drag never votes.
+    @State private var exclusions = SwipeExclusions()
     /// True while a finger is down; the system resets it when it cancels the drag.
     @GestureState private var dragging = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -28,6 +30,7 @@ struct SwipeCard<Content: View>: View {
     var body: some View {
         let t = language.labels
         content
+            .environment(\.swipeExclusions, exclusions)
             .overlay {
                 RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
                     .fill(outcome == .approve ? Self.approveTint : outcome == .decline ? Self.declineTint : .clear)
@@ -59,18 +62,20 @@ struct SwipeCard<Content: View>: View {
     }
 
     private var drag: some Gesture {
-        DragGesture(minimumDistance: 20)
+        DragGesture(minimumDistance: 20, coordinateSpace: .global)
             .updating($dragging) { _, state, _ in state = true }
             .onChanged { value in
                 guard enabled, !gone else { return }
+                // Scrolling the cast row is not a vote.
+                guard !exclusions.contains(value.startLocation) else { return }
                 // Leave mostly vertical drags to the scroll view.
                 guard offset != 0 || abs(value.translation.width) > abs(value.translation.height) else { return }
                 let next = value.translation.width
                 if SwipeDecision.crossed(from: offset, to: next, width: width) { ticks += 1 }
                 offset = next
             }
-            .onEnded { _ in
-                guard enabled, !gone else { return springBack() }
+            .onEnded { value in
+                guard enabled, !gone, !exclusions.contains(value.startLocation) else { return springBack() }
                 switch outcome {
                 case .approve: fling(true)
                 case .decline: fling(false)
@@ -100,5 +105,42 @@ struct SwipeCard<Content: View>: View {
                 }
             }
         }
+    }
+}
+
+/// Where, inside a SwipeCard, a drag scrolls something else instead of voting.
+/// Views register their on-screen frame with `.excludedFromSwipe()`; the drag
+/// is measured on screen too, and starts while the card is still in place.
+@MainActor final class SwipeExclusions {
+    private var frames: [UUID: CGRect] = [:]
+
+    func set(_ id: UUID, _ frame: CGRect?) { frames[id] = frame }
+
+    func contains(_ point: CGPoint) -> Bool {
+        frames.values.contains { $0.contains(point) }
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var swipeExclusions: SwipeExclusions?
+}
+
+extension View {
+    /// Keeps the swipe-to-vote gesture off this view, for one that scrolls sideways.
+    func excludedFromSwipe() -> some View {
+        modifier(ExcludedFromSwipe())
+    }
+}
+
+private struct ExcludedFromSwipe: ViewModifier {
+    @Environment(\.swipeExclusions) private var exclusions
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                exclusions?.set(id, frame)
+            }
+            .onDisappear { exclusions?.set(id, nil) }
     }
 }

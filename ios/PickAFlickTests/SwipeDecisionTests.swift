@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 import Testing
 @testable import PickAFlick
 
@@ -21,5 +21,17 @@ import Testing
         #expect(!SwipeDecision.crossed(from: 120, to: 90, width: 300))
         #expect(SwipeDecision.crossed(from: 90, to: 110, width: 300))
         #expect(SwipeDecision.crossed(from: -90, to: -110, width: 300))
+    }
+}
+
+@MainActor @Suite struct SwipeExclusionsTests {
+    @Test func dragsStartingInARegisteredAreaAreExcluded() {
+        let exclusions = SwipeExclusions()
+        let cast = UUID()
+        exclusions.set(cast, CGRect(x: 0, y: 500, width: 400, height: 120))
+        #expect(exclusions.contains(CGPoint(x: 200, y: 560)))
+        #expect(!exclusions.contains(CGPoint(x: 200, y: 300)))
+        exclusions.set(cast, nil)
+        #expect(!exclusions.contains(CGPoint(x: 200, y: 560)))
     }
 }
