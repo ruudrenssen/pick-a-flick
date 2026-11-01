@@ -49,6 +49,9 @@ struct CreditsSection: View {
                     }
                     .padding(.horizontal, Size.s3)
                 }
+                // Only as tall as the portraits: a card taller than its content
+                // would otherwise stretch the row, and the swipe exclusion with it.
+                .fixedSize(horizontal: false, vertical: true)
                 // Scrolling the cast sideways must not swipe the Vote card.
                 .excludedFromSwipe()
             }
