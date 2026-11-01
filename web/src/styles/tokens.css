@@ -49,6 +49,13 @@
    --fade: .6s;
    --button-sheen: linear-gradient(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.2));
    --txt-shadow: 0 1px 2px #000;
+
+   /* Notifications: red for an error, amber for a warning. Each ink reads on
+      its background at well over 4.5:1. */
+   --error-bg: #b3262d;
+   --error-ink: #fff;
+   --warning-bg: #f0b429;
+   --warning-ink: #1c1400;
 }
 
 :root:lang(ko) {

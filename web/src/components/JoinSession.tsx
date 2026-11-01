@@ -7,6 +7,7 @@ import { language, t } from '../i18n';
 import { headerSlot } from '../headerSlot';
 import { useTheme } from '../theme';
 import { ErrorMessage } from './ErrorMessage';
+import { Notice } from './Notice';
 import { SessionCode } from './SessionCode';
 import { Title } from './Title';
 
@@ -17,10 +18,11 @@ export function JoinSession(props: { code: string; onJoined: (token: string) => 
   const [error, setError] = createSignal<unknown>();
   useTheme(() => 'join');
 
-  const errorText = () => {
+  // A missing Session is an error; one that has already started is a warning.
+  const known = () => {
     const err = error();
-    if (err instanceof ApiError && err.status === 404) return t('join.notFound', { code: props.code });
-    if (err instanceof ApiError && err.status === 409 && /started/i.test(err.message)) return t('join.started');
+    if (err instanceof ApiError && err.status === 404) return { kind: 'error' as const, text: t('join.notFound', { code: props.code }) };
+    if (err instanceof ApiError && err.status === 409 && /started/i.test(err.message)) return { kind: 'warning' as const, text: t('join.started') };
     return null;
   };
 
@@ -54,14 +56,14 @@ export function JoinSession(props: { code: string; onJoined: (token: string) => 
         <button type="submit" disabled={busy()}>
           {busy() ? t('common.loading') : t('join.submit')}
         </button>
+        <Show when={error()}>
+          {(err) => (
+            <Show when={known()} fallback={<ErrorMessage error={err()} />}>
+              {(notice) => <Notice kind={notice().kind} role="alert">{notice().text}</Notice>}
+            </Show>
+          )}
+        </Show>
       </form>
-      <Show when={error()}>
-        {(err) => (
-          <Show when={errorText()} fallback={<ErrorMessage error={err()} />}>
-            {(text) => <p role="alert">{text()}</p>}
-          </Show>
-        )}
-      </Show>
       <Show when={headerSlot()}>
         {(slot) => (
           <Portal mount={slot()}>

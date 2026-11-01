@@ -51,6 +51,7 @@ describe('ErrorMessage', () => {
   it('shows anything thrown, without a retry when none is given', () => {
     render(() => <ErrorMessage error="offline" />);
     expect(screen.getByRole('alert').textContent).toBe('Something went wrong: offline');
+    expect(screen.getByText('Something went wrong: offline').dataset['kind']).toBe('error');
     expect(screen.queryByRole('button')).toBeNull();
   });
 });

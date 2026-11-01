@@ -144,8 +144,7 @@ ul {
 
 /* Text lines up with the text inside the field cards. */
 main :is(h1, h2, ul),
-main p:not(:has(> button, > a, > label)),
-[role='alert']>p {
+main p:not(:has(> button, > a, > label)) {
   padding-inline: var(--size-s1);
 }
 

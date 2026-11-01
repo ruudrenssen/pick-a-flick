@@ -1,0 +1,21 @@
+/* A notification has a button's padding and radius, in its kind's colours. */
+.notice {
+  display: grid;
+  align-items: center;
+  min-height: var(--size-l3);
+  padding: var(--size-s3) var(--size-s1);
+  border-radius: var(--radius-control);
+  background: var(--notice-bg);
+  color: var(--notice-ink);
+  font-weight: 500;
+}
+
+.notice[data-kind='error'] {
+  --notice-bg: var(--error-bg);
+  --notice-ink: var(--error-ink);
+}
+
+.notice[data-kind='warning'] {
+  --notice-bg: var(--warning-bg);
+  --notice-ink: var(--warning-ink);
+}

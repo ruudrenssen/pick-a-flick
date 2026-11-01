@@ -80,7 +80,9 @@ describe('join', () => {
     open('/ABCD');
     await userEvent.type(screen.getByLabelText('Your name'), 'Sam');
     await userEvent.click(screen.getByRole('button', { name: 'Join session' }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/already started/);
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toMatch(/already started/);
+    expect(alert.dataset['kind']).toBe('warning');
   });
 
   it('offers Leave session in the header, which goes home', async () => {
@@ -392,7 +394,9 @@ describe('join, more', () => {
     open('/WXYZ');
     await userEvent.type(screen.getByLabelText('Your name'), 'Sam');
     await userEvent.click(screen.getByRole('button', { name: 'Join session' }));
-    expect((await screen.findByRole('alert')).textContent).toBe('There is no session with code WXYZ. It may have expired.');
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe('There is no session with code WXYZ. It may have expired.');
+    expect(alert.dataset['kind']).toBe('error');
   });
 
   it('shows any other failure as it is', async () => {
