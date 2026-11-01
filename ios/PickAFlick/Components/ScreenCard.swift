@@ -33,6 +33,9 @@ struct ScreenCard<Content: View, Bottom: View>: View {
                     }
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                // Home: when the keyboard shrinks the card, keep its end (the
+                // code field and Join) in view rather than its top.
+                .defaultScrollAnchor(hidesBottomWhileTyping ? .bottom : nil)
                 // Dragging the form puts the keyboard away, as Return does.
                 .scrollDismissesKeyboard(.interactively)
             }
