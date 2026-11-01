@@ -54,7 +54,8 @@ struct SessionContent: View {
         if let session = model.session {
             switch session.status {
             case .lobby: lobby(session)
-            case .voting, .matched: voting
+            case .voting: Voting(model: model, session: session)
+            case .matched: matched
             case .exhausted: exhausted
             }
         } else {
@@ -71,13 +72,13 @@ struct SessionContent: View {
         }
     }
 
-    private var voting: some View {
+    private var matched: some View {
         ScreenCard(theme: .vote) {
-            Text(model.turn?.movie?.title ?? model.session?.match?.title ?? "")
+            if let match = model.session?.match { MovieCard(movie: match) }
             if let error = model.error { ErrorMessage(error: error) }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("screen.voting")
+        .accessibilityIdentifier("screen.matched")
     }
 
     private var exhausted: some View {
