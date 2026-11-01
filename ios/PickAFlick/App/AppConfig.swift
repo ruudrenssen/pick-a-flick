@@ -26,7 +26,12 @@ struct AppConfig: Equatable, Sendable {
     /// The configuration built into this app's Info.plist.
     static let current: AppConfig = {
         do {
-            return try AppConfig(info: Bundle.main.infoDictionary ?? [:])
+            var info = Bundle.main.infoDictionary ?? [:]
+            #if DEBUG
+            // UI tests point Debug builds at their own API (see PickAFlickUITests).
+            if let api = ProcessInfo.processInfo.environment["API_BASE_URL"] { info["API_BASE_URL"] = api }
+            #endif
+            return try AppConfig(info: info)
         } catch {
             fatalError("Info.plist is missing a URL: \(error)")
         }

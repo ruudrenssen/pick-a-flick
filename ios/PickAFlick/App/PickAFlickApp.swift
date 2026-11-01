@@ -4,9 +4,7 @@ import SwiftUI
 struct PickAFlickApp: App {
     var body: some Scene {
         WindowGroup {
-            NavigationStack {
-                Color.clear
-            }
+            RootView()
         }
     }
 }
