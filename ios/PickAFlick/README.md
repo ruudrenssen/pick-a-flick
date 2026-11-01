@@ -3,6 +3,7 @@
 The app target's sources and resources.
 
 - [App/](App/): entry point and configuration.
+- [I18n/](I18n/): UI labels and the language choice.
 - [Theme/](Theme/): design tokens, screen themes and the font.
 - [Fonts/](Fonts/): IBM Plex Sans.
 - [Resources/](Resources/): the String Catalog generated from [/locales](../../locales/), and later the asset catalog.
