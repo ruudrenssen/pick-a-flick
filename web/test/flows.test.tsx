@@ -318,6 +318,7 @@ describe('create, more', () => {
     const submit = screen.getByRole('button', { name: 'Create session' }) as HTMLButtonElement;
     expect(submit.disabled).toBe(false);
 
+    expect(screen.getByRole('option', { name: '🇧🇷 Brazil' })).toBeTruthy();
     await userEvent.selectOptions(screen.getByLabelText('Watching in'), 'BR');
     expect(await screen.findByLabelText('Globoplay')).toBeTruthy();
     expect(calls.map((c) => c.route)).toContain('GET /catalog/providers');

@@ -122,7 +122,7 @@ test('an unknown code is explained', async ({ page }) => {
 
 test('running out of movies shows the closest call', async ({ page }) => {
   // The fake TMDB has only two movies in Belgium.
-  await createSession(page, { region: 'Belgium' });
+  await createSession(page, { region: 'BE' });
   await page.getByRole('button', { name: 'Start voting' }).click();
   for (const title of ['Movie 1', 'Movie 2']) {
     await expect(movieTitle(page)).toHaveText(title);

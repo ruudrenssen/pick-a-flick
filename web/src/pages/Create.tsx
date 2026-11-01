@@ -5,6 +5,7 @@ import { TITLES } from '../assets/titles';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { Services } from '../components/Services';
 import { Title } from '../components/Title';
+import { flagEmoji } from '../flagEmoji';
 import { language, t } from '../i18n';
 import { saveToken } from '../session/tokens';
 import { useTheme } from '../theme';
@@ -80,7 +81,7 @@ export function Create() {
                   <For each={regions()}>
                     {(r) => (
                       <option value={r.code} selected={r.code === region()}>
-                        {r.name}
+                        {[flagEmoji(r.code), r.name].filter(Boolean).join(' ')}
                       </option>
                     )}
                   </For>
