@@ -3,15 +3,6 @@
     grid-auto-rows: min-content;
 }
 
-/* In the app header next to the language picker, as quiet as it is. */
-.session-leave {
-    min-height: auto;
-    padding-block: var(--size-s4);
-    background: none;
-    box-shadow: none;
-    color: var(--muted);
-}
-
 .dialog-buttons {
     display: flex;
     gap: var(--size-s5);

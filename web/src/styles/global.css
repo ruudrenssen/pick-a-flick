@@ -293,6 +293,16 @@ button[type='submit'],
   color: var(--on-accent);
 }
 
+/* A screen's action in the app header, such as Leave session, is as quiet as
+   the language picker, whether it is a button or a link. */
+.header-action {
+  min-height: auto;
+  padding-block: var(--size-s4);
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+}
+
 
 /* A confirmation, such as for leaving, is a card on a dimmed screen. */
 dialog {

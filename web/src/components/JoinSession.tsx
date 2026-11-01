@@ -1,8 +1,10 @@
 import { A } from '@solidjs/router';
 import { createSignal, Show } from 'solid-js';
+import { Portal } from 'solid-js/web';
 import { api, ApiError, unwrap } from '../api/client';
 import { TITLES } from '../assets/titles';
 import { language, t } from '../i18n';
+import { headerSlot } from '../headerSlot';
 import { useTheme } from '../theme';
 import { ErrorMessage } from './ErrorMessage';
 import { Title } from './Title';
@@ -59,7 +61,13 @@ export function JoinSession(props: { code: string; onJoined: (token: string) => 
           </Show>
         )}
       </Show>
-      <A href="/">{t('common.backHome')}</A>
+      <Show when={headerSlot()}>
+        {(slot) => (
+          <Portal mount={slot()}>
+            <A href="/" class="header-action">{t('session.leave')}</A>
+          </Portal>
+        )}
+      </Show>
     </main>
   );
 }

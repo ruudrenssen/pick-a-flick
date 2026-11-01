@@ -178,7 +178,7 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
             <Show when={headerSlot()}>
               {(slot) => (
                 <Portal mount={slot()}>
-                  <button class={styles['session-leave']} type="button" aria-haspopup="dialog" disabled={busy()} onClick={() => leaveDialog?.showModal()}>
+                  <button class="header-action" type="button" aria-haspopup="dialog" disabled={busy()} onClick={() => leaveDialog?.showModal()}>
                     {t('session.leave')}
                   </button>
 

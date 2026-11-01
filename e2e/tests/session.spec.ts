@@ -118,6 +118,10 @@ test('an unknown code is explained', async ({ page }) => {
   await page.getByLabel('Your name').fill('Sam');
   await page.getByRole('button', { name: 'Join session' }).click();
   await expect(page.getByRole('alert')).toHaveText('There is no session with code ZZZZ. It may have expired.');
+
+  // Leave session in the header goes back home.
+  await page.locator('header').getByRole('link', { name: 'Leave session' }).click();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test('running out of movies shows the closest call', async ({ page }) => {
