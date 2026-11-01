@@ -2,7 +2,7 @@
 
 Views shared by the screens, one per file, named after their web counterparts in `web/src/components/`.
 
-- `ScreenCard.swift`: every screen's card, artwork on top fading into the screen colour.
+- `ScreenCard.swift`: every screen's card, artwork on top fading into the screen colour; Vote and Match pass the poster instead.
 - `Title.swift`: a screen's title lettering, or the translated text outside English.
 - `Buttons.swift`: the primary, secondary and toolbar button styles.
 - `FieldCard.swift`: a labelled field, and `ToggleCard` for a single switch.
@@ -23,3 +23,8 @@ Views shared by the screens, one per file, named after their web counterparts in
 - `CreditsSection.swift`: the web's `Credits` (named so it doesn't clash with the `Credits` model): crew and the cast row.
 - `StarRating.swift`: stars for TMDB's 0–10 rating.
 - `RemoteImage.swift`: posters, logos and photos through one cached `ImageLoader`.
+- `MovieArt.swift`: loads a movie's poster and logo colours together, and says when both are ready.
+- `PosterBackground.swift`: the poster under a veil in the screen colour, faded in once ready.
+- `Matched.swift`: the Match, with a success haptic and a short reveal; `MovieScreen` is Vote's and Match's card in the logo's colours.
+- `StreamingServices.swift`: "It's a match! Watch it on" and the Host's services the movie is on; nothing at all when there are none.
+- `Exhausted.swift`: out of movies: load more (Host), or see the closest call.

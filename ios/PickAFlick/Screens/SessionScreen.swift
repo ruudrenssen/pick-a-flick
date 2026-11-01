@@ -30,6 +30,17 @@ struct SessionContent: View {
     @Environment(AppModel.self) private var app
     @Environment(LanguageStore.self) private var language
     @Environment(\.scenePhase) private var scenePhase
+    /// The poster and logo colours of the movie on screen, kept from Vote to
+    /// Match so the same movie doesn't load again.
+    @State private var art = MovieArt()
+
+    private var shownMovie: Movie? {
+        switch model.session?.status {
+        case .voting?: model.turn?.movie
+        case .matched?: model.session?.match
+        default: nil
+        }
+    }
 
     var body: some View {
         phase
@@ -39,6 +50,9 @@ struct SessionContent: View {
             .task(id: scenePhase == .background) {
                 guard scenePhase != .background else { return }
                 await model.follow()
+            }
+            .task(id: shownMovie.map { [$0.posterUrl, $0.logoUrl] }) {
+                if let movie = shownMovie { await art.load(movie) }
             }
             .onChange(of: language.language) { _, new in Task { await model.setLanguage(new) } }
             .onChange(of: model.exit) { _, exit in
@@ -54,9 +68,9 @@ struct SessionContent: View {
         if let session = model.session {
             switch session.status {
             case .lobby: lobby(session)
-            case .voting: Voting(model: model, session: session)
-            case .matched: matched
-            case .exhausted: exhausted
+            case .voting: Voting(model: model, session: session, art: art)
+            case .matched: matched(session)
+            case .exhausted: Exhausted(model: model, session: session)
             }
         } else {
             ScreenCard(theme: .join) {
@@ -72,18 +86,9 @@ struct SessionContent: View {
         }
     }
 
-    private var matched: some View {
-        ScreenCard(theme: .vote) {
-            if let match = model.session?.match { MovieCard(movie: match) }
-            if let error = model.error { ErrorMessage(error: error) }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("screen.matched")
-    }
-
-    private var exhausted: some View {
-        ScreenCard(theme: .nomatch) {
-            if let error = model.error { ErrorMessage(error: error) }
+    @ViewBuilder private func matched(_ session: SessionView) -> some View {
+        if let match = session.match {
+            Matched(match: match, model: model, art: art)
         }
     }
 }

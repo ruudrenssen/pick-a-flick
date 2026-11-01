@@ -1,12 +1,12 @@
 import SwiftUI
 
 /// Every screen's card: the theme's artwork fills the top and fades into the
-/// screen colour behind the controls, as `main` does on the web.
+/// screen colour behind the controls, as `main` does on the web. Vote and
+/// Match pass their own `background` (the movie poster) and `colors`.
 struct ScreenCard<Content: View>: View {
     let theme: ScreenTheme
     var colors: ThemeColors?
-    /// The artwork, an asset name; Vote and Match pass the movie poster instead.
-    var art: Image?
+    var background: AnyView?
     @ViewBuilder var content: Content
 
     private var resolved: ThemeColors { colors ?? ThemeColors(theme) }
@@ -23,12 +23,16 @@ struct ScreenCard<Content: View>: View {
         .background(alignment: .top) {
             ZStack(alignment: .top) {
                 resolved.screen
-                (art ?? Image("art-\(theme.rawValue)"))
-                    .resizable()
-                    .scaledToFill()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .clipped()
-                    .accessibilityHidden(true)
+                if let background {
+                    background
+                } else if UIImage(named: "art-\(theme.rawValue)") != nil {
+                    Image("art-\(theme.rawValue)")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .clipped()
+                        .accessibilityHidden(true)
+                }
                 LinearGradient(stops: [.init(color: .clear, location: 0.35), .init(color: resolved.screen, location: 1)],
                                startPoint: .top, endPoint: .bottom)
             }

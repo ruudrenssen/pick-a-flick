@@ -5,16 +5,27 @@ import SwiftUI
 struct MovieCard: View {
     let movie: Movie
     var facts = true
+    var services = false
+    /// False until the poster and logo have loaded: the rating and title then fade in.
+    var revealed = true
     @Environment(LanguageStore.self) private var language
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: Size.s1) {
             if facts {
                 Facts(movie: movie)
             }
-            StarRating(value: movie.voteAverage)
-                .padding(.top, Size.base)
-            MovieTitle(movie: movie)
+            Group {
+                StarRating(value: movie.voteAverage)
+                    .padding(.top, Size.base)
+                MovieTitle(movie: movie)
+            }
+            .opacity(revealed ? 1 : 0)
+            .animation(reduceMotion ? nil : .easeOut(duration: Motion.fade).delay(Motion.fade), value: revealed)
+            if services {
+                StreamingServices(services: movie.services)
+            }
             if !movie.genres.isEmpty {
                 Text(movie.genres.joined(separator: ", "))
                     .font(.plex(Size.s1, weight: .medium))

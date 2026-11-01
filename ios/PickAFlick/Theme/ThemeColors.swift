@@ -17,6 +17,16 @@ struct ThemeColors: Equatable {
         inkLabel = theme.inkLabel.color
     }
 
+    /// `theme` recoloured from a movie logo, as the web sets --screen,
+    /// --accent, --ink-label and --ink on Vote and Match.
+    init(_ theme: ScreenTheme, logo: LogoTheme) {
+        self.init(theme)
+        screen = logo.shade.color
+        accent = logo.accent.color
+        inkLabel = logo.inkLabel.color
+        ink = logo.ink.color
+    }
+
     static let onAccent = Palette.onAccent.color
     static let secondary = Palette.secondary.color
     static let muted = Palette.muted.color

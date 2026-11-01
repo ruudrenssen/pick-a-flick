@@ -5,19 +5,19 @@ import SwiftUI
 struct Voting: View {
     let model: SessionModel
     let session: SessionView
-    @State private var poster: UIImage?
+    let art: MovieArt
     @State private var command: Bool?
     @Environment(LanguageStore.self) private var language
 
     var body: some View {
         let t = language.labels
-        let colors = ThemeColors(.vote)
+        let colors = art.colours.map { ThemeColors(.vote, logo: $0) } ?? ThemeColors(.vote)
         if let movie = model.turn?.movie {
             VStack(spacing: 0) {
                 SwipeCard(enabled: !model.busy, command: $command, onDecide: { await model.vote(approve: $0) }) {
-                    ScreenCard(theme: .vote, art: poster.map { Image(uiImage: $0) }) {
+                    MovieScreen(art: art) {
                         Facts(movie: movie)
-                        MovieCard(movie: movie, facts: false)
+                        MovieCard(movie: movie, facts: false, revealed: art.ready)
                         if let error = model.error { ErrorMessage(error: error) }
                     }
                 }
@@ -37,11 +37,6 @@ struct Voting: View {
             }
             .overlay(alignment: .top) { progress(colors) }
             .background(colors.page.ignoresSafeArea())
-            .task(id: movie.posterUrl) {
-                poster = nil
-                guard let url = movie.posterUrl.flatMap(URL.init(string:)) else { return }
-                poster = try? await ImageLoader.shared.image(for: url)
-            }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("screen.voting")
         } else {
