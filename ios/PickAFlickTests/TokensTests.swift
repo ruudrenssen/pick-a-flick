@@ -13,8 +13,9 @@ import Testing
 
     @Test func nestedRadiusAddsPadding() {
         #expect(Radius.nested(child: 8, padding: 12) == 20)
-        #expect(Radius.card == Radius.control + Size.s5)
-        #expect(Radius.screen == Radius.card + Size.s1)
+        // Sizes come from exp(), so compare with a tolerance: compilers may round the last bit differently.
+        #expect(abs(Radius.card - (Radius.control + Size.s5)) < 0.0001)
+        #expect(abs(Radius.screen - (Radius.card + Size.s1)) < 0.0001)
     }
 
     @Test func themesMatchTokensCSS() {
