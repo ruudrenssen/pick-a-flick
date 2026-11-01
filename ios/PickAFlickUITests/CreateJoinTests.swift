@@ -5,6 +5,7 @@ final class CreateJoinTests: XCTestCase {
         continueAfterFailure = false
     }
 
+    @MainActor
     func testCreatesSessionAndShowsLobbyCode() {
         let app = XCUIApplication.launched()
         app.buttons["home.create"].tap()
@@ -21,6 +22,7 @@ final class CreateJoinTests: XCTestCase {
         XCTAssertEqual(code.label.replacingOccurrences(of: " ", with: "").count, 4)
     }
 
+    @MainActor
     func testJoinUnknownCodeShowsError() {
         let app = XCUIApplication.launched()
         joinFromHome(app, code: "ZZZZ")
