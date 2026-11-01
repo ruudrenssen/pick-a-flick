@@ -20,6 +20,19 @@ settings:
     SWIFT_VERSION: "6.0"
     TARGETED_DEVICE_FAMILY: "1"
     CODE_SIGN_STYLE: Automatic
+packages:
+  OpenAPIGenerator:
+    url: https://github.com/apple/swift-openapi-generator
+    from: 1.6.0
+  OpenAPIRuntime:
+    url: https://github.com/apple/swift-openapi-runtime
+    from: 1.7.0
+  OpenAPIURLSession:
+    url: https://github.com/apple/swift-openapi-urlsession
+    from: 1.0.2
+  HTTPTypes:
+    url: https://github.com/apple/swift-http-types
+    from: 1.0.0
 targets:
   PickAFlick:
     type: application
@@ -28,6 +41,13 @@ targets:
       - path: PickAFlick
         excludes:
           - "**/README.md"
+    dependencies:
+      - package: OpenAPIRuntime
+      - package: OpenAPIURLSession
+      - package: HTTPTypes
+    buildToolPlugins:
+      - plugin: OpenAPIGenerator
+        package: OpenAPIGenerator
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: tech.pickaflick.app
@@ -63,6 +83,8 @@ targets:
           - "**/README.md"
     dependencies:
       - target: PickAFlick
+      - package: OpenAPIRuntime
+      - package: HTTPTypes
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

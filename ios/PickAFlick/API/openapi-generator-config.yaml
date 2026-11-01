@@ -1,0 +1,7 @@
+# swift-openapi-generator reads this next to openapi.json (a symlink to
+# api/openapi.json) and generates the client at build time.
+generate:
+  - types
+  - client
+accessModifier: internal
+namingStrategy: idiomatic
