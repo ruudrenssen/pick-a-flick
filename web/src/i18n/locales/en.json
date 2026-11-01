@@ -22,7 +22,6 @@
   "create.submit": "Create session",
   "join.title": "Join our session",
   "join.nickname": "Your name",
-  "join.code": "Session code: {code}",
   "create.nicknameDefault": "The creator",
   "join.submit": "Join session",
   "join.started": "This session has already started, so nobody can join anymore.",

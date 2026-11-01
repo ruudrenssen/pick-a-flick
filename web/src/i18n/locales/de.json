@@ -22,7 +22,6 @@
   "create.submit": "Sitzung erstellen",
   "join.title": "Mach bei unserer Sitzung mit",
   "join.nickname": "Dein Name",
-  "join.code": "Sitzungscode: {code}",
   "create.nicknameDefault": "Der Ersteller",
   "join.submit": "Sitzung beitreten",
   "join.started": "Diese Sitzung hat schon begonnen, daher kann niemand mehr beitreten.",

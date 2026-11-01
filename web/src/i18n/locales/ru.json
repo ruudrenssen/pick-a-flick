@@ -22,7 +22,6 @@
   "create.submit": "Создать сеанс",
   "join.title": "Присоединяйтесь к нашему сеансу",
   "join.nickname": "Ваше имя",
-  "join.code": "Код сеанса: {code}",
   "create.nicknameDefault": "Создатель",
   "join.submit": "Присоединиться",
   "join.started": "Этот сеанс уже начался, присоединиться больше нельзя.",
