@@ -14,6 +14,7 @@ struct CreateView: View {
     @State private var shuffle = false
     @State private var busy = false
     @State private var error: APIError?
+    @FocusState private var nicknameFocused: Bool
 
     /// Kids Mode is hidden where the region has no rating cap, and then sent as false.
     private var kidsAvailable: Bool { regions.first { $0.code == region }?.kidsMode ?? false }
@@ -28,6 +29,9 @@ struct CreateView: View {
             FieldCard(label: t.t("create.nickname")) {
                 TextField(t.t("create.nicknameDefault"), text: $nickname)
                     .onChange(of: nickname) { _, new in if new.count > 24 { nickname = String(new.prefix(24)) } }
+                    .focused($nicknameFocused)
+                    .submitLabel(.done)
+                    .onSubmit { nicknameFocused = false }
                     .accessibilityIdentifier("create.nickname")
             }
             FieldCard(label: t.t("create.region")) {

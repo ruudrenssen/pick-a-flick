@@ -20,6 +20,8 @@ struct ScreenCard<Content: View>: View {
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+        // Dragging the form puts the keyboard away, as Return does.
+        .scrollDismissesKeyboard(.interactively)
         .background(alignment: .top) {
             ZStack(alignment: .top) {
                 resolved.screen
