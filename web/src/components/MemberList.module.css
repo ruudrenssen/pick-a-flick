@@ -11,17 +11,9 @@
     margin-block: 1lh 1ex;
 
     >* {
-        max-width: 12ch;
+        max-width: 16ch;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 }
-
-/* .active {
-    
-}
-
-.host {
-    
-} */
