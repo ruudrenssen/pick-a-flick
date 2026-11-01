@@ -50,7 +50,6 @@ jobs:
             -resultBundlePath build/UnitTests.xcresult \
             -skipPackagePluginValidation \
             -skipMacroValidation \
-            CODE_SIGNING_ALLOWED=NO \
             | tee build/xcodebuild.log | grep -E '(error|warning: |Test |✔|✘|\*\* )' || true
           grep -q '\*\* TEST SUCCEEDED \*\*' build/xcodebuild.log
       - uses: actions/upload-artifact@v4

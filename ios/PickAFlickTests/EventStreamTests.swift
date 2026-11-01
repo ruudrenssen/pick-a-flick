@@ -32,6 +32,9 @@ final class FakeConnections: @unchecked Sendable {
     }
 }
 
+// The fake sleep returns at once, so the stream may reconnect (and sleep) again
+// before the consumer's stop reaches it: tests check the waits up to the last
+// signal they count.
 @Suite struct EventStreamTests {
     private let url = URL(string: "http://localhost/sessions/ABCD/events?token=t")!
 
@@ -50,7 +53,7 @@ final class FakeConnections: @unchecked Sendable {
         let stream = EventStream(url: url, lines: fake.lines, sleep: fake.sleep)
         // One refresh for the connection, one for the event.
         #expect(await collect(stream, 2) == 2)
-        #expect(fake.sleeps == [.seconds(1), .seconds(2), .seconds(4)])
+        #expect(Array(fake.sleeps.prefix(3)) == [.seconds(1), .seconds(2), .seconds(4)])
     }
 
     @Test func resetsBackoffAfterEvent() async {
@@ -66,6 +69,6 @@ final class FakeConnections: @unchecked Sendable {
         let fake = FakeConnections(Array(repeating: .fail, count: 7) + [.lines([])])
         let stream = EventStream(url: url, lines: fake.lines, sleep: fake.sleep)
         #expect(await collect(stream, 1) == 1)
-        #expect(fake.sleeps == [1, 2, 4, 8, 15, 15, 15].map { Duration.seconds($0) })
+        #expect(Array(fake.sleeps.prefix(7)) == [1, 2, 4, 8, 15, 15, 15].map { Duration.seconds($0) })
     }
 }
