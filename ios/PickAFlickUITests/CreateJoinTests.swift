@@ -18,7 +18,8 @@ final class CreateJoinTests: XCTestCase {
         netflix.tap()
         app.buttons["create.submit"].tap()
         let code = app.staticTexts["session.code"]
-        XCTAssertTrue(code.waitForExistence(timeout: 10))
+        // The first Session of a run fetches the movie list from the fake TMDB, which takes a while.
+        XCTAssertTrue(code.waitForExistence(timeout: 30))
         XCTAssertEqual(code.label.replacingOccurrences(of: " ", with: "").count, 4)
     }
 
