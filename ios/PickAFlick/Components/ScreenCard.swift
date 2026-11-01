@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Every screen's card: the theme's artwork fills the top and fades into the
-/// screen colour behind the controls, as `main` does on the web. Vote and
-/// Match pass their own `background` (the movie poster) and `colors`.
+/// Every screen's card: the theme's artwork fills it, as `main` does on the
+/// web. Vote and Match pass their own `background` (the movie poster) and
+/// `colors`; only that poster fades into the screen colour at the bottom.
 ///
 /// As on the web, the content fills at least the card's height (a `Spacer`
 /// in it pushes what follows down to the bottom), and `bottom`, the screen's
@@ -53,6 +53,8 @@ struct ScreenCard<Content: View, Bottom: View>: View {
                 resolved.screen
                 if let background {
                     background
+                    LinearGradient(stops: [.init(color: .clear, location: 0.35), .init(color: resolved.screen, location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
                 } else if UIImage(named: "art-\(theme.rawValue)") != nil {
                     Image("art-\(theme.rawValue)")
                         .resizable()
@@ -61,8 +63,6 @@ struct ScreenCard<Content: View, Bottom: View>: View {
                         .clipped()
                         .accessibilityHidden(true)
                 }
-                LinearGradient(stops: [.init(color: .clear, location: 0.35), .init(color: resolved.screen, location: 1)],
-                               startPoint: .top, endPoint: .bottom)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
