@@ -18,6 +18,7 @@
   "paths": {
     "/catalog/regions": {
       "get": {
+        "operationId": "listRegions",
         "summary": "Regions with streaming data",
         "tags": [
           "Catalog"
@@ -57,6 +58,7 @@
     },
     "/catalog/kids-ratings": {
       "get": {
+        "operationId": "listKidsRatings",
         "summary": "Kids Mode rating cap per country",
         "tags": [
           "Catalog"
@@ -106,6 +108,7 @@
     },
     "/catalog/languages": {
       "get": {
+        "operationId": "listLanguages",
         "summary": "Languages for movies and app labels",
         "tags": [
           "Catalog"
@@ -160,6 +163,7 @@
     },
     "/catalog/providers": {
       "get": {
+        "operationId": "listProviders",
         "summary": "Streaming services in a region",
         "tags": [
           "Catalog"
@@ -212,6 +216,7 @@
     },
     "/images/logos/{file}": {
       "get": {
+        "operationId": "getLogo",
         "summary": "A movie logo, readable by a canvas",
         "tags": [
           "Images"
@@ -238,6 +243,7 @@
     },
     "/sessions": {
       "post": {
+        "operationId": "createSession",
         "summary": "Create a Session",
         "tags": [
           "Sessions"
@@ -707,6 +713,7 @@
     },
     "/sessions/{code}": {
       "get": {
+        "operationId": "getSession",
         "summary": "Get the Session",
         "tags": [
           "Sessions"
@@ -1089,6 +1096,7 @@
     },
     "/sessions/{code}/members": {
       "post": {
+        "operationId": "joinSession",
         "summary": "Join a Session",
         "tags": [
           "Sessions"
@@ -1508,6 +1516,7 @@
     },
     "/sessions/{code}/members/me": {
       "patch": {
+        "operationId": "setLanguage",
         "summary": "Change your language",
         "tags": [
           "Sessions"
@@ -1911,6 +1920,7 @@
         }
       },
       "delete": {
+        "operationId": "leaveSession",
         "summary": "Leave the Session",
         "tags": [
           "Sessions"
@@ -1987,6 +1997,7 @@
     },
     "/sessions/{code}/start": {
       "post": {
+        "operationId": "startSession",
         "summary": "Start voting (Host only)",
         "tags": [
           "Sessions"
@@ -2414,6 +2425,7 @@
     },
     "/sessions/{code}/current": {
       "get": {
+        "operationId": "getCurrentMovie",
         "summary": "Get the movie to vote on",
         "tags": [
           "Sessions"
@@ -2713,6 +2725,7 @@
     },
     "/sessions/{code}/votes": {
       "post": {
+        "operationId": "vote",
         "summary": "Vote on your current movie",
         "tags": [
           "Sessions"
@@ -3049,6 +3062,7 @@
     },
     "/sessions/{code}/load-more": {
       "post": {
+        "operationId": "loadMore",
         "summary": "Load the next 250 movies (Host only)",
         "tags": [
           "Sessions"
@@ -3520,6 +3534,7 @@
     },
     "/sessions/{code}/closest": {
       "get": {
+        "operationId": "getClosest",
         "summary": "Get the Closest Result",
         "tags": [
           "Sessions"
@@ -3797,6 +3812,7 @@
     },
     "/sessions/{code}/events": {
       "get": {
+        "operationId": "streamEvents",
         "summary": "Live event stream (Server-Sent Events)",
         "tags": [
           "Sessions"

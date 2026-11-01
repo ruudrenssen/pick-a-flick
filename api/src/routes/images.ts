@@ -16,6 +16,7 @@ export const imageRoutes =
         schema: {
           tags: ['Images'],
           summary: 'A movie logo, readable by a canvas',
+          operationId: 'getLogo',
           description:
             'The logo from a Movie\'s `logoUrl`, by its file name. Use it to read the logo\'s colours: TMDB\'s own image server does not allow cross-origin reads.',
           params: Type.Object({ file: Type.String({ pattern: '^[A-Za-z0-9_-]+\\.(png|svg|jpg|webp)$', examples: ['qGDzHi6wnMNwXz5Hj0EeQjTYxOl.png'] }) }),

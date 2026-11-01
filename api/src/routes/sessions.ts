@@ -24,6 +24,7 @@ export const sessionRoutes =
         schema: {
           tags,
           summary: 'Create a Session',
+          operationId: 'createSession',
           description: 'Creates a Session with you as Host and preloads the first 250 movies from TMDB.',
           body: Type.Object(
             { nickname: Nickname, language: Type.Optional(Language), settings: Settings },
@@ -44,6 +45,7 @@ export const sessionRoutes =
         schema: {
           tags,
           summary: 'Get the Session',
+          operationId: 'getSession',
           security: auth,
           params: Params,
           response: { 200: SessionView, ...errors(401, 404) },
@@ -58,6 +60,7 @@ export const sessionRoutes =
         schema: {
           tags,
           summary: 'Join a Session',
+          operationId: 'joinSession',
           description: 'Only possible while the Session is in the lobby.',
           params: Params,
           body: Type.Object(
@@ -79,6 +82,7 @@ export const sessionRoutes =
         schema: {
           tags,
           summary: 'Change your language',
+          operationId: 'setLanguage',
           description: 'Movie titles and overviews in your next responses use this language.',
           security: auth,
           params: Params,
@@ -95,6 +99,7 @@ export const sessionRoutes =
         schema: {
           tags,
           summary: 'Leave the Session',
+          operationId: 'leaveSession',
           description:
             'If you were Host, the longest-present Member takes over. The Session is deleted when the last Member leaves.',
           security: auth,
@@ -115,6 +120,7 @@ export const sessionRoutes =
         schema: {
           tags,
           summary: 'Start voting (Host only)',
+          operationId: 'startSession',
           description: 'Locks the Session: nobody can join after this.',
           security: auth,
           params: Params,
@@ -130,6 +136,7 @@ export const sessionRoutes =
         schema: {
           tags,
           summary: 'Get the movie to vote on',
+          operationId: 'getCurrentMovie',
           description: 'Returns the same movie until you vote on it.',
           security: auth,
           params: Params,
@@ -145,6 +152,7 @@ export const sessionRoutes =
         schema: {
           tags,
           summary: 'Vote on your current movie',
+          operationId: 'vote',
           description:
             'Decline removes the movie for everyone. Approve passes it on to the next Member. Returns your next turn.',
           security: auth,
@@ -163,6 +171,7 @@ export const sessionRoutes =
         schema: {
           tags,
           summary: 'Load the next 250 movies (Host only)',
+          operationId: 'loadMore',
           description: 'Only when the Movie Pool ran out without a Match.',
           security: auth,
           params: Params,
@@ -178,6 +187,7 @@ export const sessionRoutes =
         schema: {
           tags,
           summary: 'Get the Closest Result',
+          operationId: 'getClosest',
           description: 'The movie with the most Approves so far, declined ones included.',
           security: auth,
           params: Params,
@@ -193,6 +203,7 @@ export const sessionRoutes =
         schema: {
           tags,
           summary: 'Live event stream (Server-Sent Events)',
+          operationId: 'streamEvents',
           description:
             'Streams `member_joined`, `member_left`, `host_changed`, `session_started`, `pool_changed`, `movies_loaded`, `exhausted` and `match`. Browsers cannot set headers on EventSource, so the token may also be passed as `?token=`. Swagger UI cannot show a stream; open it in a new tab or use `curl -N`.',
           security: auth,

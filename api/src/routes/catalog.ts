@@ -18,6 +18,7 @@ export const catalogRoutes =
         schema: {
           tags,
           summary: 'Regions with streaming data',
+          operationId: 'listRegions',
           response: {
             200: Type.Array(
               Type.Object({ code: Type.String(), name: Type.String(), kidsMode: Type.Boolean() }),
@@ -37,6 +38,7 @@ export const catalogRoutes =
         schema: {
           tags,
           summary: 'Kids Mode rating cap per country',
+          operationId: 'listKidsRatings',
           description:
             'The highest certification Kids Mode allows in each country, with TMDB\'s description of it. `maxCertification` is null where Kids Mode is unavailable.',
           response: {
@@ -60,6 +62,7 @@ export const catalogRoutes =
         schema: {
           tags,
           summary: 'Languages for movies and app labels',
+          operationId: 'listLanguages',
           description:
             "Every TMDB language plus its regional variants, sorted by English name. `fallbacks` is the order to try when a text is missing in `code`: the base language, a closely related language where there is one, then English. Clients use the same chain for their own labels.",
           response: {
@@ -86,6 +89,7 @@ export const catalogRoutes =
         schema: {
           tags,
           summary: 'Streaming services in a region',
+          operationId: 'listProviders',
           querystring: Type.Object({ region: Type.String({ pattern: '^[A-Z]{2}$', examples: ['NL'] }) }),
           response: {
             200: Type.Array(
