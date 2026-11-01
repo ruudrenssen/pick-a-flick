@@ -95,15 +95,16 @@ describe('join', () => {
     expect(location.pathname).toBe('/');
   });
 
-  it('shows the title lettering in English and the translated text otherwise', async () => {
+  it('shows the title lettering drawn for the UI language', async () => {
     fakeApi({ 'GET /catalog/languages': () => languages });
     open('/ABCD');
     const heading = screen.getByRole('heading', { name: 'Join our session' });
-    expect(heading.querySelector('img')).toBeTruthy();
+    expect(heading.querySelector('img')?.getAttribute('src')).toMatch(/join\.webp/);
 
     setLanguage('nl-NL');
     const translated = await screen.findByRole('heading', { name: 'Doe mee met onze sessie' });
-    expect(translated.querySelector('img')).toBeNull();
+    expect(translated.querySelector('img')?.getAttribute('src')).toMatch(/join-nl\.webp/);
+    expect(translated.querySelector('source')?.getAttribute('srcset')).toMatch(/join-nl\.avif/);
   });
 
   it("shows the app's logo in every language", async () => {

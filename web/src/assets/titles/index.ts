@@ -1,5 +1,5 @@
 // Title lettering per screen, from Rudy's artwork. Sizes are the images' own.
-import type { TitleArt } from '../../components/Title';
+import type { TitleArt, TitleImage } from '../../components/Title';
 import createAvif from './create.avif';
 import createWebp from './create.webp';
 import e401Avif from './e401.avif';
@@ -10,14 +10,49 @@ import homeAvif from './home.avif';
 import homeWebp from './home.webp';
 import joinAvif from './join.avif';
 import joinWebp from './join.webp';
+import joinDeAvif from './join-de.avif';
+import joinDeWebp from './join-de.webp';
+import joinElAvif from './join-el.avif';
+import joinElWebp from './join-el.webp';
+import joinEsAvif from './join-es.avif';
+import joinEsWebp from './join-es.webp';
+import joinFrAvif from './join-fr.avif';
+import joinFrWebp from './join-fr.webp';
+import joinItAvif from './join-it.avif';
+import joinItWebp from './join-it.webp';
+import joinKoAvif from './join-ko.avif';
+import joinKoWebp from './join-ko.webp';
+import joinNlAvif from './join-nl.avif';
+import joinNlWebp from './join-nl.webp';
+import joinRuAvif from './join-ru.avif';
+import joinRuWebp from './join-ru.webp';
 import nomatchAvif from './nomatch.avif';
 import nomatchWebp from './nomatch.webp';
+
+// Every localized Join drawing has the same size.
+const localized = (avif: string, webp: string): TitleImage => ({ avif, webp, width: 792, height: 624 });
 
 export const TITLES = {
   // The app's name reads the same in every language.
   home: { avif: homeAvif, webp: homeWebp, width: 864, height: 586, anyLanguage: true },
   create: { avif: createAvif, webp: createWebp, width: 864, height: 285 },
-  join: { avif: joinAvif, webp: joinWebp, width: 864, height: 660 },
+  join: {
+    avif: joinAvif,
+    webp: joinWebp,
+    width: 900,
+    height: 642,
+    // No Japanese drawing yet, so Japanese shows the translated text.
+    localized: {
+    de: localized(joinDeAvif, joinDeWebp),
+    el: localized(joinElAvif, joinElWebp),
+    es: localized(joinEsAvif, joinEsWebp),
+    fr: localized(joinFrAvif, joinFrWebp),
+    it: localized(joinItAvif, joinItWebp),
+    ko: localized(joinKoAvif, joinKoWebp),
+    nl: localized(joinNlAvif, joinNlWebp),
+    ru: localized(joinRuAvif, joinRuWebp),
+    },
+  },
   nomatch: { avif: nomatchAvif, webp: nomatchWebp, width: 760, height: 846 },
   e401: { avif: e401Avif, webp: e401Webp, width: 864, height: 314 },
   e404: { avif: e404Avif, webp: e404Webp, width: 864, height: 323 },
