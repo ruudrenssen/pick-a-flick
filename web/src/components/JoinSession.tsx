@@ -7,6 +7,7 @@ import { language, t } from '../i18n';
 import { headerSlot } from '../headerSlot';
 import { useTheme } from '../theme';
 import { ErrorMessage } from './ErrorMessage';
+import { SessionCode } from './SessionCode';
 import { Title } from './Title';
 
 /** Joining a Session by its code: the newcomer picks a nickname. */
@@ -44,7 +45,7 @@ export function JoinSession(props: { code: string; onJoined: (token: string) => 
   return (
     <main>
       <Title text={t('join.title')} art={TITLES.join} />
-      <p>{t('join.code', { code: props.code })}</p>
+      <SessionCode code={props.code} />
       <form onSubmit={submit}>
         <label>
           {t('join.nickname')}{' '}

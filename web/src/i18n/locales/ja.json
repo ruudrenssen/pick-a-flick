@@ -22,7 +22,6 @@
   "create.submit": "セッションを作成",
   "join.title": "セッションに参加しよう",
   "join.nickname": "あなたの名前",
-  "join.code": "セッションコード：{code}",
   "create.nicknameDefault": "作成者",
   "join.submit": "セッションに参加",
   "join.started": "このセッションはすでに始まっているため、参加できません。",

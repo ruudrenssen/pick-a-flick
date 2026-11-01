@@ -22,7 +22,6 @@
   "create.submit": "세션 만들기",
   "join.title": "우리 세션에 참여하세요",
   "join.nickname": "이름",
-  "join.code": "세션 코드: {code}",
   "create.nicknameDefault": "만든 사람",
   "join.submit": "세션 참여",
   "join.started": "이 세션은 이미 시작되어 더 이상 참여할 수 없습니다.",

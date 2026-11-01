@@ -372,7 +372,9 @@ describe('join, more', () => {
     });
     open('/abcd');
 
-    expect(screen.getByText('Session code: ABCD')).toBeTruthy();
+    expect(screen.getByText('Session code')).toBeTruthy();
+    expect(screen.getByText('ABCD')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'invite via shared link' })).toBeNull();
     await userEvent.type(screen.getByLabelText('Your name'), 'Sam');
     await userEvent.click(screen.getByRole('button', { name: 'Join session' }));
 

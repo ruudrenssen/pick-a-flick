@@ -2,6 +2,7 @@ import { Show, type Accessor } from 'solid-js';
 import { t } from '../i18n';
 import { Member, SessionView } from '../api/client';
 import { MemberList } from './MemberList';
+import { SessionCode } from './SessionCode';
 import { Title } from './Title';
 import { TITLES } from '../assets/titles';
 import styles from './Lobby.module.css'
@@ -23,12 +24,7 @@ export function Lobby(props: {
 
             <Title text={t('join.title')} art={TITLES.join} />
 
-            <div class={styles['session-code']}>
-                <div class={styles['code-wrapper']}>
-                    <span class={styles['code-title']}>{t('session.code')}</span>
-                    <span class={styles['code-display']}>{props.code}</span>
-                </div>
-                
+            <SessionCode code={props.code}>
                 <p>
                     <button class={styles['share-btn']} type="button" onClick={props.onShare}>
                         {t('session.share')}
@@ -37,7 +33,7 @@ export function Lobby(props: {
                         <span role="status">{t('session.copied')}</span>
                     </Show>
                 </p>
-            </div>
+            </SessionCode>
 
 
 
