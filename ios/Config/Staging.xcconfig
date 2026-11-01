@@ -1,0 +1,4 @@
+// Staging, which main deploys to. The domain is temporary: change it here
+// (and in Release.xcconfig) once the final domain is chosen.
+API_BASE_URL = https:/$()/staging.moviematch.tech/api
+SHARE_BASE_URL = https:/$()/staging.moviematch.tech

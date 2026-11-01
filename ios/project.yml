@@ -1,0 +1,81 @@
+# The Xcode project, described for XcodeGen. Run `xcodegen generate` in ios/
+# after changing this file or adding files; PickAFlick.xcodeproj is generated
+# and not committed.
+name: PickAFlick
+options:
+  bundleIdPrefix: tech.pickaflick
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+configs:
+  Debug: debug
+  Staging: release
+  Release: release
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Staging: Config/Staging.xcconfig
+  Release: Config/Release.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  PickAFlick:
+    type: application
+    platform: iOS
+    sources:
+      - path: PickAFlick
+        excludes:
+          - "**/README.md"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.pickaflick.app
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: PickAFlick/App/Info.plist
+      properties:
+        CFBundleDisplayName: Pick a Flick
+        API_BASE_URL: $(API_BASE_URL)
+        SHARE_BASE_URL: $(SHARE_BASE_URL)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIAppFonts:
+          - IBMPlexSans-Thin.ttf
+          - IBMPlexSans-Regular.ttf
+          - IBMPlexSans-Medium.ttf
+          - IBMPlexSans-Italic.ttf
+          - IBMPlexSansJP-Thin.ttf
+          - IBMPlexSansJP-Regular.ttf
+          - IBMPlexSansJP-Medium.ttf
+          - IBMPlexSansKR-Thin.ttf
+          - IBMPlexSansKR-Regular.ttf
+          - IBMPlexSansKR-Medium.ttf
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+  PickAFlickTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: PickAFlickTests
+        excludes:
+          - "**/README.md"
+    dependencies:
+      - target: PickAFlick
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  PickAFlick:
+    build:
+      targets:
+        PickAFlick: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - PickAFlickTests
+    archive:
+      config: Release

@@ -1,0 +1,39 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'locales/**', 'scripts/**', 'api/openapi.json', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', 'locales/**', 'scripts/**', 'api/openapi.json', '.github/workflows/ios.yml']
+
+jobs:
+  test:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild test \
+            -project PickAFlick.xcodeproj \
+            -scheme PickAFlick \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -resultBundlePath build/UnitTests.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee build/xcodebuild.log | grep -E '(error|warning: |Test |✔|✘|\*\* )' || true
+          grep -q '\*\* TEST SUCCEEDED \*\*' build/xcodebuild.log
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-unit-tests
+          path: |
+            ios/build/UnitTests.xcresult
+            ios/build/xcodebuild.log
+          retention-days: 7
