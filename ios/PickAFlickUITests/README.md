@@ -4,5 +4,6 @@ UI tests (XCUITest) that drive the app on the Simulator against the real API, Re
 
 - `Backend.swift`: the other members. One Simulator can't run two copies of the app, so they join, start and vote through the API directly. It also launches the app pointed at the test API (`API_BASE_URL` in the launch environment, read by Debug builds only).
 - `CreateJoinTests.swift`: create a session, join an unknown code, join a started session.
+- `LobbyTests.swift`: a second member appears live, the Host starts, leaving alone ends the session.
 
 CI starts the backend in the `ui-tests` job of `.github/workflows/ios.yml`. To run them locally, start the same three services (API on port 3100, fake TMDB on 3101, see that job) and press ⌘U in Xcode.
