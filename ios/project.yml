@@ -101,6 +101,9 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: PickAFlick
+        # XCTest's UI API is main-actor bound, which Swift 6 checks strictly
+        # everywhere; UI tests drive one app in order, so Swift 5 mode is enough.
+        SWIFT_VERSION: "5.0"
 schemes:
   PickAFlick:
     build:
