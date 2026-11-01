@@ -32,14 +32,9 @@ struct SessionContent: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        let t = language.labels
         phase
             .navigationBarBackButtonHidden()
-            .appToolbar {
-                Button(t.t("session.leave")) { Task { await model.leave() } }
-                    .buttonStyle(.headerAction)
-                    .accessibilityIdentifier("session.leave")
-            }
+            .appToolbar { LeaveButton(model: model) }
             // Following stops in the background and starts again, with a refresh, on return.
             .task(id: scenePhase == .background) {
                 guard scenePhase != .background else { return }
@@ -56,25 +51,38 @@ struct SessionContent: View {
     }
 
     @ViewBuilder private var phase: some View {
-        switch model.session?.status {
-        case nil:
+        if let session = model.session {
+            switch session.status {
+            case .lobby: lobby(session)
+            case .voting, .matched: voting
+            case .exhausted: exhausted
+            }
+        } else {
             ScreenCard(theme: .join) {
                 if let error = model.error { ErrorMessage(error: error) }
             }
-        case .lobby?:
-            ScreenCard(theme: .join) {
-                SessionCode(code: model.code)
-                if let error = model.error { ErrorMessage(error: error) }
-            }
-        case .voting?, .matched?:
-            ScreenCard(theme: .vote) {
-                Text(model.turn?.movie?.title ?? model.session?.match?.title ?? "")
-                if let error = model.error { ErrorMessage(error: error) }
-            }
-        case .exhausted?:
-            ScreenCard(theme: .nomatch) {
-                if let error = model.error { ErrorMessage(error: error) }
-            }
+        }
+    }
+
+    private func lobby(_ session: SessionView) -> some View {
+        ScreenCard(theme: .join) {
+            Lobby(model: model, session: session)
+            if let error = model.error { ErrorMessage(error: error) }
+        }
+    }
+
+    private var voting: some View {
+        ScreenCard(theme: .vote) {
+            Text(model.turn?.movie?.title ?? model.session?.match?.title ?? "")
+            if let error = model.error { ErrorMessage(error: error) }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("screen.voting")
+    }
+
+    private var exhausted: some View {
+        ScreenCard(theme: .nomatch) {
+            if let error = model.error { ErrorMessage(error: error) }
         }
     }
 }

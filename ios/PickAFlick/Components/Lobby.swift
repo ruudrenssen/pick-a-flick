@@ -1,0 +1,34 @@
+import SwiftUI
+
+/// The Lobby: share the invite, or start voting when this Member is the Host.
+struct Lobby: View {
+    let model: SessionModel
+    let session: SessionView
+    @Environment(AppModel.self) private var app
+    @Environment(LanguageStore.self) private var language
+
+    var body: some View {
+        let t = language.labels
+        let link = app.config.shareBaseURL.appending(path: session.code)
+        MemberList(members: session.members, you: session.you.id)
+        Title(.join, label: t.t("join.title"))
+        SessionCode(code: session.code) {
+            ShareLink(item: t.t("session.shareText", ["url": link.absoluteString])) {
+                Text(t.t("session.share"))
+                    .font(.plex(Size.s1, weight: .medium))
+            }
+            .accessibilityIdentifier("session.share")
+        }
+        if session.you.isHost {
+            Button(t.t("lobby.start")) { Task { await model.start() } }
+                .buttonStyle(.primary)
+                .disabled(model.busy)
+                .accessibilityIdentifier("lobby.start")
+        } else {
+            Text(t.t("lobby.waitingForHost"))
+                .font(.plex(Size.s1))
+                .textCase(.uppercase)
+                .multilineTextAlignment(.center)
+        }
+    }
+}
