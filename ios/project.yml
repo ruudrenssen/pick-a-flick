@@ -1,0 +1,131 @@
+# The Xcode project, described for XcodeGen. Run `xcodegen generate` in ios/
+# after changing this file or adding files; PickAFlick.xcodeproj is generated
+# and not committed.
+name: PickAFlick
+options:
+  bundleIdPrefix: tech.pickaflick
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+configs:
+  Debug: debug
+  Staging: release
+  Release: release
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Staging: Config/Staging.xcconfig
+  Release: Config/Release.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+packages:
+  OpenAPIGenerator:
+    url: https://github.com/apple/swift-openapi-generator
+    from: 1.6.0
+  OpenAPIRuntime:
+    url: https://github.com/apple/swift-openapi-runtime
+    from: 1.7.0
+  OpenAPIURLSession:
+    url: https://github.com/apple/swift-openapi-urlsession
+    from: 1.0.2
+  HTTPTypes:
+    url: https://github.com/apple/swift-http-types
+    from: 1.0.0
+targets:
+  PickAFlick:
+    type: application
+    platform: iOS
+    sources:
+      - path: PickAFlick
+        excludes:
+          - "**/README.md"
+    dependencies:
+      - package: OpenAPIRuntime
+      - package: OpenAPIURLSession
+      - package: HTTPTypes
+    buildToolPlugins:
+      - plugin: OpenAPIGenerator
+        package: OpenAPIGenerator
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.pickaflick.app
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    # Share links open the app (Universal Links) once there is a paid Apple
+    # Developer account: uncomment this, and serve apple-app-site-association
+    # from the share domain. See ios/README.md.
+    # entitlements:
+    #   path: PickAFlick/App/PickAFlick.entitlements
+    #   properties:
+    #     com.apple.developer.associated-domains:
+    #       - applinks:moviematch.tech
+    info:
+      path: PickAFlick/App/Info.plist
+      properties:
+        CFBundleDisplayName: Pick a Flick
+        API_BASE_URL: $(API_BASE_URL)
+        SHARE_BASE_URL: $(SHARE_BASE_URL)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIAppFonts:
+          - IBMPlexSans-Thin.ttf
+          - IBMPlexSans-Light.ttf
+          - IBMPlexSans-Regular.ttf
+          - IBMPlexSans-Medium.ttf
+          - IBMPlexSans-Bold.ttf
+          - IBMPlexMono-Regular.ttf
+          - IBMPlexSans-Italic.ttf
+          - IBMPlexSansJP-Thin.ttf
+          - IBMPlexSansJP-Regular.ttf
+          - IBMPlexSansJP-Medium.ttf
+          - IBMPlexSansKR-Thin.ttf
+          - IBMPlexSansKR-Regular.ttf
+          - IBMPlexSansKR-Medium.ttf
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+  PickAFlickTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: PickAFlickTests
+        excludes:
+          - "**/README.md"
+    dependencies:
+      - target: PickAFlick
+      - package: OpenAPIRuntime
+      - package: HTTPTypes
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+  PickAFlickUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: PickAFlickUITests
+        excludes:
+          - "**/README.md"
+    dependencies:
+      - target: PickAFlick
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: PickAFlick
+        # XCTest's UI API is main-actor bound, which Swift 6 checks strictly
+        # everywhere; UI tests drive one app in order, so Swift 5 mode is enough.
+        SWIFT_VERSION: "5.0"
+schemes:
+  PickAFlick:
+    build:
+      targets:
+        PickAFlick: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - PickAFlickTests
+        - PickAFlickUITests
+    archive:
+      config: Release

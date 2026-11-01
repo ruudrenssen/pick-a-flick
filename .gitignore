@@ -10,3 +10,7 @@ artwork/
 # Playwright output
 test-results/
 playwright-report/
+ios/PickAFlick.xcodeproj/
+ios/build/
+xcuserdata/
+*.xcresult

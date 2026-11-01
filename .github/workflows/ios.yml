@@ -1,0 +1,106 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'locales/**', 'scripts/**', 'api/**', 'e2e/fake-tmdb.ts', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', 'locales/**', 'scripts/**', 'api/**', 'e2e/fake-tmdb.ts', '.github/workflows/ios.yml']
+
+jobs:
+  test:
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Pick an iPhone simulator
+        run: |
+          xcodebuild -version
+          echo "SIMULATOR_ID=$(scripts/pick-simulator.sh)" >> "$GITHUB_ENV"
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild test \
+            -project PickAFlick.xcodeproj \
+            -scheme PickAFlick \
+            -destination "id=$SIMULATOR_ID" \
+            -only-testing:PickAFlickTests \
+            -resultBundlePath build/UnitTests.xcresult \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            | tee build/xcodebuild.log | grep -E '(error|warning: |Test |✔|✘|\*\* )' || true
+          grep -q '\*\* TEST SUCCEEDED \*\*' build/xcodebuild.log
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-unit-tests
+          path: |
+            ios/build/UnitTests.xcresult
+            ios/build/xcodebuild.log
+          retention-days: 7
+
+  ui-tests:
+    # The app on the Simulator against the real API, Redis and the fake TMDB,
+    # as the Playwright suite runs the web app.
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            api/package-lock.json
+            e2e/package-lock.json
+      - run: brew install xcodegen redis
+      - run: brew services start redis
+      - run: npm ci
+        working-directory: api
+      - run: npm ci
+        working-directory: e2e
+      - name: Start the fake TMDB and the API
+        run: |
+          mkdir -p ios/build
+          (cd e2e && FAKE_TMDB_PORT=3101 nohup node fake-tmdb.ts > ../ios/build/fake-tmdb.log 2>&1 &)
+          (cd api && PORT=3100 REDIS_URL=redis://localhost:6379/11 TMDB_BASE_URL=http://127.0.0.1:3101 TMDB_TOKEN=fake \
+            nohup npx tsx src/server.ts > ../ios/build/api.log 2>&1 &)
+          for i in $(seq 60); do
+            curl -sf http://127.0.0.1:3101/health > /dev/null && curl -sf http://127.0.0.1:3100/health > /dev/null && exit 0
+            sleep 1
+          done
+          cat ios/build/fake-tmdb.log ios/build/api.log
+          exit 1
+      - run: xcodegen generate
+        working-directory: ios
+      - name: Pick an iPhone simulator
+        working-directory: ios
+        run: echo "SIMULATOR_ID=$(scripts/pick-simulator.sh)" >> "$GITHUB_ENV"
+      - name: UI tests
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project PickAFlick.xcodeproj \
+            -scheme PickAFlick \
+            -destination "id=$SIMULATOR_ID" \
+            -only-testing:PickAFlickUITests \
+            -resultBundlePath build/UITests.xcresult \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            | tee build/xcodebuild.log | grep -E '(error|warning: |Test |✔|✘|\*\* )' || true
+          grep -q '\*\* TEST SUCCEEDED \*\*' build/xcodebuild.log
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-ui-tests
+          path: |
+            ios/build/UITests.xcresult
+            ios/build/xcodebuild.log
+            ios/build/api.log
+            ios/build/fake-tmdb.log
+          retention-days: 7

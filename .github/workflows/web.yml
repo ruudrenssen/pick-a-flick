@@ -18,6 +18,14 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - name: Label script tests
+        working-directory: .
+        run: node --test scripts/*.test.mjs
+      - name: iOS String Catalog is up to date
+        working-directory: .
+        run: |
+          node scripts/locales-to-xcstrings.mjs
+          git diff --exit-code ios/PickAFlick/Resources/Localizable.xcstrings || (echo "::error::Localizable.xcstrings is stale. Run 'node scripts/locales-to-xcstrings.mjs' and commit it." && exit 1)
       - run: npm ci
       - name: Generated API client is up to date
         run: |

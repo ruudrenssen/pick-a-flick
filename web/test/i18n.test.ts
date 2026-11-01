@@ -2,7 +2,7 @@ import { waitFor } from '@solidjs/testing-library';
 import { afterEach, describe, expect, it } from 'vitest';
 import { defaultChain, hasLabels, languageOptions, language, normalizeLanguage, setFallbackChains, setLanguage, t } from '../src/i18n';
 import { languages } from './fakeApi';
-import en from '../src/i18n/locales/en.json';
+import en from '../../locales/en.json';
 
 describe('normalizeLanguage', () => {
   it('turns browser codes into TMDB codes', () => {
@@ -51,11 +51,11 @@ describe('languageOptions', () => {
 });
 
 describe('label files', () => {
-  const files = import.meta.glob<Record<string, string>>('../src/i18n/locales/*.json', { eager: true, import: 'default' });
+  const files = import.meta.glob<Record<string, string>>('../../locales/*.json', { eager: true, import: 'default' });
   const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
   it.each(['de', 'el', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'ru'])('%s has every English label with the same placeholders', (code) => {
-    const messages = files[`../src/i18n/locales/${code}.json`];
+    const messages = files[`../../locales/${code}.json`];
     expect(Object.keys(messages).sort()).toEqual(Object.keys(en).sort());
     for (const [key, text] of Object.entries(en)) expect(placeholders(messages[key]), key).toEqual(placeholders(text));
   });

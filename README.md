@@ -42,8 +42,11 @@ Every folder has a README.md saying what it holds.
 | --- | --- |
 | [api/](api/) | The session API: TypeScript, Fastify, Redis and TMDB |
 | [web/](web/) | The progressive web app: SolidJS and Vite |
+| [locales/](locales/) | UI labels per language, shared by the web and iOS apps |
 | [e2e/](e2e/) | End-to-end tests: Playwright against the real API, with TMDB faked |
+| [ios/](ios/) | The native iPhone app: Swift and SwiftUI |
+| [scripts/](scripts/) | Repo-wide scripts, such as the iOS String Catalog generator |
 | [docs/](docs/) | Project docs, such as branching and releases |
-| [.github/workflows/](.github/workflows/) | CI for the API, the web app and the end-to-end tests |
+| [.github/workflows/](.github/workflows/) | CI for the API, the web app, the end-to-end tests and the iPhone app |
 
 At the root: `docker-compose.yml` runs Redis and the API locally, `.env.example` shows the `TMDB_TOKEN` it needs, and [CONTEXT.md](CONTEXT.md) is the glossary every README uses. The original artwork lives in `artwork/`, which is gitignored; optimised copies are in `web/src/assets/art/`.

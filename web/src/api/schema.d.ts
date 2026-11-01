@@ -12,30 +12,7 @@ export interface paths {
             cookie?: never;
         };
         /** Regions with streaming data */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Default Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            code: string;
-                            name: string;
-                            kidsMode: boolean;
-                        }[];
-                    };
-                };
-            };
-        };
+        get: operations["listRegions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -55,31 +32,7 @@ export interface paths {
          * Kids Mode rating cap per country
          * @description The highest certification Kids Mode allows in each country, with TMDB's description of it. `maxCertification` is null where Kids Mode is unavailable.
          */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Default Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            region: string;
-                            maxCertification: string | null;
-                            meaning: string | null;
-                            options: string[];
-                        }[];
-                    };
-                };
-            };
-        };
+        get: operations["listKidsRatings"];
         put?: never;
         post?: never;
         delete?: never;
@@ -99,40 +52,7 @@ export interface paths {
          * Languages for movies and app labels
          * @description Every TMDB language plus its regional variants, sorted by English name. `fallbacks` is the order to try when a text is missing in `code`: the base language, a closely related language where there is one, then English. Clients use the same chain for their own labels.
          */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Default Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example pt-BR */
-                            code: string;
-                            /** @example Portuguese */
-                            englishName: string;
-                            /** @example Português */
-                            nativeName: string;
-                            /**
-                             * @example [
-                             *       "pt",
-                             *       "en-US"
-                             *     ]
-                             */
-                            fallbacks: string[];
-                        }[];
-                    };
-                };
-            };
-        };
+        get: operations["listLanguages"];
         put?: never;
         post?: never;
         delete?: never;
@@ -149,33 +69,7 @@ export interface paths {
             cookie?: never;
         };
         /** Streaming services in a region */
-        get: {
-            parameters: {
-                query: {
-                    /** @example NL */
-                    region: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Default Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: number;
-                            name: string;
-                            logoUrl: string | null;
-                        }[];
-                    };
-                };
-            };
-        };
+        get: operations["listProviders"];
         put?: never;
         post?: never;
         delete?: never;
@@ -195,27 +89,7 @@ export interface paths {
          * A movie logo, readable by a canvas
          * @description The logo from a Movie's `logoUrl`, by its file name. Use it to read the logo's colours: TMDB's own image server does not allow cross-origin reads.
          */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @example qGDzHi6wnMNwXz5Hj0EeQjTYxOl.png */
-                    file: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Default Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
+        get: operations["getLogo"];
         put?: never;
         post?: never;
         delete?: never;
@@ -237,23 +111,557 @@ export interface paths {
          * Create a Session
          * @description Creates a Session with you as Host and preloads the first 250 movies from TMDB.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
+        post: operations["createSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the Session */
+        get: operations["getSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{code}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join a Session
+         * @description Only possible while the Session is in the lobby.
+         */
+        post: operations["joinSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{code}/members/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Leave the Session
+         * @description If you were Host, the longest-present Member takes over. The Session is deleted when the last Member leaves.
+         */
+        delete: operations["leaveSession"];
+        options?: never;
+        head?: never;
+        /**
+         * Change your language
+         * @description Movie titles and overviews in your next responses use this language.
+         */
+        patch: operations["setLanguage"];
+        trace?: never;
+    };
+    "/sessions/{code}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start voting (Host only)
+         * @description Locks the Session: nobody can join after this.
+         */
+        post: operations["startSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{code}/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the movie to vote on
+         * @description Returns the same movie until you vote on it.
+         */
+        get: operations["getCurrentMovie"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{code}/votes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Vote on your current movie
+         * @description Decline removes the movie for everyone. Approve passes it on to the next Member. Returns your next turn.
+         */
+        post: operations["vote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{code}/load-more": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Load the next 250 movies (Host only)
+         * @description Only when the Movie Pool ran out without a Match.
+         */
+        post: operations["loadMore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{code}/closest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the Closest Result
+         * @description The movie with the most Approves so far, declined ones included.
+         */
+        get: operations["getClosest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{code}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live event stream (Server-Sent Events)
+         * @description Streams `member_joined`, `member_left`, `host_changed`, `session_started`, `pool_changed`, `movies_loaded`, `exhausted` and `match`. Browsers cannot set headers on EventSource, so the token may also be passed as `?token=`. Swagger UI cannot show a stream; open it in a new tab or use `curl -N`.
+         */
+        get: operations["streamEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+    schemas: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+}
+export type $defs = Record<string, never>;
+export interface operations {
+    listRegions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
                 content: {
                     "application/json": {
-                        /** @example Batman */
-                        nickname: string;
+                        code: string;
+                        name: string;
+                        kidsMode: boolean;
+                    }[];
+                };
+            };
+        };
+    };
+    listKidsRatings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        region: string;
+                        maxCertification: string | null;
+                        meaning: string | null;
+                        options: string[];
+                    }[];
+                };
+            };
+        };
+    };
+    listLanguages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example pt-BR */
+                        code: string;
+                        /** @example Portuguese */
+                        englishName: string;
+                        /** @example Português */
+                        nativeName: string;
                         /**
-                         * @description Language for movie titles and overviews, as ISO 639-1 with an optional region. Missing translations fall back to the base language, then English.
-                         * @example nl-NL
+                         * @example [
+                         *       "pt",
+                         *       "en-US"
+                         *     ]
                          */
-                        language?: string;
+                        fallbacks: string[];
+                    }[];
+                };
+            };
+        };
+    };
+    listProviders: {
+        parameters: {
+            query: {
+                /** @example NL */
+                region: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        name: string;
+                        logoUrl: string | null;
+                    }[];
+                };
+            };
+        };
+    };
+    getLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example qGDzHi6wnMNwXz5Hj0EeQjTYxOl.png */
+                file: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example Batman */
+                    nickname: string;
+                    /**
+                     * @description Language for movie titles and overviews, as ISO 639-1 with an optional region. Missing translations fall back to the base language, then English.
+                     * @example nl-NL
+                     */
+                    language?: string;
+                    settings: {
+                        /**
+                         * @description ISO 3166-1 country code, see GET /catalog/regions
+                         * @example NL
+                         */
+                        region: string;
+                        /**
+                         * @description TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.
+                         * @example [
+                         *       8,
+                         *       337
+                         *     ]
+                         */
+                        providers: number[];
+                        /**
+                         * @description Only movies suitable for children
+                         * @default false
+                         */
+                        kidsMode: boolean;
+                        /**
+                         * @description Random order instead of most popular first
+                         * @default false
+                         */
+                        shuffle: boolean;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Send as `Authorization: Bearer <token>` on every other call */
+                        token: string;
+                        session: {
+                            code: string;
+                            /** @description lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done. */
+                            status: "lobby" | "voting" | "exhausted" | "matched";
+                            settings: {
+                                /**
+                                 * @description ISO 3166-1 country code, see GET /catalog/regions
+                                 * @example NL
+                                 */
+                                region: string;
+                                /**
+                                 * @description TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.
+                                 * @example [
+                                 *       8,
+                                 *       337
+                                 *     ]
+                                 */
+                                providers: number[];
+                                /**
+                                 * @description Only movies suitable for children
+                                 * @default false
+                                 */
+                                kidsMode: boolean;
+                                /**
+                                 * @description Random order instead of most popular first
+                                 * @default false
+                                 */
+                                shuffle: boolean;
+                            };
+                            you: {
+                                id: string;
+                                nickname: string;
+                                language: string;
+                                isHost: boolean;
+                            };
+                            members: {
+                                id: string;
+                                nickname: string;
+                                language: string;
+                                isHost: boolean;
+                            }[];
+                            /** @description Movies still open for voting */
+                            moviesLeft: number;
+                            /** @description Whether the Host can load the next 250 movies */
+                            canLoadMore: boolean;
+                            match: {
+                                id: number;
+                                title: string;
+                                overview: string;
+                                releaseDate: string | null;
+                                /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
+                                posterUrl: string | null;
+                                voteAverage: number;
+                                /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
+                                logoUrl: string | null;
+                                /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                                credits: {
+                                    directors: string[];
+                                    /** @description Screenplay, Novel and Writer credits */
+                                    writers: string[];
+                                    /** @description Composers */
+                                    music: string[];
+                                    /** @description The top billed actors, in billing order */
+                                    cast: {
+                                        name: string;
+                                        /** @description The role; empty when TMDB has none */
+                                        character: string;
+                                        profileUrl: string | null;
+                                    }[];
+                                };
+                                /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                                genres: string[];
+                                /**
+                                 * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                                 * @example [
+                                 *       "US",
+                                 *       "GB"
+                                 *     ]
+                                 */
+                                originCountries: string[];
+                                /**
+                                 * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                                 * @example en
+                                 */
+                                originalLanguage: string | null;
+                                /**
+                                 * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                                 * @example 12
+                                 */
+                                certification: string | null;
+                                /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                                services: {
+                                    /** @description TMDB watch provider id */
+                                    id: number;
+                                    name: string;
+                                    logoUrl: string | null;
+                                }[];
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    getSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The 4-letter Session Code (not case sensitive)
+                 * @example KXBT
+                 */
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        /** @description lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done. */
+                        status: "lobby" | "voting" | "exhausted" | "matched";
                         settings: {
                             /**
                              * @description ISO 3166-1 country code, see GET /catalog/regions
@@ -279,1248 +687,141 @@ export interface paths {
                              */
                             shuffle: boolean;
                         };
-                    };
-                };
-            };
-            responses: {
-                /** @description Default Response */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Send as `Authorization: Bearer <token>` on every other call */
-                            token: string;
-                            session: {
-                                code: string;
-                                /** @description lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done. */
-                                status: "lobby" | "voting" | "exhausted" | "matched";
-                                settings: {
-                                    /**
-                                     * @description ISO 3166-1 country code, see GET /catalog/regions
-                                     * @example NL
-                                     */
-                                    region: string;
-                                    /**
-                                     * @description TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.
-                                     * @example [
-                                     *       8,
-                                     *       337
-                                     *     ]
-                                     */
-                                    providers: number[];
-                                    /**
-                                     * @description Only movies suitable for children
-                                     * @default false
-                                     */
-                                    kidsMode: boolean;
-                                    /**
-                                     * @description Random order instead of most popular first
-                                     * @default false
-                                     */
-                                    shuffle: boolean;
-                                };
-                                you: {
-                                    id: string;
-                                    nickname: string;
-                                    language: string;
-                                    isHost: boolean;
-                                };
-                                members: {
-                                    id: string;
-                                    nickname: string;
-                                    language: string;
-                                    isHost: boolean;
-                                }[];
-                                /** @description Movies still open for voting */
-                                moviesLeft: number;
-                                /** @description Whether the Host can load the next 250 movies */
-                                canLoadMore: boolean;
-                                match: {
-                                    id: number;
-                                    title: string;
-                                    overview: string;
-                                    releaseDate: string | null;
-                                    /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
-                                    posterUrl: string | null;
-                                    voteAverage: number;
-                                    /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
-                                    logoUrl: string | null;
-                                    /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
-                                    credits: {
-                                        directors: string[];
-                                        /** @description Screenplay, Novel and Writer credits */
-                                        writers: string[];
-                                        /** @description Composers */
-                                        music: string[];
-                                        /** @description The top billed actors, in billing order */
-                                        cast: {
-                                            name: string;
-                                            /** @description The role; empty when TMDB has none */
-                                            character: string;
-                                            profileUrl: string | null;
-                                        }[];
-                                    };
-                                    /** @description Genre names in your language. Empty when TMDB could not be reached. */
-                                    genres: string[];
-                                    /**
-                                     * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
-                                     * @example [
-                                     *       "US",
-                                     *       "GB"
-                                     *     ]
-                                     */
-                                    originCountries: string[];
-                                    /**
-                                     * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
-                                     * @example en
-                                     */
-                                    originalLanguage: string | null;
-                                    /**
-                                     * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
-                                     * @example 12
-                                     */
-                                    certification: string | null;
-                                    /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
-                                    services: {
-                                        /** @description TMDB watch provider id */
-                                        id: number;
-                                        name: string;
-                                        logoUrl: string | null;
-                                    }[];
-                                } | null;
-                            };
+                        you: {
+                            id: string;
+                            nickname: string;
+                            language: string;
+                            isHost: boolean;
                         };
-                    };
-                };
-                /** @description Default Response */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                502: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/sessions/{code}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get the Session */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /**
-                     * @description The 4-letter Session Code (not case sensitive)
-                     * @example KXBT
-                     */
-                    code: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Default Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            code: string;
-                            /** @description lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done. */
-                            status: "lobby" | "voting" | "exhausted" | "matched";
-                            settings: {
-                                /**
-                                 * @description ISO 3166-1 country code, see GET /catalog/regions
-                                 * @example NL
-                                 */
-                                region: string;
-                                /**
-                                 * @description TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.
-                                 * @example [
-                                 *       8,
-                                 *       337
-                                 *     ]
-                                 */
-                                providers: number[];
-                                /**
-                                 * @description Only movies suitable for children
-                                 * @default false
-                                 */
-                                kidsMode: boolean;
-                                /**
-                                 * @description Random order instead of most popular first
-                                 * @default false
-                                 */
-                                shuffle: boolean;
-                            };
-                            you: {
-                                id: string;
-                                nickname: string;
-                                language: string;
-                                isHost: boolean;
-                            };
-                            members: {
-                                id: string;
-                                nickname: string;
-                                language: string;
-                                isHost: boolean;
-                            }[];
-                            /** @description Movies still open for voting */
-                            moviesLeft: number;
-                            /** @description Whether the Host can load the next 250 movies */
-                            canLoadMore: boolean;
-                            match: {
-                                id: number;
-                                title: string;
-                                overview: string;
-                                releaseDate: string | null;
-                                /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
-                                posterUrl: string | null;
-                                voteAverage: number;
-                                /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
-                                logoUrl: string | null;
-                                /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
-                                credits: {
-                                    directors: string[];
-                                    /** @description Screenplay, Novel and Writer credits */
-                                    writers: string[];
-                                    /** @description Composers */
-                                    music: string[];
-                                    /** @description The top billed actors, in billing order */
-                                    cast: {
-                                        name: string;
-                                        /** @description The role; empty when TMDB has none */
-                                        character: string;
-                                        profileUrl: string | null;
-                                    }[];
-                                };
-                                /** @description Genre names in your language. Empty when TMDB could not be reached. */
-                                genres: string[];
-                                /**
-                                 * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
-                                 * @example [
-                                 *       "US",
-                                 *       "GB"
-                                 *     ]
-                                 */
-                                originCountries: string[];
-                                /**
-                                 * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
-                                 * @example en
-                                 */
-                                originalLanguage: string | null;
-                                /**
-                                 * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
-                                 * @example 12
-                                 */
-                                certification: string | null;
-                                /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
-                                services: {
-                                    /** @description TMDB watch provider id */
-                                    id: number;
+                        members: {
+                            id: string;
+                            nickname: string;
+                            language: string;
+                            isHost: boolean;
+                        }[];
+                        /** @description Movies still open for voting */
+                        moviesLeft: number;
+                        /** @description Whether the Host can load the next 250 movies */
+                        canLoadMore: boolean;
+                        match: {
+                            id: number;
+                            title: string;
+                            overview: string;
+                            releaseDate: string | null;
+                            /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
+                            posterUrl: string | null;
+                            voteAverage: number;
+                            /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
+                            logoUrl: string | null;
+                            /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                            credits: {
+                                directors: string[];
+                                /** @description Screenplay, Novel and Writer credits */
+                                writers: string[];
+                                /** @description Composers */
+                                music: string[];
+                                /** @description The top billed actors, in billing order */
+                                cast: {
                                     name: string;
-                                    logoUrl: string | null;
+                                    /** @description The role; empty when TMDB has none */
+                                    character: string;
+                                    profileUrl: string | null;
                                 }[];
-                            } | null;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
+                            };
+                            /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                            genres: string[];
+                            /**
+                             * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                             * @example [
+                             *       "US",
+                             *       "GB"
+                             *     ]
+                             */
+                            originCountries: string[];
+                            /**
+                             * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                             * @example en
+                             */
+                            originalLanguage: string | null;
+                            /**
+                             * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                             * @example 12
+                             */
+                            certification: string | null;
+                            /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                            services: {
+                                /** @description TMDB watch provider id */
+                                id: number;
+                                name: string;
+                                logoUrl: string | null;
+                            }[];
+                        } | null;
                     };
                 };
             };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/sessions/{code}/members": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Join a Session
-         * @description Only possible while the Session is in the lobby.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /**
-                     * @description The 4-letter Session Code (not case sensitive)
-                     * @example KXBT
-                     */
-                    code: string;
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
                 };
-                cookie?: never;
-            };
-            requestBody: {
                 content: {
                     "application/json": {
-                        /** @example Batman */
-                        nickname: string;
-                        /**
-                         * @description Language for movie titles and overviews, as ISO 639-1 with an optional region. Missing translations fall back to the base language, then English.
-                         * @example nl-NL
-                         */
-                        language?: string;
+                        error: string;
+                        message: string;
                     };
                 };
             };
-            responses: {
-                /** @description Default Response */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Send as `Authorization: Bearer <token>` on every other call */
-                            token: string;
-                            session: {
-                                code: string;
-                                /** @description lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done. */
-                                status: "lobby" | "voting" | "exhausted" | "matched";
-                                settings: {
-                                    /**
-                                     * @description ISO 3166-1 country code, see GET /catalog/regions
-                                     * @example NL
-                                     */
-                                    region: string;
-                                    /**
-                                     * @description TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.
-                                     * @example [
-                                     *       8,
-                                     *       337
-                                     *     ]
-                                     */
-                                    providers: number[];
-                                    /**
-                                     * @description Only movies suitable for children
-                                     * @default false
-                                     */
-                                    kidsMode: boolean;
-                                    /**
-                                     * @description Random order instead of most popular first
-                                     * @default false
-                                     */
-                                    shuffle: boolean;
-                                };
-                                you: {
-                                    id: string;
-                                    nickname: string;
-                                    language: string;
-                                    isHost: boolean;
-                                };
-                                members: {
-                                    id: string;
-                                    nickname: string;
-                                    language: string;
-                                    isHost: boolean;
-                                }[];
-                                /** @description Movies still open for voting */
-                                moviesLeft: number;
-                                /** @description Whether the Host can load the next 250 movies */
-                                canLoadMore: boolean;
-                                match: {
-                                    id: number;
-                                    title: string;
-                                    overview: string;
-                                    releaseDate: string | null;
-                                    /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
-                                    posterUrl: string | null;
-                                    voteAverage: number;
-                                    /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
-                                    logoUrl: string | null;
-                                    /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
-                                    credits: {
-                                        directors: string[];
-                                        /** @description Screenplay, Novel and Writer credits */
-                                        writers: string[];
-                                        /** @description Composers */
-                                        music: string[];
-                                        /** @description The top billed actors, in billing order */
-                                        cast: {
-                                            name: string;
-                                            /** @description The role; empty when TMDB has none */
-                                            character: string;
-                                            profileUrl: string | null;
-                                        }[];
-                                    };
-                                    /** @description Genre names in your language. Empty when TMDB could not be reached. */
-                                    genres: string[];
-                                    /**
-                                     * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
-                                     * @example [
-                                     *       "US",
-                                     *       "GB"
-                                     *     ]
-                                     */
-                                    originCountries: string[];
-                                    /**
-                                     * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
-                                     * @example en
-                                     */
-                                    originalLanguage: string | null;
-                                    /**
-                                     * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
-                                     * @example 12
-                                     */
-                                    certification: string | null;
-                                    /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
-                                    services: {
-                                        /** @description TMDB watch provider id */
-                                        id: number;
-                                        name: string;
-                                        logoUrl: string | null;
-                                    }[];
-                                } | null;
-                            };
-                        };
-                    };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
                 };
-                /** @description Default Response */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/sessions/{code}/members/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Leave the Session
-         * @description If you were Host, the longest-present Member takes over. The Session is deleted when the last Member leaves.
-         */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /**
-                     * @description The 4-letter Session Code (not case sensitive)
-                     * @example KXBT
-                     */
-                    code: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Default Response */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Default Response */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        /**
-         * Change your language
-         * @description Movie titles and overviews in your next responses use this language.
-         */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /**
-                     * @description The 4-letter Session Code (not case sensitive)
-                     * @example KXBT
-                     */
-                    code: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
                 content: {
                     "application/json": {
-                        /**
-                         * @description Language for movie titles and overviews, as ISO 639-1 with an optional region. Missing translations fall back to the base language, then English.
-                         * @example nl-NL
-                         */
-                        language: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Default Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            code: string;
-                            /** @description lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done. */
-                            status: "lobby" | "voting" | "exhausted" | "matched";
-                            settings: {
-                                /**
-                                 * @description ISO 3166-1 country code, see GET /catalog/regions
-                                 * @example NL
-                                 */
-                                region: string;
-                                /**
-                                 * @description TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.
-                                 * @example [
-                                 *       8,
-                                 *       337
-                                 *     ]
-                                 */
-                                providers: number[];
-                                /**
-                                 * @description Only movies suitable for children
-                                 * @default false
-                                 */
-                                kidsMode: boolean;
-                                /**
-                                 * @description Random order instead of most popular first
-                                 * @default false
-                                 */
-                                shuffle: boolean;
-                            };
-                            you: {
-                                id: string;
-                                nickname: string;
-                                language: string;
-                                isHost: boolean;
-                            };
-                            members: {
-                                id: string;
-                                nickname: string;
-                                language: string;
-                                isHost: boolean;
-                            }[];
-                            /** @description Movies still open for voting */
-                            moviesLeft: number;
-                            /** @description Whether the Host can load the next 250 movies */
-                            canLoadMore: boolean;
-                            match: {
-                                id: number;
-                                title: string;
-                                overview: string;
-                                releaseDate: string | null;
-                                /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
-                                posterUrl: string | null;
-                                voteAverage: number;
-                                /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
-                                logoUrl: string | null;
-                                /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
-                                credits: {
-                                    directors: string[];
-                                    /** @description Screenplay, Novel and Writer credits */
-                                    writers: string[];
-                                    /** @description Composers */
-                                    music: string[];
-                                    /** @description The top billed actors, in billing order */
-                                    cast: {
-                                        name: string;
-                                        /** @description The role; empty when TMDB has none */
-                                        character: string;
-                                        profileUrl: string | null;
-                                    }[];
-                                };
-                                /** @description Genre names in your language. Empty when TMDB could not be reached. */
-                                genres: string[];
-                                /**
-                                 * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
-                                 * @example [
-                                 *       "US",
-                                 *       "GB"
-                                 *     ]
-                                 */
-                                originCountries: string[];
-                                /**
-                                 * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
-                                 * @example en
-                                 */
-                                originalLanguage: string | null;
-                                /**
-                                 * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
-                                 * @example 12
-                                 */
-                                certification: string | null;
-                                /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
-                                services: {
-                                    /** @description TMDB watch provider id */
-                                    id: number;
-                                    name: string;
-                                    logoUrl: string | null;
-                                }[];
-                            } | null;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
+                        error: string;
+                        message: string;
                     };
                 };
             };
         };
-        trace?: never;
     };
-    "/sessions/{code}/start": {
+    joinSession: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /**
+                 * @description The 4-letter Session Code (not case sensitive)
+                 * @example KXBT
+                 */
+                code: string;
+            };
             cookie?: never;
         };
-        get?: never;
-        put?: never;
-        /**
-         * Start voting (Host only)
-         * @description Locks the Session: nobody can join after this.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example Batman */
+                    nickname: string;
                     /**
-                     * @description The 4-letter Session Code (not case sensitive)
-                     * @example KXBT
+                     * @description Language for movie titles and overviews, as ISO 639-1 with an optional region. Missing translations fall back to the base language, then English.
+                     * @example nl-NL
                      */
-                    code: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Default Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            code: string;
-                            /** @description lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done. */
-                            status: "lobby" | "voting" | "exhausted" | "matched";
-                            settings: {
-                                /**
-                                 * @description ISO 3166-1 country code, see GET /catalog/regions
-                                 * @example NL
-                                 */
-                                region: string;
-                                /**
-                                 * @description TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.
-                                 * @example [
-                                 *       8,
-                                 *       337
-                                 *     ]
-                                 */
-                                providers: number[];
-                                /**
-                                 * @description Only movies suitable for children
-                                 * @default false
-                                 */
-                                kidsMode: boolean;
-                                /**
-                                 * @description Random order instead of most popular first
-                                 * @default false
-                                 */
-                                shuffle: boolean;
-                            };
-                            you: {
-                                id: string;
-                                nickname: string;
-                                language: string;
-                                isHost: boolean;
-                            };
-                            members: {
-                                id: string;
-                                nickname: string;
-                                language: string;
-                                isHost: boolean;
-                            }[];
-                            /** @description Movies still open for voting */
-                            moviesLeft: number;
-                            /** @description Whether the Host can load the next 250 movies */
-                            canLoadMore: boolean;
-                            match: {
-                                id: number;
-                                title: string;
-                                overview: string;
-                                releaseDate: string | null;
-                                /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
-                                posterUrl: string | null;
-                                voteAverage: number;
-                                /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
-                                logoUrl: string | null;
-                                /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
-                                credits: {
-                                    directors: string[];
-                                    /** @description Screenplay, Novel and Writer credits */
-                                    writers: string[];
-                                    /** @description Composers */
-                                    music: string[];
-                                    /** @description The top billed actors, in billing order */
-                                    cast: {
-                                        name: string;
-                                        /** @description The role; empty when TMDB has none */
-                                        character: string;
-                                        profileUrl: string | null;
-                                    }[];
-                                };
-                                /** @description Genre names in your language. Empty when TMDB could not be reached. */
-                                genres: string[];
-                                /**
-                                 * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
-                                 * @example [
-                                 *       "US",
-                                 *       "GB"
-                                 *     ]
-                                 */
-                                originCountries: string[];
-                                /**
-                                 * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
-                                 * @example en
-                                 */
-                                originalLanguage: string | null;
-                                /**
-                                 * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
-                                 * @example 12
-                                 */
-                                certification: string | null;
-                                /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
-                                services: {
-                                    /** @description TMDB watch provider id */
-                                    id: number;
-                                    name: string;
-                                    logoUrl: string | null;
-                                }[];
-                            } | null;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
+                    language?: string;
                 };
             };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/sessions/{code}/current": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get the movie to vote on
-         * @description Returns the same movie until you vote on it.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /**
-                     * @description The 4-letter Session Code (not case sensitive)
-                     * @example KXBT
-                     */
-                    code: string;
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
                 };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Default Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description movie: vote on `movie`. waiting: the others are still voting on what is left, try again after the next event. exhausted / matched: voting is over. */
-                            status: "movie" | "waiting" | "exhausted" | "matched";
-                            movie: {
-                                id: number;
-                                title: string;
-                                overview: string;
-                                releaseDate: string | null;
-                                /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
-                                posterUrl: string | null;
-                                voteAverage: number;
-                                /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
-                                logoUrl: string | null;
-                                /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
-                                credits: {
-                                    directors: string[];
-                                    /** @description Screenplay, Novel and Writer credits */
-                                    writers: string[];
-                                    /** @description Composers */
-                                    music: string[];
-                                    /** @description The top billed actors, in billing order */
-                                    cast: {
-                                        name: string;
-                                        /** @description The role; empty when TMDB has none */
-                                        character: string;
-                                        profileUrl: string | null;
-                                    }[];
-                                };
-                                /** @description Genre names in your language. Empty when TMDB could not be reached. */
-                                genres: string[];
-                                /**
-                                 * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
-                                 * @example [
-                                 *       "US",
-                                 *       "GB"
-                                 *     ]
-                                 */
-                                originCountries: string[];
-                                /**
-                                 * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
-                                 * @example en
-                                 */
-                                originalLanguage: string | null;
-                                /**
-                                 * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
-                                 * @example 12
-                                 */
-                                certification: string | null;
-                                /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
-                                services: {
-                                    /** @description TMDB watch provider id */
-                                    id: number;
-                                    name: string;
-                                    logoUrl: string | null;
-                                }[];
-                            } | null;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/sessions/{code}/votes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Vote on your current movie
-         * @description Decline removes the movie for everyone. Approve passes it on to the next Member. Returns your next turn.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /**
-                     * @description The 4-letter Session Code (not case sensitive)
-                     * @example KXBT
-                     */
-                    code: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
                 content: {
                     "application/json": {
-                        /** @description Must be your current movie */
-                        movieId: number;
-                        vote: "approve" | "decline";
-                    };
-                };
-            };
-            responses: {
-                /** @description Default Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description movie: vote on `movie`. waiting: the others are still voting on what is left, try again after the next event. exhausted / matched: voting is over. */
-                            status: "movie" | "waiting" | "exhausted" | "matched";
-                            movie: {
-                                id: number;
-                                title: string;
-                                overview: string;
-                                releaseDate: string | null;
-                                /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
-                                posterUrl: string | null;
-                                voteAverage: number;
-                                /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
-                                logoUrl: string | null;
-                                /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
-                                credits: {
-                                    directors: string[];
-                                    /** @description Screenplay, Novel and Writer credits */
-                                    writers: string[];
-                                    /** @description Composers */
-                                    music: string[];
-                                    /** @description The top billed actors, in billing order */
-                                    cast: {
-                                        name: string;
-                                        /** @description The role; empty when TMDB has none */
-                                        character: string;
-                                        profileUrl: string | null;
-                                    }[];
-                                };
-                                /** @description Genre names in your language. Empty when TMDB could not be reached. */
-                                genres: string[];
-                                /**
-                                 * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
-                                 * @example [
-                                 *       "US",
-                                 *       "GB"
-                                 *     ]
-                                 */
-                                originCountries: string[];
-                                /**
-                                 * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
-                                 * @example en
-                                 */
-                                originalLanguage: string | null;
-                                /**
-                                 * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
-                                 * @example 12
-                                 */
-                                certification: string | null;
-                                /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
-                                services: {
-                                    /** @description TMDB watch provider id */
-                                    id: number;
-                                    name: string;
-                                    logoUrl: string | null;
-                                }[];
-                            } | null;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/sessions/{code}/load-more": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Load the next 250 movies (Host only)
-         * @description Only when the Movie Pool ran out without a Match.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /**
-                     * @description The 4-letter Session Code (not case sensitive)
-                     * @example KXBT
-                     */
-                    code: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Default Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
+                        /** @description Send as `Authorization: Bearer <token>` on every other call */
+                        token: string;
+                        session: {
                             code: string;
                             /** @description lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done. */
                             status: "lobby" | "voting" | "exhausted" | "matched";
@@ -1621,277 +922,993 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Default Response */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
                     };
                 };
-                /** @description Default Response */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
                 };
-                /** @description Default Response */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
-                };
-                /** @description Default Response */
-                502: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
                     };
                 };
             };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
     };
-    "/sessions/{code}/closest": {
+    leaveSession: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /**
+                 * @description The 4-letter Session Code (not case sensitive)
+                 * @example KXBT
+                 */
+                code: string;
+            };
             cookie?: never;
         };
-        /**
-         * Get the Closest Result
-         * @description The movie with the most Approves so far, declined ones included.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /**
-                     * @description The 4-letter Session Code (not case sensitive)
-                     * @example KXBT
-                     */
-                    code: string;
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
                 };
-                cookie?: never;
+                content?: never;
             };
-            requestBody?: never;
-            responses: {
-                /** @description Default Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
                     };
-                    content: {
-                        "application/json": {
-                            movie: {
-                                id: number;
-                                title: string;
-                                overview: string;
-                                releaseDate: string | null;
-                                /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
-                                posterUrl: string | null;
-                                voteAverage: number;
-                                /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
-                                logoUrl: string | null;
-                                /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
-                                credits: {
-                                    directors: string[];
-                                    /** @description Screenplay, Novel and Writer credits */
-                                    writers: string[];
-                                    /** @description Composers */
-                                    music: string[];
-                                    /** @description The top billed actors, in billing order */
-                                    cast: {
-                                        name: string;
-                                        /** @description The role; empty when TMDB has none */
-                                        character: string;
-                                        profileUrl: string | null;
-                                    }[];
-                                };
-                                /** @description Genre names in your language. Empty when TMDB could not be reached. */
-                                genres: string[];
-                                /**
-                                 * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
-                                 * @example [
-                                 *       "US",
-                                 *       "GB"
-                                 *     ]
-                                 */
-                                originCountries: string[];
-                                /**
-                                 * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
-                                 * @example en
-                                 */
-                                originalLanguage: string | null;
-                                /**
-                                 * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
-                                 * @example 12
-                                 */
-                                certification: string | null;
-                                /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
-                                services: {
-                                    /** @description TMDB watch provider id */
-                                    id: number;
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    setLanguage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The 4-letter Session Code (not case sensitive)
+                 * @example KXBT
+                 */
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Language for movie titles and overviews, as ISO 639-1 with an optional region. Missing translations fall back to the base language, then English.
+                     * @example nl-NL
+                     */
+                    language: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        /** @description lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done. */
+                        status: "lobby" | "voting" | "exhausted" | "matched";
+                        settings: {
+                            /**
+                             * @description ISO 3166-1 country code, see GET /catalog/regions
+                             * @example NL
+                             */
+                            region: string;
+                            /**
+                             * @description TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.
+                             * @example [
+                             *       8,
+                             *       337
+                             *     ]
+                             */
+                            providers: number[];
+                            /**
+                             * @description Only movies suitable for children
+                             * @default false
+                             */
+                            kidsMode: boolean;
+                            /**
+                             * @description Random order instead of most popular first
+                             * @default false
+                             */
+                            shuffle: boolean;
+                        };
+                        you: {
+                            id: string;
+                            nickname: string;
+                            language: string;
+                            isHost: boolean;
+                        };
+                        members: {
+                            id: string;
+                            nickname: string;
+                            language: string;
+                            isHost: boolean;
+                        }[];
+                        /** @description Movies still open for voting */
+                        moviesLeft: number;
+                        /** @description Whether the Host can load the next 250 movies */
+                        canLoadMore: boolean;
+                        match: {
+                            id: number;
+                            title: string;
+                            overview: string;
+                            releaseDate: string | null;
+                            /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
+                            posterUrl: string | null;
+                            voteAverage: number;
+                            /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
+                            logoUrl: string | null;
+                            /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                            credits: {
+                                directors: string[];
+                                /** @description Screenplay, Novel and Writer credits */
+                                writers: string[];
+                                /** @description Composers */
+                                music: string[];
+                                /** @description The top billed actors, in billing order */
+                                cast: {
                                     name: string;
-                                    logoUrl: string | null;
+                                    /** @description The role; empty when TMDB has none */
+                                    character: string;
+                                    profileUrl: string | null;
                                 }[];
-                            } | null;
-                            approvals: number;
-                            members: number;
-                        };
+                            };
+                            /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                            genres: string[];
+                            /**
+                             * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                             * @example [
+                             *       "US",
+                             *       "GB"
+                             *     ]
+                             */
+                            originCountries: string[];
+                            /**
+                             * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                             * @example en
+                             */
+                            originalLanguage: string | null;
+                            /**
+                             * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                             * @example 12
+                             */
+                            certification: string | null;
+                            /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                            services: {
+                                /** @description TMDB watch provider id */
+                                id: number;
+                                name: string;
+                                logoUrl: string | null;
+                            }[];
+                        } | null;
                     };
                 };
-                /** @description Default Response */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
                     };
                 };
-                /** @description Default Response */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
-                    };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
                 };
-                /** @description Default Response */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: string;
-                            message: string;
-                        };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
                     };
                 };
             };
         };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
     };
-    "/sessions/{code}/events": {
+    startSession: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /**
+                 * @description The 4-letter Session Code (not case sensitive)
+                 * @example KXBT
+                 */
+                code: string;
+            };
             cookie?: never;
         };
-        /**
-         * Live event stream (Server-Sent Events)
-         * @description Streams `member_joined`, `member_left`, `host_changed`, `session_started`, `pool_changed`, `movies_loaded`, `exhausted` and `match`. Browsers cannot set headers on EventSource, so the token may also be passed as `?token=`. Swagger UI cannot show a stream; open it in a new tab or use `curl -N`.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    token?: string;
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
                 };
-                header?: never;
-                path: {
-                    /**
-                     * @description The 4-letter Session Code (not case sensitive)
-                     * @example KXBT
-                     */
-                    code: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Default Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
+                content: {
+                    "application/json": {
+                        code: string;
+                        /** @description lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done. */
+                        status: "lobby" | "voting" | "exhausted" | "matched";
+                        settings: {
+                            /**
+                             * @description ISO 3166-1 country code, see GET /catalog/regions
+                             * @example NL
+                             */
+                            region: string;
+                            /**
+                             * @description TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.
+                             * @example [
+                             *       8,
+                             *       337
+                             *     ]
+                             */
+                            providers: number[];
+                            /**
+                             * @description Only movies suitable for children
+                             * @default false
+                             */
+                            kidsMode: boolean;
+                            /**
+                             * @description Random order instead of most popular first
+                             * @default false
+                             */
+                            shuffle: boolean;
+                        };
+                        you: {
+                            id: string;
+                            nickname: string;
+                            language: string;
+                            isHost: boolean;
+                        };
+                        members: {
+                            id: string;
+                            nickname: string;
+                            language: string;
+                            isHost: boolean;
+                        }[];
+                        /** @description Movies still open for voting */
+                        moviesLeft: number;
+                        /** @description Whether the Host can load the next 250 movies */
+                        canLoadMore: boolean;
+                        match: {
+                            id: number;
+                            title: string;
+                            overview: string;
+                            releaseDate: string | null;
+                            /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
+                            posterUrl: string | null;
+                            voteAverage: number;
+                            /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
+                            logoUrl: string | null;
+                            /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                            credits: {
+                                directors: string[];
+                                /** @description Screenplay, Novel and Writer credits */
+                                writers: string[];
+                                /** @description Composers */
+                                music: string[];
+                                /** @description The top billed actors, in billing order */
+                                cast: {
+                                    name: string;
+                                    /** @description The role; empty when TMDB has none */
+                                    character: string;
+                                    profileUrl: string | null;
+                                }[];
+                            };
+                            /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                            genres: string[];
+                            /**
+                             * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                             * @example [
+                             *       "US",
+                             *       "GB"
+                             *     ]
+                             */
+                            originCountries: string[];
+                            /**
+                             * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                             * @example en
+                             */
+                            originalLanguage: string | null;
+                            /**
+                             * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                             * @example 12
+                             */
+                            certification: string | null;
+                            /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                            services: {
+                                /** @description TMDB watch provider id */
+                                id: number;
+                                name: string;
+                                logoUrl: string | null;
+                            }[];
+                        } | null;
                     };
-                    content?: never;
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
                 };
             };
         };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    };
+    getCurrentMovie: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The 4-letter Session Code (not case sensitive)
+                 * @example KXBT
+                 */
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description movie: vote on `movie`. waiting: the others are still voting on what is left, try again after the next event. exhausted / matched: voting is over. */
+                        status: "movie" | "waiting" | "exhausted" | "matched";
+                        movie: {
+                            id: number;
+                            title: string;
+                            overview: string;
+                            releaseDate: string | null;
+                            /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
+                            posterUrl: string | null;
+                            voteAverage: number;
+                            /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
+                            logoUrl: string | null;
+                            /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                            credits: {
+                                directors: string[];
+                                /** @description Screenplay, Novel and Writer credits */
+                                writers: string[];
+                                /** @description Composers */
+                                music: string[];
+                                /** @description The top billed actors, in billing order */
+                                cast: {
+                                    name: string;
+                                    /** @description The role; empty when TMDB has none */
+                                    character: string;
+                                    profileUrl: string | null;
+                                }[];
+                            };
+                            /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                            genres: string[];
+                            /**
+                             * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                             * @example [
+                             *       "US",
+                             *       "GB"
+                             *     ]
+                             */
+                            originCountries: string[];
+                            /**
+                             * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                             * @example en
+                             */
+                            originalLanguage: string | null;
+                            /**
+                             * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                             * @example 12
+                             */
+                            certification: string | null;
+                            /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                            services: {
+                                /** @description TMDB watch provider id */
+                                id: number;
+                                name: string;
+                                logoUrl: string | null;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    vote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The 4-letter Session Code (not case sensitive)
+                 * @example KXBT
+                 */
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Must be your current movie */
+                    movieId: number;
+                    vote: "approve" | "decline";
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description movie: vote on `movie`. waiting: the others are still voting on what is left, try again after the next event. exhausted / matched: voting is over. */
+                        status: "movie" | "waiting" | "exhausted" | "matched";
+                        movie: {
+                            id: number;
+                            title: string;
+                            overview: string;
+                            releaseDate: string | null;
+                            /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
+                            posterUrl: string | null;
+                            voteAverage: number;
+                            /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
+                            logoUrl: string | null;
+                            /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                            credits: {
+                                directors: string[];
+                                /** @description Screenplay, Novel and Writer credits */
+                                writers: string[];
+                                /** @description Composers */
+                                music: string[];
+                                /** @description The top billed actors, in billing order */
+                                cast: {
+                                    name: string;
+                                    /** @description The role; empty when TMDB has none */
+                                    character: string;
+                                    profileUrl: string | null;
+                                }[];
+                            };
+                            /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                            genres: string[];
+                            /**
+                             * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                             * @example [
+                             *       "US",
+                             *       "GB"
+                             *     ]
+                             */
+                            originCountries: string[];
+                            /**
+                             * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                             * @example en
+                             */
+                            originalLanguage: string | null;
+                            /**
+                             * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                             * @example 12
+                             */
+                            certification: string | null;
+                            /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                            services: {
+                                /** @description TMDB watch provider id */
+                                id: number;
+                                name: string;
+                                logoUrl: string | null;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    loadMore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The 4-letter Session Code (not case sensitive)
+                 * @example KXBT
+                 */
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        /** @description lobby: waiting for the Host to start. voting: in progress. exhausted: no movies left without a Match. matched: done. */
+                        status: "lobby" | "voting" | "exhausted" | "matched";
+                        settings: {
+                            /**
+                             * @description ISO 3166-1 country code, see GET /catalog/regions
+                             * @example NL
+                             */
+                            region: string;
+                            /**
+                             * @description TMDB watch provider ids, see GET /catalog/providers. A movie qualifies if it is on any of them.
+                             * @example [
+                             *       8,
+                             *       337
+                             *     ]
+                             */
+                            providers: number[];
+                            /**
+                             * @description Only movies suitable for children
+                             * @default false
+                             */
+                            kidsMode: boolean;
+                            /**
+                             * @description Random order instead of most popular first
+                             * @default false
+                             */
+                            shuffle: boolean;
+                        };
+                        you: {
+                            id: string;
+                            nickname: string;
+                            language: string;
+                            isHost: boolean;
+                        };
+                        members: {
+                            id: string;
+                            nickname: string;
+                            language: string;
+                            isHost: boolean;
+                        }[];
+                        /** @description Movies still open for voting */
+                        moviesLeft: number;
+                        /** @description Whether the Host can load the next 250 movies */
+                        canLoadMore: boolean;
+                        match: {
+                            id: number;
+                            title: string;
+                            overview: string;
+                            releaseDate: string | null;
+                            /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
+                            posterUrl: string | null;
+                            voteAverage: number;
+                            /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
+                            logoUrl: string | null;
+                            /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                            credits: {
+                                directors: string[];
+                                /** @description Screenplay, Novel and Writer credits */
+                                writers: string[];
+                                /** @description Composers */
+                                music: string[];
+                                /** @description The top billed actors, in billing order */
+                                cast: {
+                                    name: string;
+                                    /** @description The role; empty when TMDB has none */
+                                    character: string;
+                                    profileUrl: string | null;
+                                }[];
+                            };
+                            /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                            genres: string[];
+                            /**
+                             * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                             * @example [
+                             *       "US",
+                             *       "GB"
+                             *     ]
+                             */
+                            originCountries: string[];
+                            /**
+                             * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                             * @example en
+                             */
+                            originalLanguage: string | null;
+                            /**
+                             * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                             * @example 12
+                             */
+                            certification: string | null;
+                            /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                            services: {
+                                /** @description TMDB watch provider id */
+                                id: number;
+                                name: string;
+                                logoUrl: string | null;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    getClosest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The 4-letter Session Code (not case sensitive)
+                 * @example KXBT
+                 */
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        movie: {
+                            id: number;
+                            title: string;
+                            overview: string;
+                            releaseDate: string | null;
+                            /** @description The best scored poster without text, else one in your language, else any. Vote and Match use it as artwork. */
+                            posterUrl: string | null;
+                            voteAverage: number;
+                            /** @description The best scored logo in your language, else in English, else one without text. Vote and Match take their colours from it. */
+                            logoUrl: string | null;
+                            /** @description Cast and crew. All lists are empty when TMDB could not be reached. */
+                            credits: {
+                                directors: string[];
+                                /** @description Screenplay, Novel and Writer credits */
+                                writers: string[];
+                                /** @description Composers */
+                                music: string[];
+                                /** @description The top billed actors, in billing order */
+                                cast: {
+                                    name: string;
+                                    /** @description The role; empty when TMDB has none */
+                                    character: string;
+                                    profileUrl: string | null;
+                                }[];
+                            };
+                            /** @description Genre names in your language. Empty when TMDB could not be reached. */
+                            genres: string[];
+                            /**
+                             * @description ISO 3166-1 codes of the countries the movie comes from, for the client to name in your language
+                             * @example [
+                             *       "US",
+                             *       "GB"
+                             *     ]
+                             */
+                            originCountries: string[];
+                            /**
+                             * @description ISO 639-1 code of the language the movie was made in, for the client to name in your language
+                             * @example en
+                             */
+                            originalLanguage: string | null;
+                            /**
+                             * @description The movie's age certification in the Session's region, as TMDB writes it. Null when TMDB has none for that region.
+                             * @example 12
+                             */
+                            certification: string | null;
+                            /** @description The Session's streaming services (Settings.providers) this movie streams on by subscription in the Session's region, in TMDB's display order. Empty when TMDB could not be reached. */
+                            services: {
+                                /** @description TMDB watch provider id */
+                                id: number;
+                                name: string;
+                                logoUrl: string | null;
+                            }[];
+                        } | null;
+                        approvals: number;
+                        members: number;
+                    };
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    streamEvents: {
+        parameters: {
+            query?: {
+                token?: string;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description The 4-letter Session Code (not case sensitive)
+                 * @example KXBT
+                 */
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
     };
 }
-export type webhooks = Record<string, never>;
-export interface components {
-    schemas: never;
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
-}
-export type $defs = Record<string, never>;
-export type operations = Record<string, never>;

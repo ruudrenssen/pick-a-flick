@@ -1,0 +1,4 @@
+// Production. The domain is temporary: change it here (and in
+// Staging.xcconfig) once the final domain is chosen.
+API_BASE_URL = https:/$()/moviematch.tech/api
+SHARE_BASE_URL = https:/$()/moviematch.tech
