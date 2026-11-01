@@ -15,7 +15,6 @@ struct ScreenCard<Content: View, Bottom: View>: View {
     @ViewBuilder var bottom: Bottom
 
     private var resolved: ThemeColors { colors ?? ThemeColors(theme) }
-    @State private var keyboard = false
 
     var body: some View {
         VStack(spacing: Size.s5) {
@@ -33,15 +32,10 @@ struct ScreenCard<Content: View, Bottom: View>: View {
                 // Dragging the form puts the keyboard away, as Return does.
                 .scrollDismissesKeyboard(.interactively)
             }
-            // While typing, the keyboard's Return key submits, so the pinned
-            // action steps aside instead of riding up over the form.
-            if !keyboard {
-                bottom
-                    .padding(.horizontal, Size.s5)
-            }
+            // Stays above the keyboard, as iOS forms do; the form scrolls above it.
+            bottom
+                .padding(.horizontal, Size.s5)
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboard = true }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboard = false }
         .padding(.bottom, Size.s5)
         .background(alignment: .top) {
             ZStack(alignment: .top) {
