@@ -7,7 +7,7 @@ struct HomeView: View {
 
     var body: some View {
         let t = language.labels
-        ScreenCard(theme: .home) {
+        ScreenCard(theme: .home, hidesBottomWhileTyping: true) {
             Title(.home, label: Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Pick a Flick")
             // The artwork shows between the title and the join form, as on the web.
             Spacer(minLength: Size.l5)

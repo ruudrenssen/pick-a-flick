@@ -38,6 +38,8 @@ struct Voting: View {
                 .padding(.horizontal, Size.s1 + Size.s5)
                 .padding(.bottom, Size.s1 + Size.s5)
                 .environment(\.themeColors, colors)
+                // Above the card while it is dragged.
+                .zIndex(1)
             }
             .overlay(alignment: .top) { progress(colors) }
             .background(colors.page.ignoresSafeArea())

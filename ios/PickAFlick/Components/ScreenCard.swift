@@ -11,10 +11,14 @@ struct ScreenCard<Content: View, Bottom: View>: View {
     let theme: ScreenTheme
     var colors: ThemeColors?
     var background: AnyView?
+    /// Hides `bottom` while the keyboard is up, for a screen whose pinned action
+    /// is not the one being typed for (Home: Create while entering a code).
+    var hidesBottomWhileTyping = false
     @ViewBuilder var content: Content
     @ViewBuilder var bottom: Bottom
 
     private var resolved: ThemeColors { colors ?? ThemeColors(theme) }
+    @State private var keyboard = false
 
     var body: some View {
         VStack(spacing: Size.s5) {
@@ -33,9 +37,13 @@ struct ScreenCard<Content: View, Bottom: View>: View {
                 .scrollDismissesKeyboard(.interactively)
             }
             // Stays above the keyboard, as iOS forms do; the form scrolls above it.
-            bottom
-                .padding(.horizontal, Size.s5)
+            if !(hidesBottomWhileTyping && keyboard) {
+                bottom
+                    .padding(.horizontal, Size.s5)
+            }
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboard = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboard = false }
         .padding(.bottom, Size.s5)
         .background(alignment: .top) {
             ZStack(alignment: .top) {
