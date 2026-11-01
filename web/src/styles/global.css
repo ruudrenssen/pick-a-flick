@@ -316,6 +316,15 @@ dialog {
   background: var(--screen);
   color: var(--ink);
   box-shadow: var(--shadow-card), 0 8px 24px rgb(0 0 0 / 0.5);
+
+  h2 {
+    color: var(--ink);
+  }
+
+  p {
+    color: var(--ink-label);
+    padding-inline: var(--size-s4) var(--size-s1);
+  }
 }
 
 dialog[open] {
@@ -396,19 +405,19 @@ label:has(> :focus-visible),
 @property --accent {
   syntax: '<color>';
   inherits: true;
-  initial-value: #dfbfa4;
+  initial-value: #ababab;
 }
 
 @property --ink-label {
   syntax: '<color>';
   inherits: true;
-  initial-value: #e0c6a0;
+  initial-value: #cecece;
 }
 
 @property --ink {
   syntax: '<color>';
   inherits: true;
-  initial-value: #dfbfa4;
+  initial-value: #efefef;
 }
 
 @keyframes uncover {
