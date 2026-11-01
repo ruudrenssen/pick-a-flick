@@ -58,6 +58,8 @@ private struct AppToolbar<Actions: View>: ViewModifier {
             }
         }
         .toolbarBackground(.hidden, for: .navigationBar)
+        // No title, so no large-title space: every card starts right under the header.
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var items: some View {

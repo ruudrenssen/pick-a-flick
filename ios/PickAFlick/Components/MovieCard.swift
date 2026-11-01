@@ -22,11 +22,11 @@ struct MovieCard: View {
                 StarRating(value: movie.voteAverage)
                     .frame(maxWidth: .infinity)
                     .padding(.top, Size.base)
-                // The title sits in a 3:2 box, leaving room to see the poster below it.
+                // The title tops a 3:2 box, leaving room to see the poster below it.
                 MovieTitle(movie: movie)
                     .padding(.horizontal, Size.l5)
                     .padding(.bottom, Size.l3)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .aspectRatio(3 / 2, contentMode: .fit)
             }
             .opacity(revealed ? 1 : 0)

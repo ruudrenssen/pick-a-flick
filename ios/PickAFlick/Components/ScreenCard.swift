@@ -15,24 +15,33 @@ struct ScreenCard<Content: View, Bottom: View>: View {
     @ViewBuilder var bottom: Bottom
 
     private var resolved: ThemeColors { colors ?? ThemeColors(theme) }
+    @State private var keyboard = false
 
     var body: some View {
         VStack(spacing: Size.s5) {
             GeometryReader { geo in
                 ScrollView {
-                    VStack(spacing: Size.s5) {
-                        content
+                    FillHeight(minHeight: geo.size.height) {
+                        VStack(spacing: Size.s5) {
+                            content
+                        }
+                        .padding([.horizontal, .top], Size.s5)
+                        .frame(maxWidth: .infinity)
                     }
-                    .padding([.horizontal, .top], Size.s5)
-                    .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .top)
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 // Dragging the form puts the keyboard away, as Return does.
                 .scrollDismissesKeyboard(.interactively)
             }
-            bottom
-                .padding(.horizontal, Size.s5)
+            // While typing, the keyboard's Return key submits, so the pinned
+            // action steps aside instead of riding up over the form.
+            if !keyboard {
+                bottom
+                    .padding(.horizontal, Size.s5)
+            }
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboard = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboard = false }
         .padding(.bottom, Size.s5)
         .background(alignment: .top) {
             ZStack(alignment: .top) {
@@ -64,5 +73,21 @@ struct ScreenCard<Content: View, Bottom: View>: View {
 extension ScreenCard where Bottom == EmptyView {
     init(theme: ScreenTheme, colors: ThemeColors? = nil, background: AnyView? = nil, @ViewBuilder content: () -> Content) {
         self.init(theme: theme, colors: colors, background: background, content: content) { EmptyView() }
+    }
+}
+
+/// Gives its content at least `minHeight`, offering it the full height so a
+/// `Spacer` inside grows: inside a ScrollView, `.frame(minHeight:)` alone
+/// leaves the content at its ideal height.
+private struct FillHeight: Layout {
+    let minHeight: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+        return CGSize(width: proposal.width ?? ideal.width, height: max(ideal.height, minHeight))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
     }
 }
