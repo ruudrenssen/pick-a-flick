@@ -49,6 +49,8 @@ export const movie = (id: number) => ({
 });
 
 export const member = { id: 'm1', nickname: 'Rudy', language: 'en-US', isHost: true };
+/** A second Member, who joined after the Host. */
+export const guest = { id: 'm2', nickname: 'Sam', language: 'en-US', isHost: false };
 /** A one-Member Session that is voting, unless overridden. */
 export const sessionView = (overrides: object = {}) => ({
   code: 'ABCD',

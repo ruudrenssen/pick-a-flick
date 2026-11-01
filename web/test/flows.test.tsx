@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App';
 import { setLanguage } from '../src/i18n';
-import { FakeEventSource, fakeApi, languages, member, movie, sessionView } from './fakeApi';
+import { FakeEventSource, fakeApi, guest, languages, member, movie, sessionView } from './fakeApi';
 
 // jsdom can't decode images, so the logo's colours are stubbed.
 vi.mock('../src/logoColours', () => ({
@@ -249,7 +249,7 @@ describe('voting', () => {
     localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
     const calls = fakeApi({
       'GET /catalog/languages': () => languages,
-      'GET /sessions/{code}': () => sessionView(),
+      'GET /sessions/{code}': () => sessionView({ you: guest, members: [member, guest] }),
       'GET /sessions/{code}/current': () => ({ status: 'movie', movie: movie(1) }),
       'DELETE /sessions/{code}/members/me': () => new Response(null, { status: 204 }),
     });
@@ -537,11 +537,46 @@ describe('session, more', () => {
     localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
     fakeApi({
       'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView({ status: 'lobby', you: guest, members: [member, guest] }),
+    });
+    open('/ABCD');
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave session' }));
+    expect(screen.getByText('You can join again with the session code while the host hasn\'t started voting.')).toBeTruthy();
+  });
+
+  it('tells the Host who becomes host when they leave the lobby', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    const third = { ...guest, id: 'm3', nickname: 'Kim' };
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView({ status: 'lobby', members: [member, guest, third] }),
+    });
+    open('/ABCD');
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave session' }));
+    expect(screen.getByText('Sam becomes the host. You can join again with the session code while voting hasn\'t started.')).toBeTruthy();
+  });
+
+  it('tells the Host who becomes host when they leave during voting', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView({ members: [member, guest] }),
+      'GET /sessions/{code}/current': () => ({ status: 'movie', movie: movie(1) }),
+    });
+    open('/ABCD');
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave session' }));
+    expect(screen.getByText('Voting has started, so you can\'t join this session again. Sam becomes the host.')).toBeTruthy();
+  });
+
+  it('says leaving ends the session for the last one in it', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    fakeApi({
+      'GET /catalog/languages': () => languages,
       'GET /sessions/{code}': () => sessionView({ status: 'lobby' }),
     });
     open('/ABCD');
     await userEvent.click(await screen.findByRole('button', { name: 'Leave session' }));
-    expect(screen.getByText(/You can join again with the session code/)).toBeTruthy();
+    expect(screen.getByText('You\'re the only one here, so leaving ends this session.')).toBeTruthy();
   });
 
   it('shows the Match with a way to leave', async () => {
