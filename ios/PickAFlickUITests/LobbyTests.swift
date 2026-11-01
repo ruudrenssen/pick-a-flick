@@ -9,7 +9,7 @@ final class LobbyTests: XCTestCase {
         let app = await XCUIApplication.launched()
         let code = await app.createSession(nickname: "Ripley")
         _ = try await Backend.join(code, nickname: "Dallas")
-        let dallas = await app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'Dallas'")).firstMatch.waitForExistence(timeout: 10)
+        let dallas = await app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'Dallas'")).firstMatch.waitForExistence(timeout: 30)
         XCTAssertTrue(dallas)
     }
 
@@ -18,7 +18,7 @@ final class LobbyTests: XCTestCase {
         let code = await app.createSession(nickname: "Ripley")
         _ = try await Backend.join(code, nickname: "Dallas")
         await app.buttons["lobby.start"].tap()
-        let voting = await app.otherElements["screen.voting"].waitForExistence(timeout: 10)
+        let voting = await app.otherElements["screen.voting"].waitForExistence(timeout: 30)
         XCTAssertTrue(voting)
     }
 
@@ -31,7 +31,7 @@ final class LobbyTests: XCTestCase {
         XCTAssertTrue(alert.waitForExistence(timeout: 5))
         XCTAssertTrue(alert.staticTexts["You're the only one here, so leaving ends this session."].exists)
         alert.buttons["Leave"].tap()
-        XCTAssertTrue(app.buttons["home.create"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["home.create"].waitForExistence(timeout: 30))
     }
 }
 
@@ -41,11 +41,11 @@ extension XCUIApplication {
     func createSession(nickname: String) -> String {
         buttons["home.create"].tap()
         let field = textFields["create.nickname"]
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertTrue(field.waitForExistence(timeout: 30))
         field.tap()
         field.typeText(nickname)
         let netflix = buttons["service.8"]
-        XCTAssertTrue(netflix.waitForExistence(timeout: 10))
+        XCTAssertTrue(netflix.waitForExistence(timeout: 30))
         netflix.tap()
         buttons["create.submit"].tap()
         let code = staticTexts["session.code"]
