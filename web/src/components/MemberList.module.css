@@ -8,6 +8,7 @@
     letter-spacing: 10%;
     text-transform: uppercase;
     align-items: end;
+    margin-block: 1lh 1ex;
 
     >* {
         max-width: 12ch;

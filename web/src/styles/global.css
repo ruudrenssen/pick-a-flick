@@ -323,7 +323,8 @@ dialog {
 
   p {
     color: var(--ink-label);
-    padding-inline: var(--size-s4) var(--size-s1);
+    padding: var(--size-s4) var(--size-s1);
+    text-align: center;
   }
 }
 
