@@ -22,7 +22,6 @@
   "create.submit": "Crear sesión",
   "join.title": "Únete a nuestra sesión",
   "join.nickname": "Tu nombre",
-  "join.code": "Código de sesión: {code}",
   "create.nicknameDefault": "El creador",
   "join.submit": "Unirse a la sesión",
   "join.started": "Esta sesión ya ha empezado, así que ya nadie puede unirse.",

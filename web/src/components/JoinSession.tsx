@@ -1,10 +1,13 @@
 import { A } from '@solidjs/router';
 import { createSignal, Show } from 'solid-js';
+import { Portal } from 'solid-js/web';
 import { api, ApiError, unwrap } from '../api/client';
 import { TITLES } from '../assets/titles';
 import { language, t } from '../i18n';
+import { headerSlot } from '../headerSlot';
 import { useTheme } from '../theme';
 import { ErrorMessage } from './ErrorMessage';
+import { SessionCode } from './SessionCode';
 import { Title } from './Title';
 
 /** Joining a Session by its code: the newcomer picks a nickname. */
@@ -42,7 +45,7 @@ export function JoinSession(props: { code: string; onJoined: (token: string) => 
   return (
     <main>
       <Title text={t('join.title')} art={TITLES.join} />
-      <p>{t('join.code', { code: props.code })}</p>
+      <SessionCode code={props.code} />
       <form onSubmit={submit}>
         <label>
           {t('join.nickname')}{' '}
@@ -59,7 +62,13 @@ export function JoinSession(props: { code: string; onJoined: (token: string) => 
           </Show>
         )}
       </Show>
-      <A href="/">{t('common.backHome')}</A>
+      <Show when={headerSlot()}>
+        {(slot) => (
+          <Portal mount={slot()}>
+            <A href="/" class="header-action">{t('session.leave')}</A>
+          </Portal>
+        )}
+      </Show>
     </main>
   );
 }

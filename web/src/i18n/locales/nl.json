@@ -23,7 +23,6 @@
   "create.submit": "Sessie aanmaken",
   "join.title": "Doe mee met onze sessie",
   "join.nickname": "Je naam",
-  "join.code": "Sessiecode: {code}",
   "join.submit": "Meedoen",
   "join.started": "Deze sessie is al begonnen, meedoen kan niet meer.",
   "join.notFound": "Er is geen sessie met code {code}. Misschien is hij verlopen.",

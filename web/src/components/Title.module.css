@@ -1,5 +1,7 @@
 .title {
     display: grid;
+    padding: 0;
+    margin: 0;
 }
 
 .title-gfx {

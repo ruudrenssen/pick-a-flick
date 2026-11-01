@@ -1,35 +1,3 @@
-.session-code,
-.code-wrapper {
-    display: flex;
-    flex-flow: column;
-    align-items: center;
-}
-
-.session-code {
-    margin-block: 2lh;
-    place-self: center;
-    border-radius: var(--radius-control);
-    background: var(--field);
-    box-shadow: var(--shadow-field);
-    font-size: var(--size-s1);
-    font-weight: 500;
-    backdrop-filter: blur(2px);
-    padding: var(--radius-toggle);
-}
-
-.code-title {
-    text-transform: lowercase;
-    /* font-size: var(--size-s1); */
-    color: var(--muted);
-    font-variation-settings: "wdth" 75;
-}
-
-.code-display {
-    font-size: var(--size-l5);
-    font-family: var(--font-mono);
-    line-height: 1;
-}
-
 .share-btn {
     background: none;
     color: var(--accent);

@@ -61,7 +61,7 @@
 [data-theme='home'] {
    --page: #070707;
    --screen: #151717;
-   --ink-label: #818FAF;
+   --ink-label: #d39faa;
    --ink: #C9C8C8;
    --accent: #D2627A;
 }
@@ -86,8 +86,8 @@
 [data-theme='join'] {
    --page: #080708;
    --screen: #12161B;
+   --ink-label: #a5d0cb;
    --accent: #75F8E8;
-   --ink-label: #56ACFB;
    --ink: #DEF0FA;
 }
 

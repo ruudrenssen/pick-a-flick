@@ -27,13 +27,12 @@ test('two people pick a movie together', async ({ page, guest }) => {
   await guest.getByRole('button', { name: 'Approve' }).click();
 
   for (const member of [page, guest]) {
-    await expect(member.getByRole('heading', { name: "It's a match!" })).toBeVisible();
     await expect(movieTitle(member)).toHaveText(approved!);
     // The Match has no intro line, and Leave session stays in the header.
     await expect(member.getByText('Everybody approved this one:')).toHaveCount(0);
     await expect(member.locator('header').getByRole('button', { name: 'Leave session' })).toBeVisible();
-    // Only the Host's services: the movie is on Disney Plus too, but nobody picked it.
-    await expect(member.getByRole('heading', { name: 'Watch on' })).toBeVisible();
+    // "It's a match!" heads the services, and only the Host's: the movie is on Disney Plus too, but nobody picked it.
+    await expect(member.getByRole('heading', { name: "It's a match! Watch it on", exact: true })).toBeVisible();
     await expect(member.getByRole('listitem').filter({ hasText: 'Netflix' })).toBeVisible();
     await expect(member.getByText('Disney Plus')).toHaveCount(0);
   }
@@ -119,11 +118,15 @@ test('an unknown code is explained', async ({ page }) => {
   await page.getByLabel('Your name').fill('Sam');
   await page.getByRole('button', { name: 'Join session' }).click();
   await expect(page.getByRole('alert')).toHaveText('There is no session with code ZZZZ. It may have expired.');
+
+  // Leave session in the header goes back home.
+  await page.locator('header').getByRole('link', { name: 'Leave session' }).click();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test('running out of movies shows the closest call', async ({ page }) => {
   // The fake TMDB has only two movies in Belgium.
-  await createSession(page, { region: 'Belgium' });
+  await createSession(page, { region: 'BE' });
   await page.getByRole('button', { name: 'Start voting' }).click();
   for (const title of ['Movie 1', 'Movie 2']) {
     await expect(movieTitle(page)).toHaveText(title);

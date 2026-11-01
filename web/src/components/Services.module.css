@@ -16,6 +16,17 @@
     gap: var(--size-s1);
     max-width: 60px;
     width: 100%;
+    margin-block-start: 2px;
+
+    filter: grayscale(1);
+
+    &:has(:checked) {
+      filter: grayscale(0);
+
+      img {
+        outline: 2px solid var(--ink)
+      }
+    }
   }
 
   label input {

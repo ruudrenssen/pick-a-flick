@@ -37,12 +37,12 @@ export const test = base.extend<{ guest: Page }>({
 
 export { expect };
 
-/** Creates a Session from the home screen and returns its code. */
+/** Creates a Session from the home screen and returns its code. `region` is an ISO 3166-1 code. */
 export async function createSession(page: Page, options: { nickname?: string; region?: string } = {}): Promise<string> {
   await page.goto('/');
   await page.getByRole('link', { name: 'Create a session' }).click();
   await page.getByLabel('Your name').fill(options.nickname ?? 'Rudy');
-  if (options.region) await page.getByLabel('Watching in').selectOption({ label: options.region });
+  if (options.region) await page.getByLabel('Watching in').selectOption(options.region);
   await page.getByLabel('Netflix').check();
   await page.getByRole('button', { name: 'Create session' }).click();
   await expect(page).toHaveURL(/\/[A-Z]{4}$/);
