@@ -2,6 +2,7 @@
 
 The app target's sources and resources.
 
+- [API/](API/): the generated API client and the app's models.
 - [App/](App/): entry point and configuration.
 - [I18n/](I18n/): UI labels and the language choice.
 - [Theme/](Theme/): design tokens, screen themes and the font.
