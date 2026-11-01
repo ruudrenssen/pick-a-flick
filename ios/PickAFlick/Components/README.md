@@ -28,3 +28,4 @@ Views shared by the screens, one per file, named after their web counterparts in
 - `Matched.swift`: the Match, with a success haptic and a short reveal; `MovieScreen` is Vote's and Match's card in the logo's colours.
 - `StreamingServices.swift`: "It's a match! Watch it on" and the Host's services the movie is on; nothing at all when there are none.
 - `Exhausted.swift`: out of movies: load more (Host), or see the closest call.
+- `ErrorScreen.swift`: Unauthorized (and Not found) with its own artwork and lettering, and the way back home.

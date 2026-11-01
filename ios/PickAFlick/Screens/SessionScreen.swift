@@ -1,25 +1,37 @@
 import SwiftUI
 
 /// A Session by its code: Join for newcomers, otherwise the Session itself,
-/// switching between Lobby, Vote, Match and Out of movies.
+/// switching between Lobby, Vote, Match and Out of movies. A Member whose
+/// token stops working sees the Unauthorized screen, as on the web.
 struct SessionScreen: View {
+    enum Phase { case checking, join, member, unauthorized }
+
     let code: String
     @Environment(AppModel.self) private var app
-    @State private var joined: Bool?
+    @Environment(LanguageStore.self) private var language
+    @State private var phase = Phase.checking
 
     var body: some View {
         Group {
-            if joined == true {
-                SessionContent(model: SessionModel(code: code, api: app.api(for: code), tokens: app.tokens)) {
-                    joined = false
-                }
-            } else if joined == false {
-                JoinView(code: code) { joined = true }
-            } else {
+            switch phase {
+            case .checking:
                 Color.clear
+            case .join:
+                JoinView(code: code) { phase = .member }
+            case .member:
+                SessionContent(model: SessionModel(code: code, api: app.api(for: code), tokens: app.tokens)) {
+                    phase = .unauthorized
+                }
+            case .unauthorized:
+                ErrorScreen(kind: .e401, title: language.labels.t("unauthorized.title"),
+                            intro: language.labels.t("unauthorized.intro"))
+                    .navigationBarBackButtonHidden()
+                    .appToolbar()
             }
         }
-        .onAppear { if joined == nil { joined = app.tokens.token(for: code) != nil } }
+        .onAppear {
+            if phase == .checking { phase = app.tokens.token(for: code) != nil ? .member : .join }
+        }
     }
 }
 

@@ -19,6 +19,11 @@ struct RootView: View {
         .environment(\.locale, Locale(identifier: app.language.language))
         .preferredColorScheme(.dark)
         .task { await app.loadLanguages() }
+        // Share links (https://<share domain>/<CODE>) open that Session. They
+        // reach the app once the Associated Domains entitlement is on.
+        .onOpenURL { url in
+            if let code = sessionCode(from: url, shareBase: app.config.shareBaseURL) { app.open(code) }
+        }
     }
 }
 
