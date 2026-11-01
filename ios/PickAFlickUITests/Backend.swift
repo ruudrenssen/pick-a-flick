@@ -11,9 +11,9 @@ enum Backend {
         let session: Session
     }
 
-    static func createSession(nickname: String = "Kane") async throws -> Joined {
+    static func createSession(nickname: String = "Kane", providers: [Int] = [8]) async throws -> Joined {
         try await request("POST", "sessions", ["nickname": nickname, "language": "en-US",
-                                               "settings": ["region": "US", "providers": [8], "kidsMode": false, "shuffle": false]])
+                                               "settings": ["region": "US", "providers": providers, "kidsMode": false, "shuffle": false]])
     }
 
     static func join(_ code: String, nickname: String) async throws -> Joined {

@@ -6,6 +6,7 @@ UI tests (XCUITest) that drive the app on the Simulator against the real API, Re
 - `CreateJoinTests.swift`: create a session, join an unknown code, join a started session.
 - `LobbyTests.swift`: a second member appears live, the Host starts, leaving alone ends the session.
 - `VoteTests.swift`: swipe right approves, Decline shows the next movie, voting to a match.
+- `MatchTests.swift`: the Match heads the streaming services only when the movie is on one of them.
 
 Waits for anything that comes from the API allow 30 seconds: the first test of a run starts a cold Simulator and app, which can take well over 10.
 
