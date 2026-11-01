@@ -16,7 +16,7 @@ struct Exhausted: View {
             if session.you.isHost {
                 if session.canLoadMore {
                     Button(t.t("exhausted.loadMore")) { Task { await model.loadMore() } }
-                        .buttonStyle(.primary)
+                        .actionButton(.primary)
                         .accessibilityIdentifier("exhausted.loadMore")
                 } else {
                     Text(t.t("exhausted.noMore")).font(.plex(Size.base))
@@ -25,7 +25,7 @@ struct Exhausted: View {
                 Text(t.t("exhausted.waitingForHost")).font(.plex(Size.base))
             }
             Button(t.t("exhausted.closest")) { Task { await model.showClosest() } }
-                .buttonStyle(.secondary)
+                .actionButton(.secondary)
                 .accessibilityIdentifier("exhausted.closest")
             if let closest = model.closest {
                 Text(t.t("closest.title"))

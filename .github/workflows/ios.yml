@@ -9,7 +9,7 @@ on:
 
 jobs:
   test:
-    runs-on: macos-15
+    runs-on: macos-26
     defaults:
       run:
         working-directory: ios
@@ -47,7 +47,7 @@ jobs:
   ui-tests:
     # The app on the Simulator against the real API, Redis and the fake TMDB,
     # as the Playwright suite runs the web app.
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

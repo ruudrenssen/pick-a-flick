@@ -23,7 +23,7 @@ struct JoinForm: View {
             }
             .frame(maxWidth: 160)
             Button(language.labels.t("home.join.submit")) { onJoin(code) }
-                .buttonStyle(.primary)
+                .actionButton(.primary)
                 .frame(maxWidth: 140)
                 .disabled(!valid)
                 .accessibilityIdentifier("join.submit")

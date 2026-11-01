@@ -9,7 +9,7 @@ struct LeaveButton: View {
     var body: some View {
         let t = language.labels
         Button(t.t("session.leave")) { asking = true }
-            .buttonStyle(.headerAction)
+            .headerAction()
             .accessibilityIdentifier("session.leave")
             .alert(t.t("leave.title"), isPresented: $asking) {
                 Button(t.t("leave.stay"), role: .cancel) {}

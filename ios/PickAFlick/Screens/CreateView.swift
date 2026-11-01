@@ -57,7 +57,7 @@ struct CreateView: View {
                 ErrorMessage(error: error)
             }
             Button(busy ? t.t("common.loading") : t.t("create.submit")) { Task { await submit() } }
-                .buttonStyle(.primary)
+                .actionButton(.primary)
                 .disabled(!canSubmit)
                 .accessibilityIdentifier("create.submit")
         }

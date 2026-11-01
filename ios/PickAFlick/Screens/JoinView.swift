@@ -23,7 +23,7 @@ struct JoinView: View {
                     .accessibilityIdentifier("join.nickname")
             }
             Button(busy ? t.t("common.loading") : t.t("join.submit")) { Task { await submit() } }
-                .buttonStyle(.primary)
+                .actionButton(.primary)
                 .disabled(busy || nickname.trimmingCharacters(in: .whitespaces).isEmpty)
                 .accessibilityIdentifier("join.join")
             // A missing Session is an error; one that has already started is a warning.
@@ -37,7 +37,7 @@ struct JoinView: View {
         .navigationBarBackButtonHidden()
         .appToolbar {
             Button(t.t("session.leave")) { app.goHome() }
-                .buttonStyle(.headerAction)
+                .headerAction()
                 .accessibilityIdentifier("session.leave")
         }
     }

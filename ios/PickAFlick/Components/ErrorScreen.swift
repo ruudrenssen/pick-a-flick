@@ -21,7 +21,7 @@ struct ErrorScreen: View {
                     .multilineTextAlignment(.center)
             }
             Button(language.labels.t("common.backHome")) { app.goHome() }
-                .buttonStyle(.primary)
+                .actionButton(.primary)
                 .accessibilityIdentifier("error.backHome")
         }
         .accessibilityElement(children: .contain)

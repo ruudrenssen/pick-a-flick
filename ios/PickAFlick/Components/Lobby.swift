@@ -21,7 +21,7 @@ struct Lobby: View {
         }
         if session.you.isHost {
             Button(t.t("lobby.start")) { Task { await model.start() } }
-                .buttonStyle(.primary)
+                .actionButton(.primary)
                 .disabled(model.busy)
                 .accessibilityIdentifier("lobby.start")
         } else {

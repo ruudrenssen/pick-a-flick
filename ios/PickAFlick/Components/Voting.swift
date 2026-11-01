@@ -24,10 +24,10 @@ struct Voting: View {
                 .id(movie.id)
                 HStack(spacing: Size.s2) {
                     Button(t.t("vote.decline")) { command = false }
-                        .buttonStyle(.secondary)
+                        .actionButton(.secondary)
                         .accessibilityIdentifier("vote.decline")
                     Button(t.t("vote.approve")) { command = true }
-                        .buttonStyle(.primary)
+                        .actionButton(.primary)
                         .accessibilityIdentifier("vote.approve")
                 }
                 .disabled(model.busy)

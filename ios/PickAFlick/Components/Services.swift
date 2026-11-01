@@ -24,7 +24,7 @@ struct Services: View {
                 }
                 if services.count > Self.collapsedCount {
                     Button(showAll ? t.t("create.services.showLess") : t.t("create.services.showAll")) { showAll.toggle() }
-                        .buttonStyle(.secondary)
+                        .actionButton(.secondary)
                 }
             }
         }
@@ -51,10 +51,29 @@ struct Services: View {
                     .multilineTextAlignment(.center)
             }
             .opacity(on ? 1 : 0.6)
+            .modifier(ServiceGlass(on: on, accent: colors.accent))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(service.name)
         .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
         .accessibilityIdentifier("service.\(service.id)")
+    }
+}
+
+/// On iOS 26 and later a service is a Liquid Glass toggle, tinted with the accent while on.
+private struct ServiceGlass: ViewModifier {
+    let on: Bool
+    let accent: Color
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content
+                .padding(Size.s3)
+                .frame(maxWidth: .infinity)
+                .glassEffect(on ? .regular.tint(accent.opacity(0.35)).interactive() : .regular.interactive(),
+                             in: .rect(cornerRadius: Radius.toggle))
+        } else {
+            content
+        }
     }
 }

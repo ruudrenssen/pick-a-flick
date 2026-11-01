@@ -16,7 +16,7 @@ struct HomeView: View {
                 .font(.plex(Size.s1, weight: .thin))
                 .multilineTextAlignment(.center)
             Button(t.t("home.create.cta")) { app.path.append(.create) }
-                .buttonStyle(.secondary)
+                .actionButton(.secondary)
                 .accessibilityIdentifier("home.create")
         }
         .appToolbar()

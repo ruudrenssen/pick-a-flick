@@ -28,12 +28,39 @@ struct RootView: View {
 }
 
 extension View {
-    /// The app header: the language picker on the right, and the screen's own actions.
-    func appToolbar<Actions: View>(@ViewBuilder actions: () -> Actions = { EmptyView() }) -> some View {
-        toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                actions()
-                LanguagePicker()
+    /// The app header: the language picker, with the screen's own action
+    /// (such as Leave session) as a separate button after it, as on the web.
+    func appToolbar() -> some View {
+        modifier(AppToolbar(actions: Optional<EmptyView>.none))
+    }
+
+    func appToolbar<Actions: View>(@ViewBuilder actions: () -> Actions) -> some View {
+        modifier(AppToolbar(actions: actions()))
+    }
+}
+
+private struct AppToolbar<Actions: View>: ViewModifier {
+    let actions: Actions?
+
+    func body(content: Content) -> some View {
+        Group {
+            if #available(iOS 26, *) {
+                // Items next to each other share one glass capsule; a fixed
+                // spacer between them gives each its own button.
+                content.toolbar {
+                    ToolbarItem(placement: .topBarTrailing) { LanguagePicker() }
+                    if let actions {
+                        ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                        ToolbarItem(placement: .topBarTrailing) { actions }
+                    }
+                }
+            } else {
+                content.toolbar {
+                    ToolbarItem(placement: .topBarTrailing) { LanguagePicker() }
+                    if let actions {
+                        ToolbarItem(placement: .topBarTrailing) { actions }
+                    }
+                }
             }
         }
         .toolbarBackground(.hidden, for: .navigationBar)
