@@ -22,7 +22,7 @@ final class VoteTests: XCTestCase {
     }
 
     @MainActor
-    private func waitForTitle(_ app: XCUIApplication, other than first: String) -> Bool {
+    private func waitForTitle(_ app: XCUIApplication, otherThan first: String) -> Bool {
         let changed = NSPredicate(format: "label != %@", first)
         let element = app.descendants(matching: .any)["movie.title"]
         return XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: changed, object: element)], timeout: 30) == .completed
@@ -32,7 +32,7 @@ final class VoteTests: XCTestCase {
         let (app, _, _) = try await startVoting()
         let first = await title(app)
         await app.descendants(matching: .any)["vote.card"].swipeRight(velocity: .fast)
-        let next = await waitForTitle(app, other than: first)
+        let next = await waitForTitle(app, otherThan: first)
         XCTAssertTrue(next)
     }
 
@@ -40,7 +40,7 @@ final class VoteTests: XCTestCase {
         let (app, _, _) = try await startVoting()
         let first = await title(app)
         await app.buttons["vote.decline"].tap()
-        let next = await waitForTitle(app, other than: first)
+        let next = await waitForTitle(app, otherThan: first)
         XCTAssertTrue(next)
     }
 
