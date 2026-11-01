@@ -70,18 +70,20 @@ main {
   /* Repeated here so colours the screen sets on itself (Vote and Match) reach its text. */
   color: var(--ink);
 
-  /* The artwork fills the top of the screen and fades into the controls. */
-  background: var(--veil, none), linear-gradient(to bottom, transparent 35%, var(--screen) 100%), var(--art) center, var(--screen);
+  /* The artwork fills the screen; on a movie's screen, --veil covers it. */
+  background: var(--veil, none), var(--art) center, var(--screen);
   background-size: cover;
   box-shadow: var(--shadow-card);
 
   /* A movie's poster gets a veil in the screen colour, lighter in the middle,
-     so the text on it reads. Set here, not in tokens.css, so it uses the
-     colour the screen sets on itself. */
+     so the text on it reads, and fades into the controls at the bottom. Only
+     screens that show a movie get these. Set here, not in tokens.css, so it
+     uses the colour the screen sets on itself. */
   &[data-poster] {
     --cover: 1;
     --veil: linear-gradient(lch(from var(--screen) l c h / var(--cover)) 0 0),
-      radial-gradient(ellipse at center, lch(from var(--screen) l c h / .4), lch(from var(--screen) l c h / .8));
+      radial-gradient(ellipse at center, lch(from var(--screen) l c h / .4), lch(from var(--screen) l c h / .8)),
+      linear-gradient(to bottom, transparent 35%, var(--screen) 100%);
   }
 
   /* The poster is covered in the screen colour until it has loaded, then fades
