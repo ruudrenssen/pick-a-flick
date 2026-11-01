@@ -133,6 +133,19 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
   };
 
   const isHost = () => session()?.you.isHost ?? false;
+
+  /** What leaving does to you and, when you are the Host, to the Session (see removeMember in the API). */
+  const leaveText = () => {
+    const view = session();
+    if (!view) return '';
+    const others = view.members.filter((m) => m.id !== view.you.id);
+    const lobby = view.status === 'lobby';
+    // Alone, leaving ends the Session for good.
+    if (others.length === 0) return t('leave.introLast');
+    // The Host role passes to the longest-present Member, who is first in join order.
+    if (view.you.isHost) return t(lobby ? 'leave.introHost' : 'leave.introLockedHost', { name: others[0].nickname });
+    return t(lobby ? 'leave.intro' : 'leave.introLocked');
+  };
   const inviteUrl = () => `${location.origin}/${props.code}`;
 
   async function share() {
@@ -184,7 +197,7 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
 
                   <dialog ref={leaveDialog} aria-labelledby="leave-title">
                     <h2 id="leave-title">{t('leave.title')}</h2>
-                    <p>{t(s().status === 'lobby' ? 'leave.intro' : 'leave.introLocked')}</p>
+                    <p>{leaveText()}</p>
                     <div class={styles['dialog-buttons']}>
                       <button type="button" autofocus onClick={() => leaveDialog?.close()}>
                         {t('leave.stay')}
