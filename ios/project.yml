@@ -88,6 +88,19 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
+  PickAFlickUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: PickAFlickUITests
+        excludes:
+          - "**/README.md"
+    dependencies:
+      - target: PickAFlick
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: PickAFlick
 schemes:
   PickAFlick:
     build:
@@ -99,5 +112,6 @@ schemes:
       config: Debug
       targets:
         - PickAFlickTests
+        - PickAFlickUITests
     archive:
       config: Release

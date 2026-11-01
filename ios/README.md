@@ -19,7 +19,9 @@ Run `xcodegen generate` again after pulling changes that add files. The Debug bu
 
 - [PickAFlick/](PickAFlick/): the app's sources and resources.
 - [PickAFlickTests/](PickAFlickTests/): unit tests.
+- [PickAFlickUITests/](PickAFlickUITests/): UI tests against the real API.
+- [scripts/](scripts/): build helpers.
 - [Config/](Config/): API and share link URLs per build configuration.
 - `project.yml`: the Xcode project description.
 
-CI (`.github/workflows/ios.yml`) generates the project and runs the tests on macOS for every PR that touches `ios/`, `locales/`, `scripts/` or `api/openapi.json`.
+CI (`.github/workflows/ios.yml`) generates the project and runs the unit and UI tests on macOS for every PR that touches `ios/`, `locales/`, `scripts/` or `api/openapi.json`.
