@@ -11,6 +11,8 @@ import { Lobby } from '../src/components/Lobby';
 import { MovieCard } from '../src/components/MovieCard';
 import { Services } from '../src/components/Services';
 import { StarRating } from '../src/components/StarRating';
+import { titleImage } from '../src/components/Title';
+import { TITLES } from '../src/assets/titles';
 import { setLanguage } from '../src/i18n';
 import { member, movie } from './fakeApi';
 
@@ -218,5 +220,18 @@ describe('Facts', () => {
     expect(screen.getByText('PG-13', { selector: 'li' })).toBeTruthy();
     expect(screen.getByText('Netherlands, 1', { selector: 'li' })).toBeTruthy();
     expect(screen.getByText('Dutch', { selector: 'li' })).toBeTruthy();
+  });
+});
+
+describe('titleImage', () => {
+  it('picks the drawing for the base language, else English, else none', () => {
+    expect(titleImage(TITLES.join, 'en-US')).toBe(TITLES.join);
+    expect(titleImage(TITLES.join, 'de-AT')?.webp).toMatch(/join-de\.webp/);
+    expect(titleImage(TITLES.join, 'ko')?.avif).toMatch(/join-ko\.avif/);
+    // No Japanese drawing: the heading shows the translated text.
+    expect(titleImage(TITLES.join, 'ja-JP')).toBeUndefined();
+    expect(titleImage(TITLES.create, 'nl-NL')).toBeUndefined();
+    expect(titleImage(TITLES.home, 'ja-JP')).toBe(TITLES.home);
+    expect(titleImage(undefined, 'en')).toBeUndefined();
   });
 });
