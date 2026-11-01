@@ -42,6 +42,7 @@ Every folder has a README.md saying what it holds.
 | --- | --- |
 | [api/](api/) | The session API: TypeScript, Fastify, Redis and TMDB |
 | [web/](web/) | The progressive web app: SolidJS and Vite |
+| [locales/](locales/) | UI labels per language, shared by the web and iOS apps |
 | [e2e/](e2e/) | End-to-end tests: Playwright against the real API, with TMDB faked |
 | [docs/](docs/) | Project docs, such as branching and releases |
 | [.github/workflows/](.github/workflows/) | CI for the API, the web app and the end-to-end tests |

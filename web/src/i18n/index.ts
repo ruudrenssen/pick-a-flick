@@ -1,10 +1,10 @@
 // App labels in every TMDB language. English (en.json) is the source of
-// truth and always loaded; other languages are JSON files in ./locales named
+// truth and always loaded; other languages are JSON files in /locales (repo root) named
 // by language code (`nl`, `pt-BR`), loaded on demand. A label missing in the
 // chosen language falls back along the chain the API defines for it
 // (GET /catalog/languages), ending in English.
 import { createEffect, createRoot, createSignal } from 'solid-js';
-import en from './locales/en.json';
+import en from '../../../locales/en.json';
 import type { Language } from '../api/client';
 
 export type MessageKey = keyof typeof en;
@@ -21,8 +21,8 @@ const STORAGE_KEY = 'pick-a-flick:language';
 const LANGUAGE = /^[a-z]{2}(-[A-Z]{2})?$/;
 export const DEFAULT_LANGUAGE = 'en-US';
 
-const files = import.meta.glob<Messages>(['./locales/*.json', '!./locales/en.json'], { import: 'default' });
-const fileFor = (code: string) => files[`./locales/${code}.json`];
+const files = import.meta.glob<Messages>(['../../../locales/*.json', '!../../../locales/en.json'], { import: 'default' });
+const fileFor = (code: string) => files[`../../../locales/${code}.json`];
 
 /** The language without its region: `nl` for `nl-NL`. */
 export const baseLanguage = (code: string) => code.split('-')[0];
