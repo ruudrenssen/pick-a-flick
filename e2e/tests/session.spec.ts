@@ -147,7 +147,7 @@ test('a Member reads labels and movies in their own language', async ({ page }) 
   await page.getByLabel('Language').selectOption({ label: 'Dutch' });
   await expect(movieTitle(page)).toHaveText('Film 1');
   await expect(page.getByText('Het verhaal van film 1.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Ja' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Wil ik zien' })).toBeVisible();
 
   // The choice is remembered on this device.
   await page.reload();

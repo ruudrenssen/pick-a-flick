@@ -513,7 +513,7 @@ describe('session, more', () => {
     await userEvent.selectOptions(screen.getByLabelText('Language'), 'nl');
     expect(await screen.findByRole('heading', { name: 'Film 1' })).toBeTruthy();
     expect(calls.find((c) => c.route === 'PATCH /sessions/ABCD/members/me')?.body).toEqual({ language: 'nl' });
-    expect(await screen.findByRole('button', { name: 'Ja' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Wil ik zien' })).toBeTruthy();
   });
 
   it('shows a failed vote and lets the Member try again', async () => {
