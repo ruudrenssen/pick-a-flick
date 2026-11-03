@@ -16,6 +16,13 @@ export interface Settings {
   shuffle: boolean;
 }
 
+/** A streaming service, as TMDB names it. */
+export interface Provider {
+  id: number;
+  name: string;
+  logoUrl: string | null;
+}
+
 export interface Movie {
   id: number;
   title: string;
@@ -23,6 +30,12 @@ export interface Movie {
   releaseDate: string | null;
   posterUrl: string | null;
   voteAverage: number;
+  /**
+   * The Session's streaming services this movie streams on by subscription in
+   * the Session's region, checked when it joined the Movie Pool. Never empty
+   * for a movie from TMDB; missing on movies stored before the check existed.
+   */
+  services?: Provider[];
 }
 
 export interface Member {

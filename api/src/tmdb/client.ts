@@ -1,5 +1,5 @@
 import { DomainError } from '../domain/errors.js';
-import type { Movie, Settings } from '../domain/session.js';
+import type { Movie, Provider, Settings } from '../domain/session.js';
 import { DEFAULT_LANGUAGE } from '../i18n/language.js';
 import { KIDS_MAX_CERTIFICATION } from './kids.js';
 
@@ -30,11 +30,7 @@ export interface Region {
   name: string;
 }
 
-export interface Provider {
-  id: number;
-  name: string;
-  logoUrl: string | null;
-}
+export type { Provider };
 
 export interface Language {
   /** `nl` or `nl-NL`. */
@@ -161,13 +157,27 @@ export class TmdbClient implements MovieSource {
         available = consumed;
         break;
       }
-      const wanted = data.results.slice(skip, skip + (count - movies.length));
-      movies.push(...wanted.map(toMovie));
-      consumed += wanted.length;
+      // Discover's provider filter is not to be trusted on its own: its index
+      // lags behind and it does not tie `flatrate` to the chosen services, so
+      // it lets through movies that only rent there or have left the service.
+      // Every movie is checked against its own watch providers, the same data
+      // the Match shows.
+      const candidates = data.results.slice(skip);
+      const services = await Promise.all(candidates.map((r) => this.servicesFor(r.id, settings)));
+      for (let i = 0; i < candidates.length && movies.length < count; i++) {
+        consumed++;
+        if (services[i].length > 0) movies.push({ ...toMovie(candidates[i]), services: services[i] });
+      }
       page++;
       skip = 0;
     }
     return { movies, nextOffset: consumed, exhausted: consumed >= available };
+  }
+
+  /** The Session's services this movie streams on by subscription in the Session's region. */
+  private async servicesFor(movieId: number, settings: Pick<Settings, 'region' | 'providers'>): Promise<Provider[]> {
+    const data = await this.get<TmdbWatchProviders>(`/movie/${movieId}/watch/providers`, {});
+    return (toStreaming(data)[settings.region] ?? []).filter((s) => settings.providers.includes(s.id));
   }
 
   async regions(): Promise<Region[]> {

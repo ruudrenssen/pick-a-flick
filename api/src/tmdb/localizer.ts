@@ -49,7 +49,9 @@ export class MovieLocalizer {
     const logoUrl = best(own?.logos ?? [], [base, 'en', null])?.url ?? null;
     const facts = own ? { genres: own.genres, originCountries: own.originCountries, originalLanguage: own.originalLanguage } : NO_FACTS;
     const certification = own?.certifications[region] ?? null;
-    const services = (own?.streaming[region] ?? []).filter((s) => settings.providers.includes(s.id));
+    // The services checked when the movie joined the Movie Pool, so the Match
+    // shows exactly what the movie was picked for. Older pools fall back to the details.
+    const services = (movie.services ?? own?.streaming[region] ?? []).filter((s) => settings.providers.includes(s.id));
     return { ...movie, ...text, posterUrl, logoUrl, credits: own?.credits ?? NO_CREDITS, ...facts, certification, services };
   }
 
