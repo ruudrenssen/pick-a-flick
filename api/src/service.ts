@@ -5,9 +5,12 @@ import type { Member, Movie, SessionEvent, SessionState, Settings, Vote } from '
 import type { EventBus } from './events/bus.js';
 import type { Deletion, SessionStore } from './store/sessionStore.js';
 import { DEFAULT_LANGUAGE } from './i18n/language.js';
-import type { MovieSource } from './tmdb/client.js';
+import type { MovieSource, Provider } from './tmdb/client.js';
 import { KidsRatings } from './tmdb/kids.js';
 import type { MovieLocalizer, ShownMovie } from './tmdb/localizer.js';
+
+/** Movies checked ahead beyond one per Member, so a vote rarely waits on TMDB. */
+const CHECK_BUFFER = 5;
 
 export interface Deps {
   store: SessionStore;
@@ -107,10 +110,13 @@ export class SessionService {
   }
 
   async start(code: string, token: string): Promise<SessionView> {
-    return this.mutateAsMember(code, token, (state, member) => session.start(state, member.id));
+    const view = await this.mutateAsMember(code, token, (state, member) => session.start(state, member.id));
+    await this.checkUpcoming(code);
+    return view.status === 'voting' ? this.get(code, token) : view;
   }
 
   async current(code: string, token: string): Promise<TurnView> {
+    await this.checkUpcoming(code);
     let turn!: session.Turn;
     let member!: Member;
     let settings!: Settings;
@@ -123,6 +129,7 @@ export class SessionService {
   }
 
   async vote(code: string, token: string, movieId: number, vote: Vote): Promise<TurnView> {
+    await this.checkUpcoming(code);
     let turn!: session.Turn;
     let voter!: Member;
     const view = await this.mutateAsMember(code, token, (state, member) => {
@@ -172,6 +179,36 @@ export class SessionService {
     const state = await this.deps.store.get(code);
     session.findMemberByToken(state, token);
     return this.deps.bus.subscribe(state.code, listener);
+  }
+
+  /**
+   * Checks where the next fresh movies stream (one per Member plus a buffer)
+   * just before they are handed out, so discover's quick list never shows a
+   * movie that is not on the Session's services in its region. Movies that
+   * fail the check leave the pool and the next ones are checked instead.
+   */
+  private async checkUpcoming(code: string): Promise<void> {
+    // When movies fail, each next round looks twice as far ahead, so a long
+    // run of movies on none of the services still takes only a few rounds.
+    for (let reach = 1; ; reach *= 2) {
+      const state = await this.deps.store.get(code);
+      if (state.status !== 'voting') return;
+      const ahead = state.members.length + CHECK_BUFFER;
+      if (session.uncheckedFresh(state, ahead).length === 0) return;
+      const ids = session.uncheckedFresh(state, ahead * reach);
+      const checks = new Map<number, Provider[]>();
+      await Promise.all(
+        ids.map(async (id) => {
+          try {
+            checks.set(id, await this.deps.movies.services(id, state.settings));
+          } catch {
+            // TMDB must never block voting: an unchecked movie is still shown.
+          }
+        }),
+      );
+      if (checks.size === 0) return;
+      await this.mutate(code, (state) => session.applyServiceChecks(state, checks));
+    }
   }
 
   private async mutate(code: string, change: (state: SessionState) => SessionEvent[]) {

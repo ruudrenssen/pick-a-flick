@@ -119,12 +119,11 @@ describe('discover', () => {
     expect(batch).toMatchObject({ nextOffset: 10_000, exhausted: true });
   });
 
-  it('turns TMDB movies into Movies, with full poster URLs and their services', async () => {
-    const services = [{ id: 8, name: 'Netflix', logoUrl: null }];
+  it('turns TMDB movies into Movies, with full poster URLs', async () => {
     stubTmdb({ '/discover/movie': discover(2) });
     const { movies } = await client().discover(settings, 0);
     expect(movies).toEqual([
-      { id: 1, title: 'Movie 1', overview: '', releaseDate: null, posterUrl: null, voteAverage: 7, services },
+      { id: 1, title: 'Movie 1', overview: '', releaseDate: null, posterUrl: null, voteAverage: 7 },
       {
         id: 2,
         title: 'Movie 2',
@@ -132,44 +131,35 @@ describe('discover', () => {
         releaseDate: '2024-01-01',
         posterUrl: 'https://image.tmdb.org/t/p/w780/p2.jpg',
         voteAverage: 7,
-        services,
       },
     ]);
   });
+});
 
-  describe('checks every movie against its own watch providers', () => {
-    const disney = { provider_id: 337, provider_name: 'Disney Plus', logo_path: null, display_priority: 2 };
-    const other = { provider_id: 99, provider_name: 'Other', logo_path: null, display_priority: 0 };
-    // Discover lets all of these through; only the ones on a chosen service in the region stay.
-    const offers: Offers = (id) =>
-      ({
-        1: { NL: { flatrate: [netflix] } },
-        2: { NL: { rent: [netflix] } }, // only to rent: not on the subscription
-        3: { US: { flatrate: [netflix] } }, // streams, but in another region
-        4: { NL: { flatrate: [other] } }, // on a service nobody picked
-        5: {}, // nowhere at all
-        6: { NL: { flatrate: [other, disney, netflix] } },
-      })[id] ?? { NL: { flatrate: [netflix] } };
+describe('services', () => {
+  const disney = { provider_id: 337, provider_name: 'Disney Plus', logo_path: null, display_priority: 2 };
+  const other = { provider_id: 99, provider_name: 'Other', logo_path: null, display_priority: 0 };
+  // Discover lets all of these through; only the ones on a chosen service in the region count.
+  const offers: Offers = (id) =>
+    ({
+      1: { NL: { flatrate: [netflix] } },
+      2: { NL: { rent: [netflix] } }, // only to rent: not on the subscription
+      3: { US: { flatrate: [netflix] } }, // streams, but in another region
+      4: { NL: { flatrate: [other] } }, // on a service nobody picked
+      5: {}, // nowhere at all
+      6: { NL: { flatrate: [other, disney, netflix] } },
+    })[id] ?? {};
 
-    it('keeps only movies on a chosen service in the region, with those services', async () => {
-      stubTmdb({ '/discover/movie': discover(6) }, offers);
-      const batch = await client().discover(settings, 0);
-      expect(batch.movies.map((m) => [m.id, m.services?.map((s) => s.id)])).toEqual([
-        [1, [8]],
-        [6, [8, 337]],
-      ]);
-      expect(batch).toMatchObject({ nextOffset: 6, exhausted: true });
-    });
-
-    it('reads on until the batch is full of movies that pass, and resumes after the last one', async () => {
-      stubTmdb({ '/discover/movie': discover(100) }, offers);
-      const tmdb = client();
-      const first = await tmdb.discover(settings, 0, 5);
-      expect(first.movies.map((m) => m.id)).toEqual([1, 6, 7, 8, 9]);
-      expect(first).toMatchObject({ nextOffset: 9, exhausted: false });
-      const next = await tmdb.discover(settings, first.nextOffset, 2);
-      expect(next.movies.map((m) => m.id)).toEqual([10, 11]);
-    });
+  it("reads the movie's own subscription services in the region, narrowed to the Session's", async () => {
+    stubTmdb({}, offers);
+    const tmdb = client();
+    const ids = async (id: number) => (await tmdb.services(id, settings)).map((s) => s.id);
+    expect(await ids(1)).toEqual([8]);
+    expect(await ids(2)).toEqual([]);
+    expect(await ids(3)).toEqual([]);
+    expect(await ids(4)).toEqual([]);
+    expect(await ids(5)).toEqual([]);
+    expect(await ids(6)).toEqual([8, 337]);
   });
 });
 
