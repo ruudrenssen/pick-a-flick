@@ -194,7 +194,6 @@ describe('catalog lookups', () => {
 
   it("orders a region's services by TMDB's display priority there, caching per region", async () => {
     const requests = stubTmdb({
-      '/discover/movie': discover(40),
       '/watch/providers/movie': () => ({
         results: [
           { provider_id: 1, provider_name: 'Unranked', logo_path: null },
@@ -202,10 +201,6 @@ describe('catalog lookups', () => {
           { provider_id: 337, provider_name: 'Disney Plus', logo_path: '/d.png', display_priorities: { NL: 1 } },
         ],
       }),
-    }, (id) => {
-      // Every service carries movies on a subscription in both regions.
-      const flatrate = [1, 8, 337].map((provider_id) => ({ ...netflix, provider_id }));
-      return { NL: { flatrate }, US: { flatrate } };
     });
     const tmdb = client();
     const providers = await tmdb.providers('NL');
@@ -214,42 +209,9 @@ describe('catalog lookups', () => {
     expect(providers[2].logoUrl).toBeNull();
     expect(requests[0].url.searchParams.get('watch_region')).toBe('NL');
 
-    const lists = () => requests.filter((r) => r.url.pathname.endsWith('/watch/providers/movie'));
     await tmdb.providers('NL');
     await tmdb.providers('US');
-    expect(lists()).toHaveLength(2);
-  });
-
-  it('lists only services that stream by subscription in the region, not rent or buy stores', async () => {
-    const apple = { provider_id: 2, provider_name: 'Apple TV', logo_path: null, display_priority: 0 };
-    const requests = stubTmdb(
-      {
-        '/discover/movie': discover(40),
-        '/watch/providers/movie': () => ({
-          results: [
-            { provider_id: 2, provider_name: 'Apple TV', logo_path: null },
-            { provider_id: 8, provider_name: 'Netflix', logo_path: null },
-          ],
-        }),
-      },
-      // Discover hands out the same movies for both; only Netflix carries them on a subscription.
-      () => ({ NL: { flatrate: [netflix], rent: [apple], buy: [apple] } }),
-    );
-    expect((await client().providers('NL')).map((p) => p.name)).toEqual(['Netflix']);
-    const discovers = requests.filter((r) => r.url.pathname.endsWith('/discover/movie'));
-    expect(discovers.map((r) => r.url.searchParams.get('with_watch_providers')).sort()).toEqual(['2', '8']);
-    expect(discovers[0].url.searchParams.get('with_watch_monetization_types')).toBe('flatrate');
-  });
-
-  it('keeps a service when one of its top movies streams there, not only the first', async () => {
-    stubTmdb(
-      {
-        '/discover/movie': discover(40),
-        '/watch/providers/movie': () => ({ results: [{ provider_id: 8, provider_name: 'Netflix', logo_path: null }] }),
-      },
-      (id) => (id === 3 ? { NL: { flatrate: [netflix] } } : { NL: { rent: [netflix] } }),
-    );
-    expect((await client().providers('NL')).map((p) => p.id)).toEqual([8]);
+    expect(requests).toHaveLength(2);
   });
 
   it('lists languages and the regional variants of known ones, without "no language"', async () => {

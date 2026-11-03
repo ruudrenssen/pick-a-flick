@@ -168,7 +168,6 @@
         "tags": [
           "Catalog"
         ],
-        "description": "Only services that stream movies by subscription (flat rate) there; rent and buy stores are left out.",
         "parameters": [
           {
             "schema": {
