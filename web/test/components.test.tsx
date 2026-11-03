@@ -228,10 +228,14 @@ describe('titleImage', () => {
     expect(titleImage(TITLES.join, 'en-US')).toBe(TITLES.join);
     expect(titleImage(TITLES.join, 'de-AT')?.webp).toMatch(/join-de\.webp/);
     expect(titleImage(TITLES.join, 'ko')?.avif).toMatch(/join-ko\.avif/);
-    // No Japanese drawing: the heading shows the translated text.
-    expect(titleImage(TITLES.join, 'ja-JP')).toBeUndefined();
-    expect(titleImage(TITLES.create, 'nl-NL')).toBeUndefined();
-    expect(titleImage(TITLES.home, 'ja-JP')).toBe(TITLES.home);
+    expect(titleImage(TITLES.join, 'ja-JP')?.webp).toMatch(/join-ja\.webp/);
+    expect(titleImage(TITLES.create, 'nl-NL')?.avif).toMatch(/create-nl\.avif/);
+    // No Portuguese drawing: the heading shows the translated text.
+    expect(titleImage(TITLES.join, 'pt-BR')).toBeUndefined();
+    expect(titleImage(TITLES.create, 'pt-BR')).toBeUndefined();
+    expect(titleImage(TITLES.home, 'ja-JP')?.webp).toMatch(/home-ja\.webp/);
+    expect(titleImage(TITLES.home, 'en-GB')).toBe(TITLES.home);
+    expect(titleImage(TITLES.home, 'pt-BR')).toBeUndefined();
     expect(titleImage(undefined, 'en')).toBeUndefined();
   });
 });

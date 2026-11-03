@@ -2812,7 +2812,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du bist als Einzige:r hier, daher endet diese Sitzung, wenn du gehst."
+            "value" : "Du bist als Einziger hier, daher endet diese Sitzung, wenn du gehst."
           }
         },
         "el" : {
@@ -4307,7 +4307,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dafür"
+            "value" : "Will ich sehen"
           }
         },
         "el" : {
@@ -4355,7 +4355,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ja"
+            "value" : "Wil ik zien"
           }
         },
         "ru" : {
@@ -4372,7 +4372,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dagegen"
+            "value" : "Nichts für mich"
           }
         },
         "el" : {
@@ -4420,7 +4420,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nee"
+            "value" : "Niets voor mij"
           }
         },
         "ru" : {
