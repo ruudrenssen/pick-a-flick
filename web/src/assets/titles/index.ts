@@ -2,6 +2,24 @@
 import type { TitleArt, TitleImage } from '../../components/Title';
 import createAvif from './create.avif';
 import createWebp from './create.webp';
+import createDeAvif from './create-de.avif';
+import createDeWebp from './create-de.webp';
+import createElAvif from './create-el.avif';
+import createElWebp from './create-el.webp';
+import createEsAvif from './create-es.avif';
+import createEsWebp from './create-es.webp';
+import createFrAvif from './create-fr.avif';
+import createFrWebp from './create-fr.webp';
+import createItAvif from './create-it.avif';
+import createItWebp from './create-it.webp';
+import createKoAvif from './create-ko.avif';
+import createKoWebp from './create-ko.webp';
+import createNlAvif from './create-nl.avif';
+import createNlWebp from './create-nl.webp';
+import createRuAvif from './create-ru.avif';
+import createRuWebp from './create-ru.webp';
+import createJaAvif from './create-ja.avif';
+import createJaWebp from './create-ja.webp';
 import e401Avif from './e401.avif';
 import e401Webp from './e401.webp';
 import e404Avif from './e404.avif';
@@ -44,6 +62,8 @@ import joinNlAvif from './join-nl.avif';
 import joinNlWebp from './join-nl.webp';
 import joinRuAvif from './join-ru.avif';
 import joinRuWebp from './join-ru.webp';
+import joinJaAvif from './join-ja.avif';
+import joinJaWebp from './join-ja.webp';
 import nomatchAvif from './nomatch.avif';
 import nomatchWebp from './nomatch.webp';
 
@@ -63,7 +83,17 @@ export const TITLES = {
     ru: localized(homeRuAvif, homeRuWebp),
     ja: localized(homeJaAvif, homeJaWebp),
     } },
-  create: { avif: createAvif, webp: createWebp, width: 864, height: 285 },
+  create: { avif: createAvif, webp: createWebp, width: 911, height: 208, localized: {
+    de: localized(createDeAvif, createDeWebp),
+    el: localized(createElAvif, createElWebp),
+    es: localized(createEsAvif, createEsWebp),
+    fr: localized(createFrAvif, createFrWebp),
+    it: localized(createItAvif, createItWebp),
+    ko: localized(createKoAvif, createKoWebp),
+    nl: localized(createNlAvif, createNlWebp),
+    ru: localized(createRuAvif, createRuWebp),
+    ja: localized(createJaAvif, createJaWebp),
+    } },
   join: {
     avif: joinAvif,
     webp: joinWebp,
@@ -77,6 +107,7 @@ export const TITLES = {
     fr: localized(joinFrAvif, joinFrWebp),
     it: localized(joinItAvif, joinItWebp),
     ko: localized(joinKoAvif, joinKoWebp),
+    ja: localized(joinJaAvif, joinJaWebp),
     nl: localized(joinNlAvif, joinNlWebp),
     ru: localized(joinRuAvif, joinRuWebp),
     },
