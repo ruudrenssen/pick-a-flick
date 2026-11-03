@@ -150,6 +150,7 @@ describe('Lobby', () => {
         you={() => (isHost ? member : guest)}
         busy={() => false}
         copied={() => false}
+        manualLink={() => undefined}
         onShare={onShare}
         onStart={onStart}
       />

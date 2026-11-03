@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Pick a Flick API",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "description": "Create a Session, share its code, and vote until everyone approves the same movie. Create or join a Session, copy the `token` from the response, and paste it into **Authorize**."
   },
   "components": {

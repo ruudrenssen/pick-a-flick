@@ -465,6 +465,40 @@ describe('lobby', () => {
     expect((await screen.findByRole('status')).textContent).toBe('Link copied');
   });
 
+  it('shows the invite link to copy where there is no share sheet or clipboard', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView({ status: 'lobby' }),
+    });
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    open('/ABCD');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'invite via shared link' }));
+    const link = (await screen.findByRole('textbox', { name: 'invite via shared link' })) as HTMLInputElement;
+    expect(link.value).toBe('http://localhost:3000/ABCD');
+  });
+
+  it('shows the invite link to copy when the clipboard refuses', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView({ status: 'lobby' }),
+    });
+    const writeText = vi.fn(async () => {
+      throw new Error('denied');
+    });
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    open('/ABCD');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'invite via shared link' }));
+    const link = (await screen.findByRole('textbox', { name: 'invite via shared link' })) as HTMLInputElement;
+    expect(link.value).toBe('http://localhost:3000/ABCD');
+    expect(screen.queryByText('Link copied')).toBeNull();
+  });
+
   it("opens the device's share sheet where it can", async () => {
     localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
     fakeApi({

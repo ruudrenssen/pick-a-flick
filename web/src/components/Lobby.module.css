@@ -10,3 +10,8 @@
     font-size: var(--size-s1);
 
 }
+
+.manual-link {
+    width: 100%;
+    text-align: center;
+}

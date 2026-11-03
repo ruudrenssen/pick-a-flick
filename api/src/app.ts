@@ -7,6 +7,7 @@ import { catalogRoutes } from './routes/catalog.js';
 import { imageRoutes } from './routes/images.js';
 import { sessionRoutes } from './routes/sessions.js';
 import { SessionService, type Deps } from './service.js';
+import { VERSION } from './version.js';
 
 export async function buildApp(deps: Deps, options: { logger?: boolean } = {}) {
   const app = Fastify({ logger: options.logger ?? false }).withTypeProvider<TypeBoxTypeProvider>();
@@ -15,7 +16,7 @@ export async function buildApp(deps: Deps, options: { logger?: boolean } = {}) {
     openapi: {
       info: {
         title: 'Pick a Flick API',
-        version: '0.1.0',
+        version: VERSION,
         description:
           'Create a Session, share its code, and vote until everyone approves the same movie. ' +
           'Create or join a Session, copy the `token` from the response, and paste it into **Authorize**.',
@@ -41,7 +42,7 @@ export async function buildApp(deps: Deps, options: { logger?: boolean } = {}) {
       .send({ error: 'internal', message: 'Something went wrong' });
   });
 
-  app.get('/health', { schema: { hide: true } }, async () => ({ ok: true }));
+  app.get('/health', { schema: { hide: true } }, async () => ({ ok: true, version: VERSION }));
   await app.register(catalogRoutes(deps.movies));
   await app.register(imageRoutes(deps.fetchImage));
   await app.register(sessionRoutes(new SessionService(deps)));

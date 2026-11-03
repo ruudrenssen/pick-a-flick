@@ -15,6 +15,8 @@ export function Lobby(props: {
     you: () => Pick<SessionView['you'], 'id'>;
     busy: Accessor<boolean>;
     copied: Accessor<boolean>;
+    /** The invite link to copy by hand, when the browser can't share or copy it. */
+    manualLink: Accessor<string | undefined>;
     onShare: () => void;
     onStart: () => void;
 }) {
@@ -33,6 +35,19 @@ export function Lobby(props: {
                         <span role="status">{t('session.copied')}</span>
                     </Show>
                 </p>
+                <Show when={props.manualLink()}>
+                    {(link) => (
+                        <input
+                            class={styles['manual-link']}
+                            type="text"
+                            readOnly
+                            value={link()}
+                            aria-label={t('session.share')}
+                            onFocus={(e) => e.currentTarget.select()}
+                            ref={(el) => queueMicrotask(() => el.focus())}
+                        />
+                    )}
+                </Show>
             </SessionCode>
 
 

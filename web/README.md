@@ -20,7 +20,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. Vite forwards `/api/*` to the API on port 3000 (set `API_URL` to change that). In production, Caddy does the same.
+Open http://localhost:5173. Vite forwards `/api/*` to the API on port 3000 (set `API_URL` to change that). In production, nginx does the same: `Dockerfile` builds the app into an nginx image, and `nginx.conf` serves it and forwards `/api/*` to the API (see [docs/deploying.md](../docs/deploying.md)).
 
 ## The API client
 

@@ -49,7 +49,7 @@ export default defineConfig({
   server: {
     // UI labels live in /locales at the repo root, shared with the iOS app.
     fs: { allow: ['.', '../locales'] },
-    // In production Caddy sends /api/* to the API; locally Vite does the same.
+    // In production nginx (web/nginx.conf) sends /api/* to the API; locally Vite does the same.
     proxy: {
       '/api': {
         target: process.env.API_URL ?? 'http://localhost:3000',
