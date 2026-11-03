@@ -11,7 +11,7 @@ type Route = (url: URL) => unknown;
 const netflix = { provider_id: 8, provider_name: 'Netflix', logo_path: null, display_priority: 1 };
 
 /** Where a movie streams: by default every movie is on Netflix in the Netherlands. */
-type Offers = (id: number) => Record<string, Record<string, Array<typeof netflix>>>;
+type Offers = (id: number) => Partial<Record<string, Partial<Record<string, Array<typeof netflix>>>>>;
 const onNetflixNL: Offers = () => ({ NL: { flatrate: [netflix] } });
 
 /**
