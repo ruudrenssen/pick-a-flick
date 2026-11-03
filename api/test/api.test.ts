@@ -251,22 +251,22 @@ describe('API', () => {
       expect(host.res.statusCode).toBe(201);
       expect(tmdb.serviceCalls).toEqual([]);
       await app.inject({ method: 'POST', url: `/sessions/${host.body.session.code}/start`, headers: bearer(host.body.token) });
-      expect(tmdb.serviceCalls).toEqual([1, 2, 3, 4]);
+      expect(tmdb.serviceCalls).toEqual([1, 2, 3, 4, 5, 6]);
     });
 
     it('checks the next movie with every vote', async () => {
       const { vote } = await started();
       tmdb.serviceCalls = [];
       expect(await vote(1)).toMatchObject({ movie: { id: 2 } });
-      expect(tmdb.serviceCalls).toEqual([5]);
+      expect(tmdb.serviceCalls).toEqual([7]);
     });
 
     it('never hands out a movie that streams on none of the services, and checks the next one instead', async () => {
       tmdb.unavailable = new Set([2, 3, 5]);
       const { start, vote } = await started();
       expect(start.json()).toMatchObject({ status: 'voting', moviesLeft: 247 });
-      // 2 and 3 fail, so the next round looks twice as far ahead.
-      expect(tmdb.serviceCalls).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+      // 2, 3 and 5 fail, so the next round looks twice as far ahead.
+      expect(tmdb.serviceCalls).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
       expect(await vote(1)).toMatchObject({ movie: { id: 4, services: [{ id: 8 }] } });
       expect(await vote(4)).toMatchObject({ movie: { id: 6 } });
     });

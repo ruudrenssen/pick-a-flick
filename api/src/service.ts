@@ -10,7 +10,7 @@ import { KidsRatings } from './tmdb/kids.js';
 import type { MovieLocalizer, ShownMovie } from './tmdb/localizer.js';
 
 /** Movies checked ahead beyond one per Member, so a vote rarely waits on TMDB. */
-const CHECK_BUFFER = 3;
+const CHECK_BUFFER = 5;
 
 export interface Deps {
   store: SessionStore;
