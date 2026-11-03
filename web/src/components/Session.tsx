@@ -52,6 +52,8 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
   const [error, setError] = createSignal<unknown>();
   const [busy, setBusy] = createSignal(false);
   const [copied, setCopied] = createSignal(false);
+  // Shown when the browser can neither share nor copy (plain HTTP, or a refused clipboard).
+  const [manualLink, setManualLink] = createSignal<string>();
   const path = { params: { path: { code: props.code } } };
   const fetchSession = () => unwrap(api.GET('/sessions/{code}', path));
   const fetchTurn = () => unwrap(api.GET('/sessions/{code}/current', path));
@@ -153,8 +155,12 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
     if (navigator.share) {
       await navigator.share({ title: document.title, text: t('session.shareText', { url }), url }).catch(() => { });
     } else {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
+      try {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+      } catch {
+        setManualLink(url);
+      }
     }
   }
 
@@ -223,6 +229,7 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
                   members={() => s().members}
                   you={() => s().you}
                   copied={copied}
+                  manualLink={manualLink}
                   onShare={share}
                   onStart={() =>
                     run(async () => {
