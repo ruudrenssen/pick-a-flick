@@ -1,5 +1,6 @@
 // Runs the real app against a real Redis (REDIS_URL, default localhost:6379,
 // database 15) with TMDB faked out.
+import { readFileSync } from 'node:fs';
 import { Redis } from 'ioredis';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
@@ -551,8 +552,9 @@ describe('API edge cases', () => {
     return session;
   }
 
-  it('answers the health check', async () => {
-    expect((await app.inject('/health')).json()).toEqual({ ok: true });
+  it('answers the health check with the version', async () => {
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    expect((await app.inject('/health')).json()).toEqual({ ok: true, version: pkg.version });
   });
 
   it('says not found for an unknown Session', async () => {
