@@ -1,0 +1,7 @@
+.exhausted-wrapper {
+    display: grid;
+    grid-template-rows: 1fr;
+    grid-auto-rows: min-content;
+    gap: var(--size-s4);
+    height: 100%;
+}

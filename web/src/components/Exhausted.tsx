@@ -4,6 +4,7 @@ import { TITLES } from '../assets/titles';
 import { t } from '../i18n';
 import { Title } from './Title';
 import { MovieCard } from './MovieCard';
+import styles from './Exhausted.module.css'
 
 /** The pool ran out: the Host can load more movies, and the closest call is offered. */
 export function Exhausted(props: {
@@ -15,22 +16,7 @@ export function Exhausted(props: {
     onClosest: () => void;
 }) {
     return (
-        <>
-            <Title text={t('exhausted.title')} art={TITLES.nomatch} />
-            <p>{t('exhausted.intro')}</p>
-            <Show
-                when={props.isHost()}
-                fallback={<Show when={props.canLoadMore()}><p>{t('exhausted.waitingForHost')}</p></Show>}
-            >
-                <Show when={props.canLoadMore()} fallback={<p>{t('exhausted.noMore')}</p>}>
-                    <button type="button" class="primary" disabled={props.busy()} onClick={props.onLoadMore}>
-                        {t('exhausted.loadMore')}
-                    </button>
-                </Show>
-            </Show>{' '}
-            <button type="button" disabled={props.busy()} onClick={props.onClosest}>
-                {t('exhausted.closest')}
-            </button>
+        <div class={styles['exhausted-wrapper']}>
             <Show when={props.closest()}>
                 {(c) => (
                     <section>
@@ -46,6 +32,21 @@ export function Exhausted(props: {
                     </section>
                 )}
             </Show>
-        </>
+            <Title text={t('exhausted.title')} art={TITLES.nomatch} />
+            <p>{t('exhausted.intro')}</p>
+            <Show
+                when={props.isHost()}
+                fallback={<Show when={props.canLoadMore()}><p>{t('exhausted.waitingForHost')}</p></Show>}
+            >
+                <Show when={props.canLoadMore()} fallback={<p>{t('exhausted.noMore')}</p>}>
+                    <button type="button" class="primary" disabled={props.busy()} onClick={props.onLoadMore}>
+                        {t('exhausted.loadMore')}
+                    </button>
+                </Show>
+            </Show>{' '}
+            <button type="button" disabled={props.busy()} onClick={props.onClosest}>
+                {t('exhausted.closest')}
+            </button>
+        </div>
     );
 }
