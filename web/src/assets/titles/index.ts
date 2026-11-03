@@ -8,6 +8,24 @@ import e404Avif from './e404.avif';
 import e404Webp from './e404.webp';
 import homeAvif from './home.avif';
 import homeWebp from './home.webp';
+import homeDeAvif from './home-de.avif';
+import homeDeWebp from './home-de.webp';
+import homeElAvif from './home-el.avif';
+import homeElWebp from './home-el.webp';
+import homeEsAvif from './home-es.avif';
+import homeEsWebp from './home-es.webp';
+import homeFrAvif from './home-fr.avif';
+import homeFrWebp from './home-fr.webp';
+import homeItAvif from './home-it.avif';
+import homeItWebp from './home-it.webp';
+import homeKoAvif from './home-ko.avif';
+import homeKoWebp from './home-ko.webp';
+import homeNlAvif from './home-nl.avif';
+import homeNlWebp from './home-nl.webp';
+import homeRuAvif from './home-ru.avif';
+import homeRuWebp from './home-ru.webp';
+import homeJaAvif from './home-ja.avif';
+import homeJaWebp from './home-ja.webp';
 import joinAvif from './join.avif';
 import joinWebp from './join.webp';
 import joinDeAvif from './join-de.avif';
@@ -34,7 +52,17 @@ const localized = (avif: string, webp: string): TitleImage => ({ avif, webp, wid
 
 export const TITLES = {
   // The app's name reads the same in every language.
-  home: { avif: homeAvif, webp: homeWebp, width: 864, height: 586, anyLanguage: true },
+  home: { avif: homeAvif, webp: homeWebp, width: 722, height: 477, localized: {
+    de: localized(homeDeAvif, homeDeWebp),
+    el: localized(homeElAvif, homeElWebp),
+    es: localized(homeEsAvif, homeEsWebp),
+    fr: localized(homeFrAvif, homeFrWebp),
+    it: localized(homeItAvif, homeItWebp),
+    ko: localized(homeKoAvif, homeKoWebp),
+    nl: localized(homeNlAvif, homeNlWebp),
+    ru: localized(homeRuAvif, homeRuWebp),
+    ja: localized(homeJaAvif, homeJaWebp),
+    } },
   create: { avif: createAvif, webp: createWebp, width: 864, height: 285 },
   join: {
     avif: joinAvif,
