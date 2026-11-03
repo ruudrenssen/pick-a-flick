@@ -89,6 +89,7 @@ export const catalogRoutes =
         schema: {
           tags,
           summary: 'Streaming services in a region',
+          description: 'Only services that stream movies by subscription (flat rate) there; rent and buy stores are left out.',
           operationId: 'listProviders',
           querystring: Type.Object({ region: Type.String({ pattern: '^[A-Z]{2}$', examples: ['NL'] }) }),
           response: {

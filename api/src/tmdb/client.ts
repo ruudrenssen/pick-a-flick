@@ -6,6 +6,10 @@ import { KIDS_MAX_CERTIFICATION } from './kids.js';
 export const BATCH_SIZE = 250;
 const TMDB_PAGE_SIZE = 20;
 const TMDB_MAX_PAGE = 500;
+/** How many of a service's top movies are checked before it counts as rent or buy only. */
+const FLATRATE_SAMPLE = 3;
+/** Services checked in parallel, to stay well under TMDB's rate limit. */
+const PROVIDER_CHECKS_AT_ONCE = 10;
 // w780 covers a full phone-width poster on 2x screens.
 const IMAGE_BASE = 'https://image.tmdb.org/t/p/w780';
 // Logos show at most about 18rem wide, so w500 is sharp on 3x screens.
@@ -174,6 +178,20 @@ export class TmdbClient implements MovieSource {
     return { movies, nextOffset: consumed, exhausted: consumed >= available };
   }
 
+  /**
+   * Whether a service streams any movie by subscription in a region. Discover
+   * alone cannot tell (it lets rent-only stores through), so its most popular
+   * hits are checked against their own watch providers.
+   */
+  private async hasFlatrate(providerId: number, region: string): Promise<boolean> {
+    const settings = { region, providers: [providerId], kidsMode: false, shuffle: false };
+    const data = await this.get<DiscoverResponse>('/discover/movie', discoverParams(settings, 1));
+    for (const result of data.results.slice(0, FLATRATE_SAMPLE)) {
+      if ((await this.servicesFor(result.id, settings)).length > 0) return true;
+    }
+    return false;
+  }
+
   /** The Session's services this movie streams on by subscription in the Session's region. */
   private async servicesFor(movieId: number, settings: Pick<Settings, 'region' | 'providers'>): Promise<Provider[]> {
     const data = await this.get<TmdbWatchProviders>(`/movie/${movieId}/watch/providers`, {});
@@ -199,13 +217,16 @@ export class TmdbClient implements MovieSource {
       const data = await this.get<{
         results: Array<{ provider_id: number; provider_name: string; logo_path: string | null; display_priorities?: Record<string, number> }>;
       }>('/watch/providers/movie', { watch_region: region });
-      cached = data.results
+      const all = data.results
         .sort((a, b) => (a.display_priorities?.[region] ?? 999) - (b.display_priorities?.[region] ?? 999))
         .map((p) => ({
           id: p.provider_id,
           name: p.provider_name,
           logoUrl: p.logo_path ? `${IMAGE_BASE}${p.logo_path}` : null,
         }));
+      // TMDB lists rent and buy stores too; a Session only picks subscription services.
+      const subscription = await mapLimited(all, PROVIDER_CHECKS_AT_ONCE, (p) => this.hasFlatrate(p.id, region));
+      cached = all.filter((_, i) => subscription[i]);
       this.providerCache.set(region, cached);
     }
     return cached;
@@ -383,6 +404,20 @@ export function toStreaming(data: TmdbWatchProviders | undefined): Record<string
     if (services.length > 0) streaming[country] = services;
   }
   return streaming;
+}
+
+/** `fn` over every item, at most `limit` at a time, results in item order. */
+async function mapLimited<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
 }
 
 function discoverParams(settings: Settings, page: number): Record<string, string> {

@@ -68,7 +68,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Streaming services in a region */
+        /**
+         * Streaming services in a region
+         * @description Only services that stream movies by subscription (flat rate) there; rent and buy stores are left out.
+         */
         get: operations["listProviders"];
         put?: never;
         post?: never;
