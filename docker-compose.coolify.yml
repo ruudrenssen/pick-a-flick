@@ -1,0 +1,37 @@
+# One Coolify "Docker Compose" resource per environment (see docs/deploying.md).
+# Coolify builds the images on the server and puts the domain on `web` only.
+# Local development uses docker-compose.yml instead.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/nginx-health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      REDIS_URL: redis://redis:6379
+      TMDB_TOKEN: ${TMDB_TOKEN:?Set TMDB_TOKEN in Coolify}
+    depends_on:
+      - redis
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Sessions live at most 12 hours, so Redis keeps nothing on disk.
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]

@@ -1,0 +1,11 @@
+# The web image builds from the repo root; keep the context small.
+**/node_modules
+**/dist
+**/coverage
+**/.env
+.git
+.superpowers
+artwork
+e2e
+ios
+screenshots
