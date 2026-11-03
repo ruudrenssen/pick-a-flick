@@ -8,15 +8,27 @@ const settings = { region: 'NL', providers: [8, 337], kidsMode: false, shuffle: 
 
 type Route = (url: URL) => unknown;
 
-/** Answers each request by path; records every URL and its headers. */
-function stubTmdb(routes: Record<string, Route>) {
+const netflix = { provider_id: 8, provider_name: 'Netflix', logo_path: null, display_priority: 1 };
+
+/** Where a movie streams: by default every movie is on Netflix in the Netherlands. */
+type Offers = (id: number) => Record<string, Record<string, Array<typeof netflix>>>;
+const onNetflixNL: Offers = () => ({ NL: { flatrate: [netflix] } });
+
+/**
+ * Answers each request by path; records every URL and its headers. A movie's
+ * watch providers come from `offers` and are left out of `requests`.
+ */
+function stubTmdb(routes: Record<string, Route>, offers: Offers = onNetflixNL) {
   const requests: Array<{ url: URL; headers: Headers }> = [];
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: URL, init?: RequestInit) => {
       const url = new URL(input);
+      const path = url.pathname.replace(/^\/3/, '');
+      const watch = path.match(/^\/movie\/(\d+)\/watch\/providers$/);
+      if (watch) return Response.json({ id: Number(watch[1]), results: offers(Number(watch[1])) });
       requests.push({ url, headers: new Headers(init?.headers) });
-      const route = routes[url.pathname.replace(/^\/3/, '')];
+      const route = routes[path];
       if (!route) return new Response('not found', { status: 404 });
       const result = route(url);
       return result instanceof Response ? result : Response.json(result);
@@ -107,11 +119,12 @@ describe('discover', () => {
     expect(batch).toMatchObject({ nextOffset: 10_000, exhausted: true });
   });
 
-  it('turns TMDB movies into Movies, with full poster URLs', async () => {
+  it('turns TMDB movies into Movies, with full poster URLs and their services', async () => {
+    const services = [{ id: 8, name: 'Netflix', logoUrl: null }];
     stubTmdb({ '/discover/movie': discover(2) });
     const { movies } = await client().discover(settings, 0);
     expect(movies).toEqual([
-      { id: 1, title: 'Movie 1', overview: '', releaseDate: null, posterUrl: null, voteAverage: 7 },
+      { id: 1, title: 'Movie 1', overview: '', releaseDate: null, posterUrl: null, voteAverage: 7, services },
       {
         id: 2,
         title: 'Movie 2',
@@ -119,8 +132,44 @@ describe('discover', () => {
         releaseDate: '2024-01-01',
         posterUrl: 'https://image.tmdb.org/t/p/w780/p2.jpg',
         voteAverage: 7,
+        services,
       },
     ]);
+  });
+
+  describe('checks every movie against its own watch providers', () => {
+    const disney = { provider_id: 337, provider_name: 'Disney Plus', logo_path: null, display_priority: 2 };
+    const other = { provider_id: 99, provider_name: 'Other', logo_path: null, display_priority: 0 };
+    // Discover lets all of these through; only the ones on a chosen service in the region stay.
+    const offers: Offers = (id) =>
+      ({
+        1: { NL: { flatrate: [netflix] } },
+        2: { NL: { rent: [netflix] } }, // only to rent: not on the subscription
+        3: { US: { flatrate: [netflix] } }, // streams, but in another region
+        4: { NL: { flatrate: [other] } }, // on a service nobody picked
+        5: {}, // nowhere at all
+        6: { NL: { flatrate: [other, disney, netflix] } },
+      })[id] ?? { NL: { flatrate: [netflix] } };
+
+    it('keeps only movies on a chosen service in the region, with those services', async () => {
+      stubTmdb({ '/discover/movie': discover(6) }, offers);
+      const batch = await client().discover(settings, 0);
+      expect(batch.movies.map((m) => [m.id, m.services?.map((s) => s.id)])).toEqual([
+        [1, [8]],
+        [6, [8, 337]],
+      ]);
+      expect(batch).toMatchObject({ nextOffset: 6, exhausted: true });
+    });
+
+    it('reads on until the batch is full of movies that pass, and resumes after the last one', async () => {
+      stubTmdb({ '/discover/movie': discover(100) }, offers);
+      const tmdb = client();
+      const first = await tmdb.discover(settings, 0, 5);
+      expect(first.movies.map((m) => m.id)).toEqual([1, 6, 7, 8, 9]);
+      expect(first).toMatchObject({ nextOffset: 9, exhausted: false });
+      const next = await tmdb.discover(settings, first.nextOffset, 2);
+      expect(next.movies.map((m) => m.id)).toEqual([10, 11]);
+    });
   });
 });
 

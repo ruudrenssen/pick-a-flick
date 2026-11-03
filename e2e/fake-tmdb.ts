@@ -53,20 +53,24 @@ function details(id: number, language: string) {
         { iso_3166_1: 'NL', release_dates: [{ certification: '12', type: 3 }] },
       ],
     },
-    // Every movie streams on both services everywhere, so a Match shows only the ones the Host picked.
-    'watch/providers': {
-      results: Object.fromEntries(
-        ['BE', 'NL', 'US'].map((region) => [
-          region,
-          {
-            flatrate: [
-              { provider_id: 8, provider_name: 'Netflix', logo_path: null, display_priority: 1 },
-              { provider_id: 337, provider_name: 'Disney Plus', logo_path: null, display_priority: 2 },
-            ],
-          },
-        ]),
-      ),
-    },
+    'watch/providers': watchProviders(),
+  };
+}
+
+/** Every movie streams on both services everywhere, so a Match shows only the ones the Host picked. */
+function watchProviders() {
+  return {
+    results: Object.fromEntries(
+      ['BE', 'NL', 'US'].map((region) => [
+        region,
+        {
+          flatrate: [
+            { provider_id: 8, provider_name: 'Netflix', logo_path: null, display_priority: 1 },
+            { provider_id: 337, provider_name: 'Disney Plus', logo_path: null, display_priority: 2 },
+          ],
+        },
+      ]),
+    ),
   };
 }
 
@@ -109,6 +113,7 @@ createServer((req, res) => {
   if (!req.headers.authorization?.startsWith('Bearer ')) return send(res, 401, { status_message: 'No token' });
 
   const path = url.pathname.replace(/^\/3/, '');
+  if (/^\/movie\/\d+\/watch\/providers$/.test(path)) return send(res, 200, watchProviders());
   const movie = path.match(/^\/movie\/(\d+)$/);
   if (movie) return send(res, 200, details(Number(movie[1]), url.searchParams.get('language') ?? 'en-US'));
   const route = routes[path];

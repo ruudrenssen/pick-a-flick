@@ -373,6 +373,15 @@ describe('API', () => {
       expect((await (await votingSession('xx')).current()).movie.services).toEqual([]);
     });
 
+    it('shows the services the movie was checked for when it joined the Movie Pool', async () => {
+      const netflix = { id: 8, name: 'Netflix', logoUrl: null };
+      // The details (cached for days) say otherwise; the Pool's own check wins.
+      tmdb.streaming.set(1, {});
+      const show = (services: typeof netflix[]) =>
+        new MovieLocalizer(tmdb, redis).localize({ ...movie(1), services }, 'en-US', settings);
+      expect((await show([netflix])).services).toEqual([netflix]);
+    });
+
     it('fetches details again when the cached copy predates streaming', async () => {
       const credits = { directors: [], writers: [], music: [], cast: [] };
       const facts = { genres: [], originCountries: [], originalLanguage: null };
