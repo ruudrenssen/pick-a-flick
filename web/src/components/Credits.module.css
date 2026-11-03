@@ -13,12 +13,12 @@
 
 .cast {
     gap: var(--size-s3);
-    margin-inline: calc(-1 * var(--size-s3));
-    padding: 0;
+    margin-inline: calc(var(--size-s2) * -2);
+    padding-inline: calc(var(--size-s2) * 2);
 }
 
 .cast h3 {
-    padding-inline: calc(var(--size-s2) * 2);
+    padding-inline: calc(var(--size-s1));
 }
 
 /* One row of portraits that scrolls sideways. It takes the card's width
