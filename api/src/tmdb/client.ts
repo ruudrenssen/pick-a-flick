@@ -103,6 +103,13 @@ export interface Certification {
 export interface MovieSource {
   /** Callers check Kids Mode support first (see KidsRatings). */
   discover(settings: Settings, offset: number, count?: number): Promise<MovieBatch>;
+  /**
+   * The Session's services this movie streams on by subscription in the
+   * Session's region, from the movie's own watch providers. Discover's
+   * provider filter lets through movies that only rent there or have left the
+   * service, so each movie is checked with this before anyone sees it.
+   */
+  services(movieId: number, settings: Pick<Settings, 'region' | 'providers'>): Promise<Provider[]>;
   regions(): Promise<Region[]>;
   providers(region: string): Promise<Provider[]>;
   /** TMDB's languages plus its regional variants (primary translations). */
@@ -157,25 +164,16 @@ export class TmdbClient implements MovieSource {
         available = consumed;
         break;
       }
-      // Discover's provider filter is not to be trusted on its own: its index
-      // lags behind and it does not tie `flatrate` to the chosen services, so
-      // it lets through movies that only rent there or have left the service.
-      // Every movie is checked against its own watch providers, the same data
-      // the Match shows.
-      const candidates = data.results.slice(skip);
-      const services = await Promise.all(candidates.map((r) => this.servicesFor(r.id, settings)));
-      for (let i = 0; i < candidates.length && movies.length < count; i++) {
-        consumed++;
-        if (services[i].length > 0) movies.push({ ...toMovie(candidates[i]), services: services[i] });
-      }
+      const wanted = data.results.slice(skip, skip + (count - movies.length));
+      movies.push(...wanted.map(toMovie));
+      consumed += wanted.length;
       page++;
       skip = 0;
     }
     return { movies, nextOffset: consumed, exhausted: consumed >= available };
   }
 
-  /** The Session's services this movie streams on by subscription in the Session's region. */
-  private async servicesFor(movieId: number, settings: Pick<Settings, 'region' | 'providers'>): Promise<Provider[]> {
+  async services(movieId: number, settings: Pick<Settings, 'region' | 'providers'>): Promise<Provider[]> {
     const data = await this.get<TmdbWatchProviders>(`/movie/${movieId}/watch/providers`, {});
     return (toStreaming(data)[settings.region] ?? []).filter((s) => settings.providers.includes(s.id));
   }

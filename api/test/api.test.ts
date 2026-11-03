@@ -231,6 +231,63 @@ describe('API', () => {
     expect(closest).toMatchObject({ movie: { id: 1 }, approvals: 1, members: 2 });
   });
 
+  describe('streaming check', () => {
+    async function started() {
+      const host = await createSession();
+      const code: string = host.body.session.code;
+      const auth = bearer(host.body.token);
+      const start = await app.inject({ method: 'POST', url: `/sessions/${code}/start`, headers: auth });
+      const vote = async (movieId: number) => {
+        await app.inject({ url: `/sessions/${code}/current`, headers: auth });
+        return (
+          await app.inject({ method: 'POST', url: `/sessions/${code}/votes`, headers: auth, payload: { movieId, vote: 'decline' } })
+        ).json();
+      };
+      return { code, auth, start, vote };
+    }
+
+    it('creates a Session without checking any movie, then checks one per Member plus a buffer at the start', async () => {
+      const host = await createSession();
+      expect(host.res.statusCode).toBe(201);
+      expect(tmdb.serviceCalls).toEqual([]);
+      await app.inject({ method: 'POST', url: `/sessions/${host.body.session.code}/start`, headers: bearer(host.body.token) });
+      expect(tmdb.serviceCalls).toEqual([1, 2, 3, 4]);
+    });
+
+    it('checks the next movie with every vote', async () => {
+      const { vote } = await started();
+      tmdb.serviceCalls = [];
+      expect(await vote(1)).toMatchObject({ movie: { id: 2 } });
+      expect(tmdb.serviceCalls).toEqual([5]);
+    });
+
+    it('never hands out a movie that streams on none of the services, and checks the next one instead', async () => {
+      tmdb.unavailable = new Set([2, 3, 5]);
+      const { start, vote } = await started();
+      expect(start.json()).toMatchObject({ status: 'voting', moviesLeft: 247 });
+      // 2 and 3 fail, so the next round looks twice as far ahead.
+      expect(tmdb.serviceCalls).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+      expect(await vote(1)).toMatchObject({ movie: { id: 4, services: [{ id: 8 }] } });
+      expect(await vote(4)).toMatchObject({ movie: { id: 6 } });
+    });
+
+    it('runs out once no movie left streams on the services', async () => {
+      tmdb.unavailable = new Set(Array.from({ length: 250 }, (_, i) => i + 2));
+      const { start, vote } = await started();
+      expect(start.json()).toMatchObject({ status: 'voting', moviesLeft: 1 });
+      expect(await vote(1)).toMatchObject({ status: 'exhausted', movie: null });
+    });
+
+    it('still hands out a movie when TMDB cannot be reached for the check', async () => {
+      tmdb.services = async () => {
+        throw new Error('TMDB is down');
+      };
+      const { start, code, auth } = await started();
+      expect(start.statusCode).toBe(200);
+      expect((await app.inject({ url: `/sessions/${code}/current`, headers: auth })).json()).toMatchObject({ movie: { id: 1 } });
+    });
+  });
+
   describe('movie language', () => {
     async function votingSession(language: string) {
       const host = await createSession({ nickname: 'Rudy', language, settings });
@@ -361,7 +418,7 @@ describe('API', () => {
       expect((await (await votingSession('xx')).current()).movie.certification).toBeNull();
     });
 
-    it("shows the Session's streaming services the movie is on in its region, and none when TMDB fails", async () => {
+    it("shows the Session's streaming services the movie is on in its region, even when its details fail", async () => {
       const netflix = { id: 8, name: 'Netflix', logoUrl: 'https://img/netflix.png' };
       const disney = { id: 337, name: 'Disney Plus', logoUrl: null };
       tmdb.streaming.set(1, { NL: [disney, netflix], US: [netflix] });
@@ -370,7 +427,8 @@ describe('API', () => {
       tmdb.streaming.set(2, { US: [netflix] });
       const show = (id: number) => new MovieLocalizer(tmdb, redis).localize(movie(id), 'en-US', settings);
       expect((await show(2)).services).toEqual([]);
-      expect((await (await votingSession('xx')).current()).movie.services).toEqual([]);
+      // The services come from the check before the movie was handed out, not from the details.
+      expect((await (await votingSession('xx')).current()).movie.services).toEqual([netflix]);
     });
 
     it('shows the services the movie was checked for when it joined the Movie Pool', async () => {

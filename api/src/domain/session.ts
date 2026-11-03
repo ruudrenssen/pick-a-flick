@@ -32,8 +32,8 @@ export interface Movie {
   voteAverage: number;
   /**
    * The Session's streaming services this movie streams on by subscription in
-   * the Session's region, checked when it joined the Movie Pool. Never empty
-   * for a movie from TMDB; missing on movies stored before the check existed.
+   * the Session's region, checked shortly before it is handed out. Missing
+   * until then; never empty, since a movie on none of them leaves the pool.
    */
   services?: Provider[];
 }
@@ -246,6 +246,36 @@ export function castVote(
 
   state.forwarded.push(movieId);
   return [{ type: 'pool_changed' }];
+}
+
+/**
+ * The next fresh movies whose streaming services are not checked yet, among
+ * the first `count` fresh ones.
+ */
+export function uncheckedFresh(state: SessionState, count: number): number[] {
+  return state.fresh.slice(0, count).filter((id) => state.movies[id]?.services === undefined);
+}
+
+/**
+ * Stores the checked streaming services per movie id. A movie that streams on
+ * none of the Session's services leaves the Movie Pool before anyone sees it.
+ */
+export function applyServiceChecks(state: SessionState, checks: Map<number, Provider[]>): SessionEvent[] {
+  let removed = false;
+  for (const [id, services] of checks) {
+    const movie = state.movies[id];
+    if (!movie || movie.services !== undefined) continue;
+    if (services.length > 0) {
+      movie.services = services;
+      continue;
+    }
+    // Only fresh movies are checked, so nobody holds or has voted on it.
+    const index = state.fresh.indexOf(id);
+    if (index === -1) continue;
+    state.fresh.splice(index, 1);
+    removed = true;
+  }
+  return removed ? [{ type: 'pool_changed' }, ...checkExhausted(state)] : [];
 }
 
 /** Host-only: refill an exhausted Movie Pool with the next batch. */

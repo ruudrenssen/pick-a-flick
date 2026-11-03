@@ -18,6 +18,18 @@ export class FakeMovieSource implements MovieSource {
     return { movies, nextOffset: end, exhausted: end >= this.total };
   }
 
+  /** Movie ids that stream on none of the Session's services. */
+  unavailable = new Set<number>();
+  serviceCalls: number[] = [];
+
+  async services(movieId: number, settings: Pick<Settings, 'region' | 'providers'>) {
+    this.serviceCalls.push(movieId);
+    if (this.unavailable.has(movieId)) return [];
+    const own = this.streaming.get(movieId)?.[settings.region];
+    if (own) return own.filter((s) => settings.providers.includes(s.id));
+    return settings.providers.slice(0, 1).map((id) => ({ id, name: `Service ${id}`, logoUrl: null }));
+  }
+
   async regions() {
     return [{ code: 'NL', name: 'Netherlands' }];
   }
