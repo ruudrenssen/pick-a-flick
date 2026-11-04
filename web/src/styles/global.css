@@ -43,6 +43,7 @@ body {
 
 #root {
   display: grid;
+  justify-content: center;
   grid-template-rows: min-content 1fr;
   margin-inline: auto;
   overflow: hidden;

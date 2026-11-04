@@ -4,7 +4,6 @@
     gap: 1ex;
 
     .join-form-label-container {
-        padding-inline: 12.5%;
         display: flex;
         flex-flow: column;
         align-items: center;
