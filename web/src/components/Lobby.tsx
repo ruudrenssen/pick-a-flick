@@ -22,9 +22,11 @@ export function Lobby(props: {
 }) {
     return (
         <>
-          <MemberList members={() => props.members()} you={() => props.you()} />
+            <div>
+                <MemberList members={() => props.members()} you={() => props.you()} />
+                <Title text={t('join.title')} art={TITLES.join} />
+            </div>
 
-            <Title text={t('join.title')} art={TITLES.join} />
 
             <SessionCode code={props.code}>
                 <p>
