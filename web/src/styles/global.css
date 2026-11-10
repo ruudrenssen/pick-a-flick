@@ -38,7 +38,7 @@ body {
   padding: 0 max(var(--pad-screen), env(safe-area-inset-top)) var(--pad-screen) max(var(--pad-screen), env(safe-area-inset-bottom));
   background: var(--page);
   color: var(--ink);
-  font: 400 var(--size-base)/1.4 var(--font-ui);
+  font: 400 var(--size-base)/1.28402542 var(--font-ui);
 }
 
 #root {

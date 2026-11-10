@@ -15,6 +15,7 @@
     gap: var(--size-s3);
     margin-inline: calc(var(--size-s2) * -2);
     padding-inline: calc(var(--size-s2) * 2);
+    margin-block-end: 1em;
 }
 
 .cast h3 {
@@ -42,6 +43,11 @@
     gap: var(--size-s5);
     font-size: var(--size-s2);
     line-height: 1.25;
+
+    span {
+        text-overflow: ellipsis;
+        overflow: hidden;
+    }
 }
 
 .portrait {

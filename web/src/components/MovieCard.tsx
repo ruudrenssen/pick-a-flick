@@ -18,7 +18,7 @@ export function MovieCard(props: { movie: Movie; poster?: boolean; facts?: boole
       <Show when={props.facts !== false}>
         <Facts movie={props.movie} />
       </Show>
-      
+
       <Show when={props.poster !== false && props.movie.posterUrl}>
         {(url) => <img src={url()} alt={t('movie.poster', { title: props.movie.title })} width="250" />}
       </Show>
@@ -42,7 +42,7 @@ export function MovieCard(props: { movie: Movie; poster?: boolean; facts?: boole
         <p class={styles['movie-card-genres']}>{props.movie.genres.join(', ')}</p>
       </Show>
 
-      <p>{props.movie.overview}</p>
+      <p class={styles['movie-card-overview']}>{props.movie.overview}</p>
 
       <Credits credits={props.movie.credits} />
     </article>

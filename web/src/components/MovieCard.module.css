@@ -9,7 +9,8 @@
 }
 
 .movie-card-genres {
-    color: var(--ink-label)
+    color: var(--ink-label);
+    font-weight: 600;
 }
 
 .movie-card-title {
@@ -21,7 +22,12 @@
     padding: 0 var(--size-l5) var(--size-l3);
 }
 
-
+.movie-card-overview {
+    font-size: var(--base-size);
+    line-height: 1.24;
+    font-weight: 300;
+    margin-block-end: 1ex;
+}
 
 
 /* On Vote and Match the rating and title wait for the poster to fade in, then follow.
