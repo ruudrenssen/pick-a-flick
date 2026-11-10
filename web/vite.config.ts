@@ -9,16 +9,21 @@ export default defineConfig({
     solid(),
     VitePWA({
       registerType: 'autoUpdate',
+      // The icons in public/ are not hashed, so name them for precaching.
+      includeAssets: ['favicon.ico', 'favicon.svg', 'favicon-*.png', 'apple-touch-icon.png'],
       manifest: {
         name: APP_NAME,
         short_name: APP_NAME,
         description: 'Pick a movie together: everyone votes until you all agree.',
         start_url: '/',
         display: 'standalone',
-        background_color: '#06060a',
+        // The icon's own background, so the splash screen matches it.
+        background_color: '#131415',
         theme_color: '#06060a',
-        // Icons arrive with the artwork.
-        icons: [],
+        icons: [
+          { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
+        ],
       },
       workbox: {
         // Never cache the API: Sessions are live.

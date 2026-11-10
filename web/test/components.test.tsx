@@ -216,10 +216,10 @@ describe('MovieCard', () => {
 });
 
 describe('Facts', () => {
-  it('shows a code the browser cannot name as it is', () => {
-    render(() => <Facts movie={{ ...movie(1), originCountries: ['NL', '1'], originalLanguage: 'nl', certification: 'PG-13' }} />);
+  it('shows countries as their codes and names the original language', () => {
+    render(() => <Facts movie={{ ...movie(1), originCountries: ['NL', 'BE'], originalLanguage: 'nl', certification: 'PG-13' }} />);
     expect(screen.getByText('PG-13', { selector: 'li' })).toBeTruthy();
-    expect(screen.getByText('Netherlands, 1', { selector: 'li' })).toBeTruthy();
+    expect(screen.getByText('NL, BE', { selector: 'li' })).toBeTruthy();
     expect(screen.getByText('Dutch', { selector: 'li' })).toBeTruthy();
   });
 });

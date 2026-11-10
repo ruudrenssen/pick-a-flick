@@ -8,6 +8,7 @@ The progressive web app for Pick a Flick, built with SolidJS and Vite. Styling i
 - `src/styles/art.css` gives each theme its poster artwork from `src/assets/art/`: 450 px and 900 px wide, in AVIF and WebP. They are made from the originals in the repo-root `artwork/` folder, which is not committed.
 - Title lettering lives in `src/assets/titles/` and is shown by the `Title` component. Most lettering is drawn in English, so other languages get the translated text (the app logo, marked `anyLanguage`, shows everywhere), and the heading's accessible name is always the translated text.
 - The font is IBM Plex Sans, self-hosted from `src/assets/fonts` (loaded by `src/styles/fonts.css`). It's split per script, and the service worker keeps the files a device has used.
+- The favicon and app icons are in `public/`, served from the site root (see [public/](public/)).
 
 Each folder has its own README, starting at [src/](src/) and [test/](test/).
 
