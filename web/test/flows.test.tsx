@@ -229,7 +229,7 @@ describe('voting', () => {
     expect(actor.querySelector('img')?.getAttribute('src')).toBe('https://image.tmdb.org/margot.jpg');
   });
 
-  it("shows the movie's genres, countries of origin and original language in the user's language", async () => {
+  it("shows the movie's genres and original language in the user's language, and its countries of origin as codes", async () => {
     localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
     fakeApi({
       'GET /catalog/languages': () => languages,
@@ -244,7 +244,7 @@ describe('voting', () => {
     await screen.findByRole('heading', { name: 'Movie 1' });
     expect(screen.getByText('Comedy, Adventure').tagName).toBe('P');
     expect(screen.queryByText('Genre')).toBeNull();
-    expect(screen.getByText('United States, United Kingdom', { selector: 'li' })).toBeTruthy();
+    expect(screen.getByText('US, GB', { selector: 'li' })).toBeTruthy();
     expect(screen.getByText('French', { selector: 'li' })).toBeTruthy();
   });
 
