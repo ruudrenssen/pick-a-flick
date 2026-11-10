@@ -200,9 +200,8 @@ fieldset {
   backdrop-filter: blur(2px);
   padding: var(--radius-toggle);
   text-align: left;
+  font-size: var(--size-s1);
 }
-
-
 
 legend {
   display: contents;
