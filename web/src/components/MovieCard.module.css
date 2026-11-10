@@ -11,6 +11,7 @@
 .movie-card-genres {
     color: var(--ink-label);
     font-weight: 600;
+    font-size: var(--base-size);
 }
 
 .movie-card-title {

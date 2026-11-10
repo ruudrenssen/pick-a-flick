@@ -195,7 +195,7 @@ fieldset {
   background: var(--field);
   box-shadow: var(--shadow-field);
   color: var(--ink-label);
-  font-size: var(--size-s1);
+  font-size: var(--base-size);
   font-weight: 500;
   backdrop-filter: blur(2px);
   padding: var(--radius-toggle);
@@ -281,7 +281,8 @@ button,
   background-blend-mode: overlay, normal;
   box-shadow: var(--shadow-button);
   color: var(--ink);
-  font: 400 var(--size-s1)/1 var(--font-ui);
+  font: 400 var(--base-size)/1 var(--font-ui);
+  padding-block: 1em;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   text-decoration: none;

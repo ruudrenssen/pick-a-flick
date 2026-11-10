@@ -17,7 +17,7 @@ export function Facts(props: { movie: Movie }) {
     const facts = (): string[][] => [
         // TMDB dates are YYYY-MM-DD, so the year is the first four characters.
         props.movie.releaseDate ? [props.movie.releaseDate.slice(0, 4)] : [],
-        props.movie.originCountries.map((code) => displayName('region', code, language())),
+        props.movie.originCountries,
         props.movie.originalLanguage ? [displayName('language', props.movie.originalLanguage, language())] : [],
         props.movie.certification ? [props.movie.certification] : [],
     ];

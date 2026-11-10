@@ -6,8 +6,9 @@
     gap: var(--size-s2) var(--size-base);
     padding: 1ex var(--size-s1) 0;
 
-    font-size: var(--size-s2);
-    font-weight: 270;
+    font-size: var(--size-s1);
+    font-weight: 400;
     margin-block-end: 1ex;
     text-transform: uppercase;
+    color: var(--ink)
 }
