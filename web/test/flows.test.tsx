@@ -183,6 +183,54 @@ describe('voting', () => {
     expect(screen.getByRole('heading', { name: 'Movie 7' })).toBeTruthy();
   });
 
+  it("keeps the vote buttons enabled while another member's vote reloads the session", async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    let currentCalls = 0;
+    let release!: () => void;
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView(),
+      'GET /sessions/{code}/current': async () => {
+        if (++currentCalls > 1) await new Promise<void>((resolve) => (release = resolve));
+        return { status: 'movie', movie: movie(1) };
+      },
+    });
+    open('/ABCD');
+
+    await screen.findByRole('heading', { name: 'Movie 1' });
+    FakeEventSource.last!.emit('pool_changed');
+    await waitFor(() => expect(currentCalls).toBe(2));
+    expect((screen.getByRole('button', { name: 'Approve' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: 'Decline' }) as HTMLButtonElement).disabled).toBe(false);
+    release();
+  });
+
+  it('ignores a reload that finishes after your own vote', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    let currentCalls = 0;
+    let release!: () => void;
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView(),
+      'GET /sessions/{code}/current': async () => {
+        if (++currentCalls > 1) await new Promise<void>((resolve) => (release = resolve));
+        return { status: 'movie', movie: movie(1) };
+      },
+      'POST /sessions/{code}/votes': () => ({ status: 'movie', movie: movie(2) }),
+    });
+    open('/ABCD');
+
+    await screen.findByRole('heading', { name: 'Movie 1' });
+    FakeEventSource.last!.emit('pool_changed');
+    await waitFor(() => expect(currentCalls).toBe(2));
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    await screen.findByRole('heading', { name: 'Movie 2' });
+    release();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.getByRole('heading', { name: 'Movie 2' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Movie 1' })).toBeNull();
+  });
+
   it("shows the movie's logo and takes the screen's colours from it", async () => {
     localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
     fakeApi({

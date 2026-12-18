@@ -62,26 +62,51 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
   setMemberToken(props.token);
   onCleanup(() => setMemberToken(null));
 
-  /** Runs an API call, sending a lost token back to the join flow and showing other errors. */
+  // Counts this Member's own actions and reloads. A reload only shows what it
+  // fetched when nothing newer started meanwhile, so a slow reload can't bring
+  // back a movie this Member has just voted on.
+  let generation = 0;
+
+  /** Sends a lost token back to the join flow and shows other errors. */
+  function fail(err: unknown) {
+    if (err instanceof ApiError && err.status === 401) props.onUnauthorized();
+    else setError(err);
+  }
+
+  /** Runs one of this Member's own actions, with the buttons disabled meanwhile. */
   async function run(action: () => Promise<void>) {
+    generation++;
     setBusy(true);
     try {
       await action();
       setError(undefined);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) props.onUnauthorized();
-      else setError(err);
+      fail(err);
     } finally {
+      // A reload that overlapped this action may have fetched from before it.
+      generation++;
       setBusy(false);
     }
   }
 
-  const refresh = () =>
-    run(async () => {
+  /**
+   * Reloads the Session and the current movie in the background. It never
+   * disables anything: every Member votes on their own movie, so another
+   * Member's vote is no reason to wait.
+   */
+  async function refresh() {
+    const mine = ++generation;
+    try {
       const latest = await fetchSession();
+      const latestTurn = latest.status === 'voting' ? await fetchTurn() : undefined;
+      if (mine !== generation) return;
       setSession(latest);
-      if (latest.status === 'voting') setTurn(await fetchTurn());
-    });
+      if (latestTurn) setTurn(latestTurn);
+      setError(undefined);
+    } catch (err) {
+      if (mine === generation) fail(err);
+    }
+  }
 
   void refresh();
 
