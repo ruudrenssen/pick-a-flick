@@ -2,16 +2,3 @@
     grid-template-rows: min-content 1fr;
     grid-auto-rows: min-content;
 }
-
-.dialog-buttons {
-    display: flex;
-    gap: var(--size-s5);
-
-    * {
-        flex: 1 1 auto;
-
-        &:focus {
-            outline: none;
-        }
-    }
-}

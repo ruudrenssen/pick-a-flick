@@ -68,5 +68,10 @@
   "closest.none": "Nadie aprobó ninguna película.",
   "notFound.title": "¡No encontrado!",
   "unauthorized.title": "¡Sin autorización!",
-  "unauthorized.intro": "Ya no eres miembro de esta sesión."
+  "unauthorized.intro": "Ya no eres miembro de esta sesión.",
+  "remembered.forget": "Olvidar mis rechazos",
+  "remembered.title": "¿Olvidar tus rechazos?",
+  "remembered.intro": "Las películas que rechazaste o que fueron un match volverán a aparecer en nuevas sesiones.",
+  "remembered.keep": "Conservarlos",
+  "remembered.confirm": "Olvidar"
 }

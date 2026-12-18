@@ -68,5 +68,10 @@
   "closest.none": "Personne n'a approuvé de film.",
   "notFound.title": "Introuvable !",
   "unauthorized.title": "Non autorisé !",
-  "unauthorized.intro": "Vous ne faites plus partie de cette session."
+  "unauthorized.intro": "Vous ne faites plus partie de cette session.",
+  "remembered.forget": "Oublier mes refus",
+  "remembered.title": "Oublier vos refus ?",
+  "remembered.intro": "Les films que vous avez refusés ou qui ont fait un match réapparaîtront dans les nouvelles sessions.",
+  "remembered.keep": "Les garder",
+  "remembered.confirm": "Oublier"
 }

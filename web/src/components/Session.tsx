@@ -234,7 +234,7 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
                   <dialog ref={leaveDialog} aria-labelledby="leave-title">
                     <h2 id="leave-title">{t('leave.title')}</h2>
                     <p>{leaveText()}</p>
-                    <div class={styles['dialog-buttons']}>
+                    <div class="dialog-buttons">
                       <button type="button" autofocus onClick={() => leaveDialog?.close()}>
                         {t('leave.stay')}
                       </button>

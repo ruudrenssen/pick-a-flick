@@ -68,5 +68,10 @@
   "closest.none": "賛成された映画はありませんでした。",
   "notFound.title": "見つかりません！",
   "unauthorized.title": "権限がありません！",
-  "unauthorized.intro": "あなたはもうこのセッションのメンバーではありません。"
+  "unauthorized.intro": "あなたはもうこのセッションのメンバーではありません。",
+  "remembered.forget": "反対した映画を忘れる",
+  "remembered.title": "反対した映画を忘れますか？",
+  "remembered.intro": "以前に反対した映画やマッチした映画が、新しいセッションで再び表示されます。",
+  "remembered.keep": "残す",
+  "remembered.confirm": "忘れる"
 }

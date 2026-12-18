@@ -68,5 +68,10 @@
   "closest.none": "Κανείς δεν ψήφισε ναι σε καμία ταινία.",
   "notFound.title": "Δεν βρέθηκε!",
   "unauthorized.title": "Χωρίς εξουσιοδότηση!",
-  "unauthorized.intro": "Δεν είσαι πλέον μέλος αυτής της συνεδρίας."
+  "unauthorized.intro": "Δεν είσαι πλέον μέλος αυτής της συνεδρίας.",
+  "remembered.forget": "Ξέχνα τις απορρίψεις μου",
+  "remembered.title": "Να ξεχαστούν οι απορρίψεις σου;",
+  "remembered.intro": "Οι ταινίες που απέρριψες ή που έγιναν match θα εμφανίζονται ξανά σε νέες συνεδρίες.",
+  "remembered.keep": "Κράτησέ τες",
+  "remembered.confirm": "Ξέχνα τες"
 }

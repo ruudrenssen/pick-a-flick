@@ -340,6 +340,20 @@ dialog::backdrop {
   backdrop-filter: blur(3px);
 }
 
+/* Cancel and confirm side by side, in every dialog. */
+.dialog-buttons {
+    display: flex;
+    gap: var(--size-s5);
+
+    * {
+        flex: 1 1 auto;
+
+        &:focus {
+            outline: none;
+        }
+    }
+}
+
 dialog h2 {
   text-align: center;
 }

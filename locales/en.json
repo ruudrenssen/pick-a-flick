@@ -68,5 +68,10 @@
   "closest.none": "Nobody approved any movie.",
   "notFound.title": "Not found!",
   "unauthorized.title": "Unauthorized!",
-  "unauthorized.intro": "You're not a member of this session anymore."
+  "unauthorized.intro": "You're not a member of this session anymore.",
+  "remembered.forget": "Forget my declines",
+  "remembered.title": "Forget your declines?",
+  "remembered.intro": "Movies you declined or matched before will show up again in new sessions.",
+  "remembered.keep": "Keep them",
+  "remembered.confirm": "Forget"
 }

@@ -68,5 +68,10 @@
   "closest.none": "Nessuno ha approvato alcun film.",
   "notFound.title": "Non trovato!",
   "unauthorized.title": "Non autorizzato!",
-  "unauthorized.intro": "Non fai più parte di questa sessione."
+  "unauthorized.intro": "Non fai più parte di questa sessione.",
+  "remembered.forget": "Dimentica i miei rifiuti",
+  "remembered.title": "Dimenticare i tuoi rifiuti?",
+  "remembered.intro": "I film che hai rifiutato o che sono stati un match torneranno nelle nuove sessioni.",
+  "remembered.keep": "Tienili",
+  "remembered.confirm": "Dimentica"
 }

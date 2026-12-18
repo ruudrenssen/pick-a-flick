@@ -68,5 +68,10 @@
   "closest.none": "Niemand war für einen Film.",
   "notFound.title": "Nicht gefunden!",
   "unauthorized.title": "Nicht berechtigt!",
-  "unauthorized.intro": "Du bist kein Mitglied dieser Sitzung mehr."
+  "unauthorized.intro": "Du bist kein Mitglied dieser Sitzung mehr.",
+  "remembered.forget": "Ablehnungen vergessen",
+  "remembered.title": "Abgelehnte Filme vergessen?",
+  "remembered.intro": "Filme, die du früher abgelehnt hast oder die ein Match waren, tauchen in neuen Sessions wieder auf.",
+  "remembered.keep": "Behalten",
+  "remembered.confirm": "Vergessen"
 }
