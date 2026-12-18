@@ -325,6 +325,19 @@ export function requireHost(state: SessionState, memberId: string): void {
   if (state.hostId !== memberId) throw new DomainError('forbidden', 'Only the Host can do this');
 }
 
+/** Whether a TMDB batch has any movie that is neither excluded nor already in the Session. */
+export function addsMovies(state: SessionState, movies: Movie[]): boolean {
+  const excluded = new Set(state.excluded ?? []);
+  return movies.some((m) => !state.movies[m.id] && !excluded.has(m.id));
+}
+
+/** Moves past TMDB results that added nothing, so the next Load more starts after them. */
+export function skipMovies(state: SessionState, tmdbOffset: number, tmdbExhausted: boolean): SessionEvent[] {
+  state.tmdbOffset = tmdbOffset;
+  state.tmdbExhausted = tmdbExhausted;
+  return [];
+}
+
 /** Every movie in the Movie Pool so far, voted on or not, counted once. */
 export function poolSize(state: SessionState): number {
   return new Set([
