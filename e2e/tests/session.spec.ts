@@ -161,3 +161,28 @@ test('the browser language is the default', async ({ browser }) => {
   await expect(page.getByRole('link', { name: 'Nieuwe sessie' })).toBeVisible();
   await page.context().close();
 });
+
+test('a declined movie stays out of the next Session on the same phone', async ({ page }) => {
+  await createSession(page);
+  await page.getByRole('button', { name: 'Start voting' }).click();
+  await expect(movieTitle(page)).toHaveText('Movie 1');
+  await page.getByRole('button', { name: 'Decline' }).click();
+  await expect(movieTitle(page)).toHaveText('Movie 2');
+  await page.getByRole('button', { name: 'Leave session' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Leave', exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  await createSession(page);
+  await page.getByRole('button', { name: 'Start voting' }).click();
+  await expect(movieTitle(page)).toHaveText('Movie 2');
+  await page.getByRole('button', { name: 'Leave session' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Leave', exact: true }).click();
+
+  // Once forgotten, the declined movie comes back.
+  await page.getByRole('button', { name: 'Forget my declines' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Forget', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Forget my declines' })).toHaveCount(0);
+  await createSession(page);
+  await page.getByRole('button', { name: 'Start voting' }).click();
+  await expect(movieTitle(page)).toHaveText('Movie 1');
+});

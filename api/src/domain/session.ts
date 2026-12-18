@@ -77,6 +77,12 @@ export interface SessionState {
   /** How far into TMDB's result list the Movie Pool has been loaded. */
   tmdbOffset: number;
   tmdbExhausted: boolean;
+  /**
+   * Movies that Members declined or matched in earlier Sessions, sent by their
+   * devices. They never enter the Movie Pool. Missing on Sessions stored
+   * before this existed.
+   */
+  excluded?: number[];
 }
 
 export type SessionEvent =
@@ -103,6 +109,7 @@ export function createSession(input: {
   tmdbOffset: number;
   tmdbExhausted: boolean;
   now: number;
+  excluded?: number[];
 }): SessionState {
   if (input.movies.length === 0) {
     throw new DomainError('unprocessable', 'No movies match these Session Settings');
@@ -122,6 +129,7 @@ export function createSession(input: {
     matchId: null,
     tmdbOffset: input.tmdbOffset,
     tmdbExhausted: input.tmdbExhausted,
+    excluded: [...new Set(input.excluded ?? [])],
   };
   appendMovies(state, input.movies);
   return state;
@@ -133,7 +141,7 @@ export function findMemberByToken(state: SessionState, token: string): Member {
   return member;
 }
 
-export function addMember(state: SessionState, member: Member): SessionEvent[] {
+export function addMember(state: SessionState, member: Member, excluded: number[] = []): SessionEvent[] {
   if (state.status !== 'lobby') {
     throw new DomainError('conflict', 'This Session has already started');
   }
@@ -146,6 +154,7 @@ export function addMember(state: SessionState, member: Member): SessionEvent[] {
   if (taken) throw new DomainError('conflict', 'That nickname is already taken');
 
   state.members.push(member);
+  exclude(state, excluded);
   return [{ type: 'member_joined', memberId: member.id, nickname: member.nickname }];
 }
 
@@ -190,7 +199,7 @@ export function start(state: SessionState, memberId: string): SessionEvent[] {
   requireHost(state, memberId);
   if (state.status !== 'lobby') throw new DomainError('conflict', 'This Session has already started');
   state.status = 'voting';
-  return [{ type: 'session_started' }];
+  return [{ type: 'session_started' }, ...checkExhausted(state)];
 }
 
 /**
@@ -316,10 +325,42 @@ export function requireHost(state: SessionState, memberId: string): void {
   if (state.hostId !== memberId) throw new DomainError('forbidden', 'Only the Host can do this');
 }
 
+/** Whether a TMDB batch has any movie that is neither excluded nor already in the Session. */
+export function addsMovies(state: SessionState, movies: Movie[]): boolean {
+  const excluded = new Set(state.excluded ?? []);
+  return movies.some((m) => !state.movies[m.id] && !excluded.has(m.id));
+}
+
+/** Moves past TMDB results that added nothing, so the next Load more starts after them. */
+export function skipMovies(state: SessionState, tmdbOffset: number, tmdbExhausted: boolean): SessionEvent[] {
+  state.tmdbOffset = tmdbOffset;
+  state.tmdbExhausted = tmdbExhausted;
+  return [];
+}
+
+/** Every movie in the Movie Pool so far, voted on or not, counted once. */
+export function poolSize(state: SessionState): number {
+  return new Set([
+    ...state.fresh,
+    ...state.forwarded,
+    ...Object.values(state.holding),
+    ...Object.keys(state.votes).map(Number),
+  ]).size;
+}
+
+/** Only called in the lobby, so nobody holds or has voted on these movies yet. */
+function exclude(state: SessionState, ids: number[]): void {
+  if (ids.length === 0) return;
+  const excluded = new Set([...(state.excluded ?? []), ...ids]);
+  state.excluded = [...excluded];
+  state.fresh = state.fresh.filter((id) => !excluded.has(id));
+}
+
 function appendMovies(state: SessionState, movies: Movie[]): number {
+  const excluded = new Set(state.excluded ?? []);
   let added = 0;
   for (const movie of movies) {
-    if (state.movies[movie.id]) continue;
+    if (state.movies[movie.id] || excluded.has(movie.id)) continue;
     state.movies[movie.id] = movie;
     state.fresh.push(movie.id);
     added++;

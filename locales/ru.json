@@ -68,5 +68,10 @@
   "closest.none": "Никто не проголосовал ни за один фильм.",
   "notFound.title": "Не найдено!",
   "unauthorized.title": "Нет доступа!",
-  "unauthorized.intro": "Вы больше не участник этого сеанса."
+  "unauthorized.intro": "Вы больше не участник этого сеанса.",
+  "remembered.forget": "Забыть мои отказы",
+  "remembered.title": "Забыть ваши отказы?",
+  "remembered.intro": "Фильмы, от которых вы отказались или которые совпали, снова появятся в новых сессиях.",
+  "remembered.keep": "Оставить",
+  "remembered.confirm": "Забыть"
 }

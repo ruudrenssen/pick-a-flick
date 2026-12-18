@@ -68,5 +68,10 @@
   "closest.none": "Niemand heeft een film gekozen.",
   "notFound.title": "Niet gevonden!",
   "unauthorized.title": "Geen toegang!",
-  "unauthorized.intro": "Je bent geen lid meer van deze sessie."
+  "unauthorized.intro": "Je bent geen lid meer van deze sessie.",
+  "remembered.forget": "Vergeet wat ik afwees",
+  "remembered.title": "Afgewezen films vergeten?",
+  "remembered.intro": "Films die je eerder afwees of die een match waren, komen weer terug in nieuwe sessies.",
+  "remembered.keep": "Bewaren",
+  "remembered.confirm": "Vergeten"
 }

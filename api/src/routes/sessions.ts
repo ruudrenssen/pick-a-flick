@@ -2,7 +2,7 @@ import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { Type } from 'typebox';
 import { DomainError } from '../domain/errors.js';
 import type { SessionService } from '../service.js';
-import { Closest, Code, errors, Joined, Language, Nickname, SessionView, Settings, Turn, VoteBody } from './schemas.js';
+import { Closest, Code, errors, Excluded, Joined, Language, Nickname, SessionView, Settings, Turn, VoteBody } from './schemas.js';
 
 const auth = [{ bearer: [] }];
 const tags = ['Sessions'];
@@ -27,7 +27,7 @@ export const sessionRoutes =
           operationId: 'createSession',
           description: 'Creates a Session with you as Host and preloads the first 250 movies from TMDB.',
           body: Type.Object(
-            { nickname: Nickname, language: Type.Optional(Language), settings: Settings },
+            { nickname: Nickname, language: Type.Optional(Language), settings: Settings, excluded: Type.Optional(Excluded) },
             { additionalProperties: false },
           ),
           response: { 201: Joined, ...errors(400, 422, 502) },
@@ -35,7 +35,7 @@ export const sessionRoutes =
       },
       async (req, reply) => {
         reply.code(201);
-        return service.create(req.body.nickname, req.body.settings, req.body.language);
+        return service.create(req.body.nickname, req.body.settings, req.body.language, req.body.excluded);
       },
     );
 
@@ -64,7 +64,7 @@ export const sessionRoutes =
           description: 'Only possible while the Session is in the lobby.',
           params: Params,
           body: Type.Object(
-            { nickname: Nickname, language: Type.Optional(Language) },
+            { nickname: Nickname, language: Type.Optional(Language), excluded: Type.Optional(Excluded) },
             { additionalProperties: false },
           ),
           response: { 201: Joined, ...errors(404, 409) },
@@ -72,7 +72,7 @@ export const sessionRoutes =
       },
       async (req, reply) => {
         reply.code(201);
-        return service.join(req.params.code, req.body.nickname, req.body.language);
+        return service.join(req.params.code, req.body.nickname, req.body.language, req.body.excluded);
       },
     );
 

@@ -15,6 +15,7 @@ import {
 import { headerSlot } from '../headerSlot';
 import { language, t } from '../i18n';
 import { logoColours } from '../logoColours';
+import { remember } from '../session/remembered';
 import { forgetToken } from '../session/tokens';
 import { useTheme, type Theme } from '../theme';
 import { ErrorMessage } from './ErrorMessage';
@@ -62,28 +63,74 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
   setMemberToken(props.token);
   onCleanup(() => setMemberToken(null));
 
-  /** Runs an API call, sending a lost token back to the join flow and showing other errors. */
+  // Counts this Member's own actions and reloads. A reload only shows what it
+  // fetched when nothing newer started meanwhile, so a slow reload can't bring
+  // back a movie this Member has just voted on.
+  let generation = 0;
+  // A dropped reload may have carried news (a Match, someone leaving), so the
+  // newest reload that was dropped runs again once no action is running.
+  let latestRefresh = 0;
+  let acting = 0;
+  let reloadAfterAction = false;
+
+  /** Sends a lost token back to the join flow and shows other errors. */
+  function fail(err: unknown) {
+    if (err instanceof ApiError && err.status === 401) props.onUnauthorized();
+    else setError(err);
+  }
+
+  /** Runs one of this Member's own actions, with the buttons disabled meanwhile. */
   async function run(action: () => Promise<void>) {
+    generation++;
+    acting++;
     setBusy(true);
     try {
       await action();
       setError(undefined);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) props.onUnauthorized();
-      else setError(err);
+      fail(err);
     } finally {
+      // A reload that overlapped this action may have fetched from before it.
+      generation++;
+      acting--;
       setBusy(false);
+      if (acting === 0 && reloadAfterAction) {
+        reloadAfterAction = false;
+        void refresh();
+      }
     }
   }
 
-  const refresh = () =>
-    run(async () => {
+  /**
+   * Reloads the Session and the current movie in the background. It never
+   * disables anything: every Member votes on their own movie, so another
+   * Member's vote is no reason to wait.
+   */
+  async function refresh() {
+    const id = ++latestRefresh;
+    const mine = ++generation;
+    const dropped = () => {
+      if (id !== latestRefresh) return; // A newer reload is on its way.
+      if (acting > 0) reloadAfterAction = true;
+      else void refresh();
+    };
+    try {
       const latest = await fetchSession();
+      const latestTurn = latest.status === 'voting' ? await fetchTurn() : undefined;
+      if (mine !== generation) return dropped();
       setSession(latest);
-      if (latest.status === 'voting') setTurn(await fetchTurn());
-    });
+      if (latestTurn) setTurn(latestTurn);
+      setError(undefined);
+    } catch (err) {
+      if (mine === generation) fail(err);
+      else dropped();
+    }
+  }
 
   void refresh();
+
+  // The group has probably watched its match, so it stays out of later Sessions.
+  createEffect(on(() => session()?.match?.id, (id) => id !== undefined && remember(id)));
 
   // Every Session event can change what this Member sees, so any event means "refresh".
   const events = new EventSource(`${API_EVENTS_URL(props.code)}?token=${encodeURIComponent(props.token)}`);
@@ -166,9 +213,10 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
 
   const vote = (movieId: number, choice: 'approve' | 'decline') =>
     run(async () => {
-      setTurn(
-        await unwrap(api.POST('/sessions/{code}/votes', { ...path, body: { movieId, vote: choice } })),
-      );
+      const next = await unwrap(api.POST('/sessions/{code}/votes', { ...path, body: { movieId, vote: choice } }));
+      // Declined movies stay out of this device's next Sessions too.
+      if (choice === 'decline') remember(movieId);
+      setTurn(next);
       setSession(await fetchSession());
     });
 
@@ -204,7 +252,7 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
                   <dialog ref={leaveDialog} aria-labelledby="leave-title">
                     <h2 id="leave-title">{t('leave.title')}</h2>
                     <p>{leaveText()}</p>
-                    <div class={styles['dialog-buttons']}>
+                    <div class="dialog-buttons">
                       <button type="button" autofocus onClick={() => leaveDialog?.close()}>
                         {t('leave.stay')}
                       </button>
@@ -244,6 +292,7 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
                 <Voting
                   turn={turn}
                   moviesLeft={() => s().moviesLeft}
+                  poolSize={() => s().poolSize}
                   busy={busy}
                   onVote={vote}
                 />

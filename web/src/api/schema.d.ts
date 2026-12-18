@@ -484,6 +484,8 @@ export interface operations {
                          */
                         shuffle: boolean;
                     };
+                    /** @description TMDB ids this device's user declined or matched before. Kept out of the Movie Pool for everyone; never shown to anybody. */
+                    excluded?: number[];
                 };
             };
         };
@@ -540,6 +542,8 @@ export interface operations {
                             }[];
                             /** @description Movies still open for voting */
                             moviesLeft: number;
+                            /** @description Movies in the Movie Pool so far, voted on or not, for progress */
+                            poolSize: number;
                             /** @description Whether the Host can load the next 250 movies */
                             canLoadMore: boolean;
                             match: {
@@ -701,6 +705,8 @@ export interface operations {
                         }[];
                         /** @description Movies still open for voting */
                         moviesLeft: number;
+                        /** @description Movies in the Movie Pool so far, voted on or not, for progress */
+                        poolSize: number;
                         /** @description Whether the Host can load the next 250 movies */
                         canLoadMore: boolean;
                         match: {
@@ -808,6 +814,8 @@ export interface operations {
                      * @example nl-NL
                      */
                     language?: string;
+                    /** @description TMDB ids this device's user declined or matched before. Kept out of the Movie Pool for everyone; never shown to anybody. */
+                    excluded?: number[];
                 };
             };
         };
@@ -864,6 +872,8 @@ export interface operations {
                             }[];
                             /** @description Movies still open for voting */
                             moviesLeft: number;
+                            /** @description Movies in the Movie Pool so far, voted on or not, for progress */
+                            poolSize: number;
                             /** @description Whether the Host can load the next 250 movies */
                             canLoadMore: boolean;
                             match: {
@@ -1071,6 +1081,8 @@ export interface operations {
                         }[];
                         /** @description Movies still open for voting */
                         moviesLeft: number;
+                        /** @description Movies in the Movie Pool so far, voted on or not, for progress */
+                        poolSize: number;
                         /** @description Whether the Host can load the next 250 movies */
                         canLoadMore: boolean;
                         match: {
@@ -1219,6 +1231,8 @@ export interface operations {
                         }[];
                         /** @description Movies still open for voting */
                         moviesLeft: number;
+                        /** @description Movies in the Movie Pool so far, voted on or not, for progress */
+                        poolSize: number;
                         /** @description Whether the Host can load the next 250 movies */
                         canLoadMore: boolean;
                         match: {
@@ -1635,6 +1649,8 @@ export interface operations {
                         }[];
                         /** @description Movies still open for voting */
                         moviesLeft: number;
+                        /** @description Movies in the Movie Pool so far, voted on or not, for progress */
+                        poolSize: number;
                         /** @description Whether the Host can load the next 250 movies */
                         canLoadMore: boolean;
                         match: {

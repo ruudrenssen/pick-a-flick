@@ -311,6 +311,15 @@
                       }
                     },
                     "additionalProperties": false
+                  },
+                  "excluded": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "maxItems": 2000,
+                    "description": "TMDB ids this device's user declined or matched before. Kept out of the Movie Pool for everyone; never shown to anybody."
                   }
                 },
                 "additionalProperties": false
@@ -343,6 +352,7 @@
                         "you",
                         "members",
                         "moviesLeft",
+                        "poolSize",
                         "canLoadMore",
                         "match"
                       ],
@@ -471,6 +481,10 @@
                         "moviesLeft": {
                           "type": "integer",
                           "description": "Movies still open for voting"
+                        },
+                        "poolSize": {
+                          "type": "integer",
+                          "description": "Movies in the Movie Pool so far, voted on or not, for progress"
                         },
                         "canLoadMore": {
                           "type": "boolean",
@@ -750,6 +764,7 @@
                     "you",
                     "members",
                     "moviesLeft",
+                    "poolSize",
                     "canLoadMore",
                     "match"
                   ],
@@ -878,6 +893,10 @@
                     "moviesLeft": {
                       "type": "integer",
                       "description": "Movies still open for voting"
+                    },
+                    "poolSize": {
+                      "type": "integer",
+                      "description": "Movies in the Movie Pool so far, voted on or not, for progress"
                     },
                     "canLoadMore": {
                       "type": "boolean",
@@ -1123,6 +1142,15 @@
                     "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
                     "description": "Language for movie titles and overviews, as ISO 639-1 with an optional region. Missing translations fall back to the base language, then English.",
                     "example": "nl-NL"
+                  },
+                  "excluded": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "maxItems": 2000,
+                    "description": "TMDB ids this device's user declined or matched before. Kept out of the Movie Pool for everyone; never shown to anybody."
                   }
                 },
                 "additionalProperties": false
@@ -1168,6 +1196,7 @@
                         "you",
                         "members",
                         "moviesLeft",
+                        "poolSize",
                         "canLoadMore",
                         "match"
                       ],
@@ -1296,6 +1325,10 @@
                         "moviesLeft": {
                           "type": "integer",
                           "description": "Movies still open for voting"
+                        },
+                        "poolSize": {
+                          "type": "integer",
+                          "description": "Movies in the Movie Pool so far, voted on or not, for progress"
                         },
                         "canLoadMore": {
                           "type": "boolean",
@@ -1576,6 +1609,7 @@
                     "you",
                     "members",
                     "moviesLeft",
+                    "poolSize",
                     "canLoadMore",
                     "match"
                   ],
@@ -1704,6 +1738,10 @@
                     "moviesLeft": {
                       "type": "integer",
                       "description": "Movies still open for voting"
+                    },
+                    "poolSize": {
+                      "type": "integer",
+                      "description": "Movies in the Movie Pool so far, voted on or not, for progress"
                     },
                     "canLoadMore": {
                       "type": "boolean",
@@ -2035,6 +2073,7 @@
                     "you",
                     "members",
                     "moviesLeft",
+                    "poolSize",
                     "canLoadMore",
                     "match"
                   ],
@@ -2163,6 +2202,10 @@
                     "moviesLeft": {
                       "type": "integer",
                       "description": "Movies still open for voting"
+                    },
+                    "poolSize": {
+                      "type": "integer",
+                      "description": "Movies in the Movie Pool so far, voted on or not, for progress"
                     },
                     "canLoadMore": {
                       "type": "boolean",
@@ -3100,6 +3143,7 @@
                     "you",
                     "members",
                     "moviesLeft",
+                    "poolSize",
                     "canLoadMore",
                     "match"
                   ],
@@ -3228,6 +3272,10 @@
                     "moviesLeft": {
                       "type": "integer",
                       "description": "Movies still open for voting"
+                    },
+                    "poolSize": {
+                      "type": "integer",
+                      "description": "Movies in the Movie Pool so far, voted on or not, for progress"
                     },
                     "canLoadMore": {
                       "type": "boolean",

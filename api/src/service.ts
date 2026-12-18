@@ -37,6 +37,7 @@ export interface SessionView {
   you: MemberView;
   members: MemberView[];
   moviesLeft: number;
+  poolSize: number;
   canLoadMore: boolean;
   match: ShownMovie | null;
 }
@@ -47,6 +48,9 @@ export interface TurnView {
 }
 
 /** Glues the pure Session rules to Redis, TMDB and the event stream. */
+/** How many fully excluded TMDB batches one Load more looks past. */
+const MAX_SKIPPED_BATCHES = 8;
+
 export class SessionService {
   private readonly now: () => number;
   private readonly random: () => number;
@@ -58,7 +62,7 @@ export class SessionService {
     this.kids = new KidsRatings(deps.movies);
   }
 
-  async create(nickname: string, settings: Settings, language = DEFAULT_LANGUAGE) {
+  async create(nickname: string, settings: Settings, language = DEFAULT_LANGUAGE, excluded: number[] = []) {
     await this.kids.assertSupported(settings);
     const batch = await this.deps.movies.discover(settings, 0);
     const host = this.newMember(nickname, language);
@@ -71,14 +75,15 @@ export class SessionService {
         tmdbOffset: batch.nextOffset,
         tmdbExhausted: batch.exhausted,
         now: this.now(),
+        excluded,
       }),
     );
     return { token: host.token, session: await this.view(state, host) };
   }
 
-  async join(code: string, nickname: string, language = DEFAULT_LANGUAGE) {
+  async join(code: string, nickname: string, language = DEFAULT_LANGUAGE, excluded: number[] = []) {
     const member = this.newMember(nickname, language);
-    const state = await this.mutate(code, (state) => session.addMember(state, member));
+    const state = await this.mutate(code, (state) => session.addMember(state, member, excluded));
     return { token: member.token, session: await this.view(state, member) };
   }
 
@@ -152,7 +157,19 @@ export class SessionService {
     if (before.tmdbExhausted) {
       throw new DomainError('unprocessable', 'TMDB has no more movies for these Session Settings');
     }
-    const batch = await this.deps.movies.discover(before.settings, before.tmdbOffset);
+    // Remembered declines can cover whole batches, so skip past those, a few at a time.
+    let batch = await this.deps.movies.discover(before.settings, before.tmdbOffset);
+    for (let skipped = 1; !batch.exhausted && !session.addsMovies(before, batch.movies); skipped++) {
+      if (skipped === MAX_SKIPPED_BATCHES) {
+        await this.mutate(code, (state) => session.skipMovies(state, batch.nextOffset, batch.exhausted));
+        throw new DomainError('unprocessable', 'The next movies were all excluded; load more again to keep looking');
+      }
+      batch = await this.deps.movies.discover(before.settings, batch.nextOffset);
+    }
+    if (!session.addsMovies(before, batch.movies)) {
+      await this.mutate(code, (state) => session.skipMovies(state, batch.nextOffset, batch.exhausted));
+      throw new DomainError('unprocessable', 'TMDB has no more movies for these Session Settings');
+    }
     return this.mutateAsMember(code, token, (state, member) =>
       session.loadMoreMovies(state, member.id, {
         movies: this.order(batch.movies, state.settings),
@@ -282,6 +299,7 @@ function view(state: SessionState, viewer: Member): Omit<SessionView, 'match'> &
     you: memberView(state.members.find((m) => m.id === viewer.id) ?? viewer),
     members: state.members.map(memberView),
     moviesLeft: state.fresh.length + state.forwarded.length + Object.keys(state.holding).length,
+    poolSize: session.poolSize(state),
     canLoadMore: state.status === 'exhausted' && !state.tmdbExhausted,
     match: state.matchId === null ? null : state.movies[state.matchId],
   };

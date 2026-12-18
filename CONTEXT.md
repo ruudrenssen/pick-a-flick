@@ -44,6 +44,9 @@ A movie that every Member has Approved. The Session ends there.
 **Closest Result**:
 The movie with the most Approves, counting Declined movies too. It is offered when the Movie Pool runs out without a Match.
 
+**Excluded Movies**:
+Movies a Member's device remembers they Declined or Matched in earlier Sessions (for 6 months). They are sent on Create or Join and kept out of the Movie Pool for everyone, without saying whose they were.
+
 ## Relationships
 
 - A **Session** has one **Host** and one or more **Members**. The Host is also a Member.

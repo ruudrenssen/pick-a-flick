@@ -68,5 +68,10 @@
   "closest.none": "아무도 영화에 찬성하지 않았습니다.",
   "notFound.title": "찾을 수 없습니다!",
   "unauthorized.title": "권한이 없습니다!",
-  "unauthorized.intro": "더 이상 이 세션의 멤버가 아닙니다."
+  "unauthorized.intro": "더 이상 이 세션의 멤버가 아닙니다.",
+  "remembered.forget": "반대한 영화 잊기",
+  "remembered.title": "반대한 영화를 잊을까요?",
+  "remembered.intro": "전에 반대했거나 매치된 영화가 새 세션에 다시 나타납니다.",
+  "remembered.keep": "유지하기",
+  "remembered.confirm": "잊기"
 }

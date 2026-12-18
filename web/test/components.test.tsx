@@ -5,6 +5,7 @@ import { createSignal } from 'solid-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Closest } from '../src/api/client';
 import { ErrorMessage } from '../src/components/ErrorMessage';
+import { ForgetDeclines } from '../src/components/ForgetDeclines';
 import { Exhausted } from '../src/components/Exhausted';
 import { Facts } from '../src/components/Facts';
 import { Lobby } from '../src/components/Lobby';
@@ -15,6 +16,7 @@ import { titleImage } from '../src/components/Title';
 import { TITLES } from '../src/assets/titles';
 import { setLanguage } from '../src/i18n';
 import { member, movie } from './fakeApi';
+import { hasRemembered, remember } from '../src/session/remembered';
 
 beforeEach(() => setLanguage('en-US'));
 
@@ -238,5 +240,28 @@ describe('titleImage', () => {
     expect(titleImage(TITLES.home, 'en-GB')).toBe(TITLES.home);
     expect(titleImage(TITLES.home, 'pt-BR')).toBeUndefined();
     expect(titleImage(undefined, 'en')).toBeUndefined();
+  });
+});
+
+describe('ForgetDeclines', () => {
+  beforeEach(() => setLanguage('en-US'));
+
+  it('hides Forget my declines when nothing is remembered', () => {
+    render(() => <ForgetDeclines />);
+    expect(screen.queryByRole('button', { name: 'Forget my declines' })).toBeNull();
+  });
+
+  it('forgets declines only after confirming', async () => {
+    remember(4);
+    render(() => <ForgetDeclines />);
+    await userEvent.click(screen.getByRole('button', { name: 'Forget my declines' }));
+    expect(screen.getByText('Forget your declines?')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Keep them' }));
+    expect(hasRemembered()).toBe(true);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Forget my declines' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Forget' }));
+    expect(hasRemembered()).toBe(false);
+    expect(screen.queryByRole('button', { name: 'Forget my declines' })).toBeNull();
   });
 });

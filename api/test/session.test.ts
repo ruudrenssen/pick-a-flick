@@ -7,6 +7,7 @@ import {
   currentTurn,
   findMemberByToken,
   loadMoreMovies,
+  poolSize,
   MAX_MEMBERS,
   removeMember,
   setLanguage,
@@ -366,5 +367,70 @@ describe('leaving', () => {
 
   it('reports an empty Session when the last Member leaves', () => {
     expect(removeMember(setup(['a']), 'a')).toBe('empty');
+  });
+});
+
+describe('excluded movies', () => {
+  function withExcluded(movieIds: number[], excluded: number[], tmdbExhausted = false): SessionState {
+    return createSession({
+      code: 'ABCD',
+      host: member('host'),
+      settings,
+      movies: movieIds.map(movie),
+      tmdbOffset: movieIds.length,
+      tmdbExhausted,
+      now: 0,
+      excluded,
+    });
+  }
+
+  it('never hands out movies the Host excluded', () => {
+    const state = withExcluded([1, 2, 3], [2]);
+    start(state, 'host');
+    expect(turn(state, 'host')).toBe(1);
+    castVote(state, 'host', 1, 'decline', 1);
+    expect(turn(state, 'host')).toBe(3);
+    castVote(state, 'host', 3, 'decline', 2);
+    expect(state.status).toBe('exhausted');
+  });
+
+  it("takes a joining member's excluded movies out of the pool for everyone", () => {
+    const state = withExcluded([1, 2, 3], []);
+    addMember(state, member('guest', 1), [1, 1, 99]);
+    expect(state.fresh).toEqual([2, 3]);
+    expect([...state.excluded!].sort((a, b) => a - b)).toEqual([1, 99]);
+  });
+
+  it('skips excluded movies when loading more', () => {
+    const state = withExcluded([1], [4]);
+    start(state, 'host');
+    turn(state, 'host');
+    castVote(state, 'host', 1, 'decline', 1);
+    loadMoreMovies(state, 'host', { movies: [movie(4), movie(5)], tmdbOffset: 3, tmdbExhausted: false });
+    expect(state.fresh).toEqual([5]);
+  });
+
+  it('goes straight to exhausted at the start when every movie is excluded', () => {
+    const state = withExcluded([1], [1]);
+    expect(start(state, 'host')).toContainEqual({ type: 'exhausted' });
+    expect(state.status).toBe('exhausted');
+  });
+
+  it('still works on a Session stored before movies could be excluded', () => {
+    const state = withExcluded([1], []);
+    delete state.excluded;
+    addMember(state, member('guest', 1));
+    start(state, 'host');
+    castVote(state, 'host', turn(state, 'host') as number, 'decline', 1);
+    expect(state.status).toBe('exhausted');
+    loadMoreMovies(state, 'host', { movies: [movie(2)], tmdbOffset: 2, tmdbExhausted: false });
+    expect(state.fresh).toEqual([2]);
+  });
+
+  it('counts each movie in the pool once', () => {
+    const state = setup(['host', 'guest'], 4);
+    castVote(state, 'host', turn(state, 'host') as number, 'approve', 1);
+    turn(state, 'guest');
+    expect(poolSize(state)).toBe(4);
   });
 });
