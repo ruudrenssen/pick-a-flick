@@ -8,6 +8,7 @@ import { Title } from '../components/Title';
 import { flagEmoji } from '../flagEmoji';
 import { language, t } from '../i18n';
 import { saveToken } from '../session/tokens';
+import { excludedBody } from '../session/remembered';
 import { useTheme } from '../theme';
 
 export function Create() {
@@ -49,6 +50,7 @@ export function Create() {
             nickname: nickname().trim(),
             language: language(),
             settings: { region: region(), providers: providers(), kidsMode: kidsAvailable() && kidsMode(), shuffle: shuffle() },
+            ...excludedBody(),
           },
         }),
       );

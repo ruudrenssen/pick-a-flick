@@ -15,6 +15,7 @@ import {
 import { headerSlot } from '../headerSlot';
 import { language, t } from '../i18n';
 import { logoColours } from '../logoColours';
+import { remember } from '../session/remembered';
 import { forgetToken } from '../session/tokens';
 import { useTheme, type Theme } from '../theme';
 import { ErrorMessage } from './ErrorMessage';
@@ -110,6 +111,9 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
 
   void refresh();
 
+  // The group has probably watched its match, so it stays out of later Sessions.
+  createEffect(on(() => session()?.match?.id, (id) => id !== undefined && remember(id)));
+
   // Every Session event can change what this Member sees, so any event means "refresh".
   const events = new EventSource(`${API_EVENTS_URL(props.code)}?token=${encodeURIComponent(props.token)}`);
   for (const type of SESSION_EVENTS) events.addEventListener(type, () => void refresh());
@@ -191,9 +195,10 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
 
   const vote = (movieId: number, choice: 'approve' | 'decline') =>
     run(async () => {
-      setTurn(
-        await unwrap(api.POST('/sessions/{code}/votes', { ...path, body: { movieId, vote: choice } })),
-      );
+      const next = await unwrap(api.POST('/sessions/{code}/votes', { ...path, body: { movieId, vote: choice } }));
+      // Declined movies stay out of this device's next Sessions too.
+      if (choice === 'decline') remember(movieId);
+      setTurn(next);
       setSession(await fetchSession());
     });
 
@@ -269,6 +274,7 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
                 <Voting
                   turn={turn}
                   moviesLeft={() => s().moviesLeft}
+                  poolSize={() => s().poolSize}
                   busy={busy}
                   onVote={vote}
                 />

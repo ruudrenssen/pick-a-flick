@@ -718,3 +718,91 @@ describe('session, more', () => {
     expect(screen.getByRole('heading', { name: 'Movie 5' })).toBeTruthy();
   });
 });
+
+describe('remembered movies', () => {
+  const remembered = () => Object.keys(JSON.parse(localStorage.getItem('pick-a-flick:remembered') ?? '{}')).map(Number);
+  const seed = (...ids: number[]) =>
+    localStorage.setItem('pick-a-flick:remembered', JSON.stringify(Object.fromEntries(ids.map((id) => [id, Date.now()]))));
+
+  it('sends remembered movies when creating a session', async () => {
+    seed(3, 9);
+    const calls = fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /catalog/regions': () => [{ code: 'US', name: 'United States', kidsMode: false }],
+      'GET /catalog/providers': () => [{ id: 8, name: 'Netflix', logoUrl: null }],
+      'POST /sessions': () => ({ token: 'tok', session: sessionView({ status: 'lobby' }) }),
+      'GET /sessions/{code}': () => sessionView({ status: 'lobby' }),
+    });
+    open('/create');
+    await userEvent.type(await screen.findByLabelText('Your name'), 'Rudy');
+    await userEvent.click(screen.getByLabelText('Netflix'));
+    await userEvent.click(screen.getByRole('button', { name: 'Create session' }));
+    await waitFor(() => expect(location.pathname).toBe('/ABCD'));
+    expect((calls.find((c) => c.route === 'POST /sessions')?.body as { excluded: number[] }).excluded.sort()).toEqual([3, 9]);
+  });
+
+  it('sends remembered movies when joining', async () => {
+    seed(5);
+    const lobby = sessionView({ status: 'lobby', you: guest, members: [member, guest] });
+    const calls = fakeApi({
+      'GET /catalog/languages': () => languages,
+      'POST /sessions/{code}/members': () => ({ token: 'sam-token', session: lobby }),
+      'GET /sessions/{code}': () => lobby,
+    });
+    open('/abcd');
+    await userEvent.type(screen.getByLabelText('Your name'), 'Sam');
+    await userEvent.click(screen.getByRole('button', { name: 'Join session' }));
+    await screen.findByText('Waiting for the host to start.');
+    expect(calls.find((c) => c.route === 'POST /sessions/ABCD/members')?.body).toEqual({
+      nickname: 'Sam',
+      language: 'en-US',
+      excluded: [5],
+    });
+  });
+
+  it('remembers a declined movie but not an approved one', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    let next = 1;
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView(),
+      'GET /sessions/{code}/current': () => ({ status: 'movie', movie: movie(1) }),
+      'POST /sessions/{code}/votes': () => ({ status: 'movie', movie: movie(++next) }),
+    });
+    open('/ABCD');
+    await screen.findByRole('heading', { name: 'Movie 1' });
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    await screen.findByRole('heading', { name: 'Movie 2' });
+    await userEvent.click(screen.getByRole('button', { name: 'Decline' }));
+    await screen.findByRole('heading', { name: 'Movie 3' });
+    expect(remembered()).toEqual([2]);
+  });
+
+  it('remembers the match', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    let matched = false;
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => (matched ? sessionView({ status: 'matched', match: movie(7) }) : sessionView()),
+      'GET /sessions/{code}/current': () => ({ status: 'waiting', movie: null }),
+    });
+    open('/ABCD');
+    await screen.findByText(/Waiting for the others/);
+    matched = true;
+    FakeEventSource.last!.emit('match');
+    await screen.findByRole('heading', { name: 'Movie 7' });
+    expect(remembered()).toEqual([7]);
+  });
+
+  it('shows progress through the real pool size', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView({ poolSize: 10, moviesLeft: 5 }),
+      'GET /sessions/{code}/current': () => ({ status: 'movie', movie: movie(1) }),
+    });
+    open('/ABCD');
+    await screen.findByRole('heading', { name: 'Movie 1' });
+    expect((document.querySelector('[class*="progress"]') as HTMLElement).style.width).toBe('50%');
+  });
+});

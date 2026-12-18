@@ -9,6 +9,7 @@ import { useTheme } from '../theme';
 import { ErrorMessage } from './ErrorMessage';
 import { Notice } from './Notice';
 import { SessionCode } from './SessionCode';
+import { excludedBody } from '../session/remembered';
 import { Title } from './Title';
 
 /** Joining a Session by its code: the newcomer picks a nickname. */
@@ -34,7 +35,7 @@ export function JoinSession(props: { code: string; onJoined: (token: string) => 
       const joined = await unwrap(
         api.POST('/sessions/{code}/members', {
           params: { path: { code: props.code } },
-          body: { nickname: nickname().trim(), language: language() },
+          body: { nickname: nickname().trim(), language: language(), ...excludedBody() },
         }),
       );
       props.onJoined(joined.token);

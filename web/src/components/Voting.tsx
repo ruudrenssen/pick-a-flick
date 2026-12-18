@@ -8,11 +8,12 @@ import styles from './Voting.module.css'
 export function Voting(props: {
     turn: Accessor<Turn | undefined>;
     moviesLeft: () => number;
+    poolSize: () => number;
     busy: Accessor<boolean>;
     onVote: (movieId: number, choice: 'approve' | 'decline') => void;
 }) {
     const movie = (): Movie | null => props.turn()?.movie ?? null;
-    const progress = () => (250 - props.moviesLeft()) / 250 * 100;
+    const progress = () => (props.poolSize() > 0 ? (props.poolSize() - props.moviesLeft()) / props.poolSize() * 100 : 0);
 
     // Each new movie starts at the top of the screen, with the cast row back at its first portrait.
     let progressEl: HTMLDivElement | undefined;

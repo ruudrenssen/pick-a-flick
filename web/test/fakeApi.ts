@@ -59,6 +59,7 @@ export const sessionView = (overrides: object = {}) => ({
   you: member,
   members: [member],
   moviesLeft: 250,
+  poolSize: 250,
   canLoadMore: false,
   match: null,
   ...overrides,
