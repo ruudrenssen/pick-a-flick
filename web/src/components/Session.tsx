@@ -67,6 +67,11 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
   // fetched when nothing newer started meanwhile, so a slow reload can't bring
   // back a movie this Member has just voted on.
   let generation = 0;
+  // A dropped reload may have carried news (a Match, someone leaving), so the
+  // newest reload that was dropped runs again once no action is running.
+  let latestRefresh = 0;
+  let acting = 0;
+  let reloadAfterAction = false;
 
   /** Sends a lost token back to the join flow and shows other errors. */
   function fail(err: unknown) {
@@ -77,6 +82,7 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
   /** Runs one of this Member's own actions, with the buttons disabled meanwhile. */
   async function run(action: () => Promise<void>) {
     generation++;
+    acting++;
     setBusy(true);
     try {
       await action();
@@ -86,7 +92,12 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
     } finally {
       // A reload that overlapped this action may have fetched from before it.
       generation++;
+      acting--;
       setBusy(false);
+      if (acting === 0 && reloadAfterAction) {
+        reloadAfterAction = false;
+        void refresh();
+      }
     }
   }
 
@@ -96,16 +107,23 @@ export function Session(props: { code: string; token: string; onUnauthorized: ()
    * Member's vote is no reason to wait.
    */
   async function refresh() {
+    const id = ++latestRefresh;
     const mine = ++generation;
+    const dropped = () => {
+      if (id !== latestRefresh) return; // A newer reload is on its way.
+      if (acting > 0) reloadAfterAction = true;
+      else void refresh();
+    };
     try {
       const latest = await fetchSession();
       const latestTurn = latest.status === 'voting' ? await fetchTurn() : undefined;
-      if (mine !== generation) return;
+      if (mine !== generation) return dropped();
       setSession(latest);
       if (latestTurn) setTurn(latestTurn);
       setError(undefined);
     } catch (err) {
       if (mine === generation) fail(err);
+      else dropped();
     }
   }
 

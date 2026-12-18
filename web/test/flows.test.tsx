@@ -213,7 +213,10 @@ describe('voting', () => {
       'GET /catalog/languages': () => languages,
       'GET /sessions/{code}': () => sessionView(),
       'GET /sessions/{code}/current': async () => {
-        if (++currentCalls > 1) await new Promise<void>((resolve) => (release = resolve));
+        const call = ++currentCalls;
+        // After the vote the server hands out movie 2, as a later reload would see.
+        if (call > 2) return { status: 'movie', movie: movie(2) };
+        if (call === 2) await new Promise<void>((resolve) => (release = resolve));
         return { status: 'movie', movie: movie(1) };
       },
       'POST /sessions/{code}/votes': () => ({ status: 'movie', movie: movie(2) }),
@@ -226,9 +229,46 @@ describe('voting', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
     await screen.findByRole('heading', { name: 'Movie 2' });
     release();
+    await waitFor(() => expect(currentCalls).toBe(3));
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(screen.getByRole('heading', { name: 'Movie 2' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Movie 1' })).toBeNull();
+  });
+
+  it('reloads again when a live event arrived during your own vote', async () => {
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    let sessionCalls = 0;
+    let releaseVote!: () => void;
+    let releaseEvent!: () => void;
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': async () => {
+        const call = ++sessionCalls;
+        if (call === 2) {
+          // The live event's reload, which finishes only after the vote did.
+          await new Promise<void>((resolve) => (releaseEvent = resolve));
+          return sessionView({ status: 'matched', match: movie(7) });
+        }
+        return call >= 4 ? sessionView({ status: 'matched', match: movie(7) }) : sessionView();
+      },
+      'GET /sessions/{code}/current': () => ({ status: 'movie', movie: movie(1) }),
+      'POST /sessions/{code}/votes': async () => {
+        await new Promise<void>((resolve) => (releaseVote = resolve));
+        return { status: 'movie', movie: movie(2) };
+      },
+    });
+    open('/ABCD');
+
+    await screen.findByRole('heading', { name: 'Movie 1' });
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    await waitFor(() => expect(releaseVote).toBeTypeOf('function'));
+    FakeEventSource.last!.emit('match');
+    await waitFor(() => expect(sessionCalls).toBe(2));
+    releaseVote();
+    await screen.findByRole('heading', { name: 'Movie 2' });
+    releaseEvent();
+
+    expect(await screen.findByRole('heading', { name: 'Movie 7' })).toBeTruthy();
   });
 
   it("shows the movie's logo and takes the screen's colours from it", async () => {
