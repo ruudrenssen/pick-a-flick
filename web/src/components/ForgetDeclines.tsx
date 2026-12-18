@@ -3,7 +3,7 @@ import { t } from '../i18n';
 import { forgetAll, hasRemembered, rememberedVersion } from '../session/remembered';
 
 /**
- * "Forget my declines" in the app header: after a confirm, movies this device
+ * "Forget my declines" in the app header on Home: after a confirm, movies this device
  * remembered as Declined or Matched can show up again in new Sessions.
  * Shown only while something is remembered.
  */

@@ -806,3 +806,22 @@ describe('remembered movies', () => {
     expect((document.querySelector('[class*="progress"]') as HTMLElement).style.width).toBe('50%');
   });
 });
+
+describe('Forget my declines', () => {
+  it('is offered on Home, not while voting', async () => {
+    localStorage.setItem('pick-a-flick:remembered', JSON.stringify({ 4: Date.now() }));
+    localStorage.setItem('pick-a-flick:session:ABCD', 'tok');
+    fakeApi({
+      'GET /catalog/languages': () => languages,
+      'GET /sessions/{code}': () => sessionView(),
+      'GET /sessions/{code}/current': () => ({ status: 'movie', movie: movie(1) }),
+    });
+    const { unmount } = open('/');
+    expect(await screen.findByRole('button', { name: 'Forget my declines' })).toBeTruthy();
+    unmount();
+
+    open('/ABCD');
+    await screen.findByRole('heading', { name: 'Movie 1' });
+    expect(screen.queryByRole('button', { name: 'Forget my declines' })).toBeNull();
+  });
+});
