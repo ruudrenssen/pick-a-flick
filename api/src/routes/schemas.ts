@@ -97,6 +97,15 @@ const MemberView = Type.Object({
   isHost: Type.Boolean(),
 });
 
+/** The most movies one device can ask to keep out of a Session. */
+export const MAX_EXCLUDED = 2000;
+
+export const Excluded = Type.Array(Type.Integer({ minimum: 1 }), {
+  maxItems: MAX_EXCLUDED,
+  description:
+    "TMDB ids this device's user declined or matched before. Kept out of the Movie Pool for everyone; never shown to anybody.",
+});
+
 export const SessionView = Type.Object({
   code: Type.String(),
   status: Type.Union([Type.Literal('lobby'), Type.Literal('voting'), Type.Literal('exhausted'), Type.Literal('matched')], {
@@ -107,6 +116,7 @@ export const SessionView = Type.Object({
   you: MemberView,
   members: Type.Array(MemberView),
   moviesLeft: Type.Integer({ description: 'Movies still open for voting' }),
+  poolSize: Type.Integer({ description: 'Movies in the Movie Pool so far, voted on or not, for progress' }),
   canLoadMore: Type.Boolean({ description: 'Whether the Host can load the next 250 movies' }),
   match: Type.Union([Movie, Type.Null()]),
 });

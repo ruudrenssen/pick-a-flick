@@ -110,6 +110,34 @@ describe('API', () => {
     expect((await app.inject({ url: `/sessions/${code}`, headers: bearer(body.token) })).statusCode).toBe(200);
   });
 
+  it('takes excluded movies out of the pool when creating and joining', async () => {
+    await stopApp();
+    await startApp(new FakeMovieSource(3));
+    const host = await createSession({ nickname: 'Rudy', settings, excluded: [1] });
+    expect(host.res.statusCode).toBe(201);
+    const code: string = host.body.session.code;
+    const join = await app.inject({
+      method: 'POST',
+      url: `/sessions/${code}/members`,
+      payload: { nickname: 'Sam', excluded: [2, 2, 42] },
+    });
+    expect(join.statusCode).toBe(201);
+    await app.inject({ method: 'POST', url: `/sessions/${code}/start`, headers: bearer(host.body.token) });
+
+    const turn = (await app.inject({ url: `/sessions/${code}/current`, headers: bearer(host.body.token) })).json();
+    expect(turn).toMatchObject({ status: 'movie', movie: { id: 3 } });
+    const view = (await app.inject({ url: `/sessions/${code}`, headers: bearer(join.json().token) })).json();
+    expect(view.poolSize).toBe(1);
+    // Nobody learns which movies were excluded, or by whom.
+    for (const body of [host.res.body, join.body, JSON.stringify(view)]) expect(body).not.toContain('excluded');
+  });
+
+  it('rejects more than 2000 excluded movies', async () => {
+    const excluded = Array.from({ length: 2001 }, (_, i) => i + 1);
+    const { res } = await createSession({ nickname: 'Rudy', settings, excluded });
+    expect(res.statusCode).toBe(400);
+  });
+
   it('plays a whole Session from join to Match', async () => {
     const host = await createSession();
     const code: string = host.body.session.code;
